@@ -1,0 +1,121 @@
+/* ==========================================================================
+   EVENT MINISTRY — LAYOUT & SCENE  (assets/css/layout.css)
+   Background scene (starfield, planet), hero, sections, grids.
+   Depends on tokens.css, base.css, components.css.
+   ========================================================================== */
+
+/* ---------- Scene: starfield + planet (recoloured to brand palette) ---- */
+#space { position: fixed; inset: 0; width: 100%; height: 100%; z-index: var(--z-scene); pointer-events: none; }
+.ambient { position: fixed; inset: 0; z-index: -2; pointer-events: none; background: var(--grad-vignette), var(--grad-fade-down); }
+
+.planet-wrap {
+  position: fixed; z-index: -1;
+  left: 50%; top: 52%;
+  width: min(76vw, 850px); aspect-ratio: 1;
+  transform: translate(-50%, -36%);
+  pointer-events: none;
+  will-change: transform;
+  transition: transform .15s linear;
+}
+.planet {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255,255,255,.2), transparent 15%),
+    radial-gradient(ellipse at 37% 35%, #0f3d1b 0%, #09260f 25%, #04120a 53%, #010402 72%);
+  box-shadow:
+    inset -55px -28px 90px #000,
+    inset 16px 12px 55px rgba(92, 240, 92, .22),
+    0 0 45px rgba(0, 209, 0, .22),
+    0 0 140px rgba(0, 209, 0, .22);
+}
+.planet::before {
+  content: ""; position: absolute; inset: -10%; border-radius: 50%;
+  background:
+    repeating-linear-gradient(14deg, transparent 0 18px, rgba(130,255,130,.07) 19px 21px, transparent 22px 38px),
+    radial-gradient(ellipse at 25% 42%, rgba(0,209,0,.28), transparent 28%),
+    radial-gradient(ellipse at 67% 58%, rgba(0,209,0,.2), transparent 23%);
+  filter: blur(7px); opacity: .75; transform: rotate(-22deg);
+}
+.planet::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; mix-blend-mode: screen;
+  background:
+    linear-gradient(100deg, transparent 42%, rgba(0,0,0,.85) 78%),
+    radial-gradient(circle at 50% 50%, transparent 58%, rgba(92,240,92,.28) 69%, transparent 74%);
+}
+.orbit { position: absolute; inset: -7%; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; transform: rotate(-22deg) scaleY(.32); box-shadow: 0 0 20px rgba(0,209,0,.1); }
+.orbit--two { inset: -15%; transform: rotate(27deg) scaleY(.28); border-color: var(--accent-a32); }
+.planet-glow { position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(circle, rgba(0,209,0,.14), transparent 67%); filter: blur(22px); }
+
+/* ---------- Page structure --------------------------------------------- */
+main { position: relative; z-index: var(--z-base); }
+
+.section { position: relative; max-width: var(--container); margin: 0 auto; padding: var(--section-y) var(--gutter); }
+.section-head { max-width: 45rem; margin: 0 auto var(--space-16); text-align: center; }
+.section-head .eyebrow { margin-bottom: var(--space-4); }
+.section-head p { margin: var(--space-5) auto 0; font-size: var(--fs-lead); color: var(--text-3); line-height: 1.65; }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+
+/* ---------- Hero ------------------------------------------------------- */
+.hero {
+  position: relative;
+  min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column;
+  padding-top: var(--nav-h);
+  background: radial-gradient(125% 62% at 50% -10%, rgba(0,0,0,.9) 0%, rgba(0,0,0,.3) 44%, transparent 68%);
+}
+.hero__inner {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: var(--space-8) var(--gutter) var(--space-12);
+  text-align: center;
+}
+.hero__title { max-width: 54rem; text-shadow: 0 4px 55px rgba(0,0,0,.7); }
+.hero__lead { max-width: 37rem; margin-top: var(--space-6); font-size: var(--fs-lead); line-height: 1.7; color: var(--text-2); }
+.hero .actions { margin-top: var(--space-8); }
+.hero__trust { padding: 0 var(--gutter) var(--space-16); text-align: center; }
+.hero__trust .t-label { display: block; margin-bottom: var(--space-4); }
+
+/* ---------- Showcase / panels ----------------------------------------- */
+.showcase { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(2.5rem, 7vw, 5.5rem); align-items: center; }
+.showcase__copy .t-lead { margin-top: var(--space-5); color: var(--text-3); }
+.showcase__copy .btn { margin-top: var(--space-8); }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin-top: var(--space-16); }
+.ticket-panel { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); align-items: stretch; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+
+/* ---------- 11. Responsive layout -------------------------------------- */
+@media (min-width: 1280px) {
+  :root { --container: 1240px; }
+}
+
+@media (max-width: 980px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .showcase { grid-template-columns: 1fr; text-align: center; }
+  .showcase__copy { max-width: 40.6rem; margin: 0 auto; }
+  .showcase__copy .t-lead { margin-inline: auto; }
+  .stats, .steps { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .planet-wrap { width: 105vw; top: 48%; }
+  .hero__inner { padding-bottom: var(--space-8); }
+  .section-head { margin-bottom: var(--space-12); }
+}
+
+@media (max-width: 560px) {
+  .grid, .ticket-panel { grid-template-columns: 1fr; }
+  .grid { gap: var(--space-3); }
+  .stats { gap: var(--space-3); }
+  .stat { padding: var(--space-6) var(--space-2); }
+  .hero__trust { padding-bottom: var(--space-12); }
+}
+
+@media (max-width: 380px) {
+  .stats, .steps { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planet-wrap { transition: none; }
+}

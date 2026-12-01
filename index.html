@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Event Ministry — Every Event. One Ecosystem.</title>
+<meta name="description" content="Discover, organize, manage, and experience events through one digital ecosystem. Event Ministry brings event management and ticketing together.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<script>document.documentElement.classList.replace('no-js','js')</script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true" style="display:none"><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol><symbol id="i-user-check" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol></svg>
+<a class="skip-link" href="#main">Skip to content</a>
+<canvas id="space" aria-hidden="true"></canvas><div class="ambient" aria-hidden="true"></div>
+<div class="planet-wrap" id="planet" aria-hidden="true"><div class="planet-glow"></div><div class="planet"></div><div class="orbit"></div><div class="orbit orbit--two"></div></div>
+
+<header class="site-header">
+  <div class="nav">
+    <a class="brand" href="#home"><img src="assets/img/logo-full.svg" alt="Event Ministry" width="142" height="48"></a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="nav__bars"></span></button>
+    <div class="nav__panel" id="site-menu">
+      <nav aria-label="Primary">
+        <ul class="nav__links">
+          <li><a class="nav__link" href="#features">Platform</a></li>
+          <li><a class="nav__link" href="#events">Events</a></li>
+          <li><a class="nav__link" href="#organizers">Organizers</a></li>
+          <li><a class="nav__link" href="#ticketing">Ticketing</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--glass btn--sm" href="#cta">Get started</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="home" aria-labelledby="hero-title">
+  <div class="hero__inner">
+    <span class="eyebrow reveal">The next generation of event management</span>
+    <h1 class="t-display hero__title reveal" id="hero-title" style="--d:80ms">Every Event.<br>A New <span class="t-gradient">Experience.</span></h1>
+    <p class="hero__lead reveal" style="--d:180ms">Discover, organize, manage, and experience events through one powerful digital ecosystem. Everything you need to bring extraordinary events to life.</p>
+    <div class="actions reveal" style="--d:280ms"><a class="btn btn--primary btn--lg" href="#events">Explore events</a><a class="btn btn--glass btn--lg" href="#organizers">Organize an event</a></div>
+  </div>
+  <div class="hero__trust reveal" style="--d:400ms"><span class="t-label">One platform. Every possibility.</span><div class="chips"><span class="chip">Discover</span><span class="chip">Organize</span><span class="chip">Connect</span><span class="chip">Experience</span><span class="chip">Grow</span></div></div>
+</section>
+
+<section class="section" id="features" aria-labelledby="features-title">
+  <div class="section-head reveal"><span class="eyebrow">More than an event platform</span><h2 id="features-title">Everything your event needs.<br>In one ecosystem.</h2><p>From the first idea to the final attendee, Event Ministry brings every part of event management together through one intelligent platform.</p></div>
+  <div class="grid"><article class="card glass reveal"><div class="icon-badge"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></div><h3 class="card__title">Event Management</h3><p class="card__text">Create, publish, and manage events with a streamlined command center built for organizers.</p></article><article class="card glass reveal" style="--d:90ms"><div class="icon-badge"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg></div><h3 class="card__title">Smart Ticketing</h3><p class="card__text">Flexible ticket categories, automated numbering, and a seamless purchase experience.</p></article><article class="card glass reveal" style="--d:180ms"><div class="icon-badge"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></div><h3 class="card__title">Secure Payments</h3><p class="card__text">Connect trusted payment processing with reliable server-side payment verification.</p></article><article class="card glass reveal"><div class="icon-badge"><svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg></div><h3 class="card__title">QR Verification</h3><p class="card__text">Issue unique digital tickets and validate entry against live ticket records.</p></article><article class="card glass reveal" style="--d:90ms"><div class="icon-badge"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></div><h3 class="card__title">Audience Management</h3><p class="card__text">Keep registrations, attendee details, and event communications in one place.</p></article><article class="card glass reveal" style="--d:180ms"><div class="icon-badge"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></div><h3 class="card__title">Event Analytics</h3><p class="card__text">Understand registrations, ticket sales, attendance, and event performance.</p></article></div>
+</section>
+
+<section class="section" id="events" aria-labelledby="events-title">
+  <div class="showcase">
+    <div class="showcase__copy reveal"><span class="eyebrow">Find your next experience</span><h2 id="events-title">Discover events worth experiencing.</h2><p class="t-lead">From intimate gatherings to unforgettable productions, find the experiences that bring people together. Your next story starts here.</p><a class="btn btn--primary" href="#cta">Explore the event experience</a></div>
+    <div class="dashboard glass reveal" style="--d:150ms">
+      <div class="dashboard__top"><span>Event overview, this month</span><span class="badge-live">Preview</span></div>
+      <div class="bars" role="img" aria-label="Sample bar chart of event activity (preview)"><div class="bar" style="height:62%;--bd:0ms"></div><div class="bar" style="height:88%;--bd:90ms"></div><div class="bar" style="height:47%;--bd:180ms"></div><div class="bar" style="height:95%;--bd:270ms"></div><div class="bar" style="height:71%;--bd:360ms"></div><div class="bar" style="height:80%;--bd:450ms"></div><div class="bar" style="height:58%;--bd:540ms"></div></div>
+      <div class="metrics"><div class="metric"><span>Registrations</span><div class="track"><div class="fill" style="--w:90%"></div></div><b>90%</b></div><div class="metric"><span>Confirmed</span><div class="track"><div class="fill" style="--w:72%"></div></div><b>72%</b></div><div class="metric"><span>Check-ins</span><div class="track"><div class="fill" style="--w:48%"></div></div><b>48%</b></div><div class="metric"><span>Completed</span><div class="track"><div class="fill" style="--w:34%"></div></div><b>34%</b></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="organizers" aria-labelledby="organizers-title">
+  <div class="section-head reveal"><span class="eyebrow">Built for organizers</span><h2 id="organizers-title">From planning to execution.<br>One command center.</h2><p>Bring your event operations into focus with connected tools for planning, publishing, ticketing, people, and performance.</p></div>
+  <div class="grid"><article class="card glass reveal"><div class="icon-badge"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg></div><h3 class="card__title">Event control</h3><p class="card__text">Manage event details, schedules, venues, publishing, and updates from one place.</p></article><article class="card glass reveal" style="--d:90ms"><div class="icon-badge"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg></div><h3 class="card__title">Ticket operations</h3><p class="card__text">Configure ticket types, availability, pricing, and sales periods with ease.</p></article><article class="card glass reveal" style="--d:180ms"><div class="icon-badge"><svg class="icon" aria-hidden="true"><use href="#i-user-check"/></svg></div><h3 class="card__title">Team &amp; attendees</h3><p class="card__text">Coordinate staff, manage registrations, and keep attendee information organized.</p></article></div>
+  <div class="stats"><div class="stat glass reveal"><strong class="stat__value">360°</strong><span class="stat__label">Event visibility</span></div><div class="stat glass reveal" style="--d:80ms"><strong class="stat__value">24/7</strong><span class="stat__label">Platform access</span></div><div class="stat glass reveal" style="--d:160ms"><strong class="stat__value">1</strong><span class="stat__label">Connected ecosystem</span></div><div class="stat glass reveal" style="--d:240ms"><strong class="stat__value">∞</strong><span class="stat__label">Possibilities to create</span></div></div>
+</section>
+
+<section class="section" id="ticketing" aria-labelledby="ticketing-title">
+  <div class="section-head reveal"><span class="eyebrow">Smart ticketing</span><h2 id="ticketing-title">Tickets. Payments. Entry.<br>Completely connected.</h2><p>A connected digital ticket journey designed to make purchasing simple for attendees and verification efficient for organizers.</p></div>
+  <div class="ticket-panel">
+    <div class="ticket-info glass glass--soft reveal"><h3>One smooth journey from checkout to check-in.</h3><p>Automated ticket issuance connects payment confirmation, unique ticket identification, QR generation, and event entry verification.</p><ul class="checks"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Secure payment confirmation</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Unique EM ticket references</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Individual QR codes</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Digital ticket delivery</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Server-verified event entry</span></li></ul></div>
+    <div class="ticket glass has-grad-border reveal" style="--d:140ms"><div class="ticket__head"><img src="assets/img/logo-mark.svg" alt="Event Ministry" width="36" height="34"><span>Digital admission</span></div><h3 class="ticket__title">Beyond The Ordinary</h3><div class="ticket__venue">An evening of ideas, creativity &amp; connection</div><div class="ticket__foot"><div><small class="t-label">Reference preview</small><span class="ticket__ref">EM-BT-XXXXXX-0001</span><small class="t-caption">General admission (sample)</small></div><div class="qr" role="img" aria-label="Decorative QR preview"></div></div></div>
+  </div>
+</section>
+
+<section class="section" id="how-it-works" aria-labelledby="steps-title">
+  <div class="section-head reveal"><span class="eyebrow">A seamless experience</span><h2 id="steps-title">One journey. Four simple steps.</h2><p>From discovering an event to walking through the entrance, every step feels connected.</p></div>
+  <div class="steps"><div class="step reveal"><span class="step__num">01</span><span class="step__label">Discover</span><h3 class="step__title">Find your event</h3><p class="step__text">Explore experiences, dates, venues, and event details.</p></div><div class="step reveal" style="--d:80ms"><span class="step__num">02</span><span class="step__label">Book</span><h3 class="step__title">Choose your tickets</h3><p class="step__text">Select a ticket category and complete the checkout process.</p></div><div class="step reveal" style="--d:160ms"><span class="step__num">03</span><span class="step__label">Receive</span><h3 class="step__title">Get your digital pass</h3><p class="step__text">Receive your ticket and unique QR code after confirmation.</p></div><div class="step reveal" style="--d:240ms"><span class="step__num">04</span><span class="step__label">Experience</span><h3 class="step__title">Enjoy the moment</h3><p class="step__text">Present your ticket for verification and step into the event.</p></div></div>
+</section>
+
+<section class="section" id="cta" aria-labelledby="cta-title"><div class="cta-card glass reveal"><span class="eyebrow">Your next event starts here</span><h2 id="cta-title">Make Every Event<br>Count.</h2><p>Whether you're discovering your next experience or organizing something extraordinary, Event Ministry brings everything together.</p><div class="actions"><a class="btn btn--primary btn--lg" href="#events">Explore events</a><a class="btn btn--glass btn--lg" href="#organizers">Start organizing</a></div></div></section>
+</main>
+
+<footer class="footer"><div class="footer__top"><div><a class="footer__brand brand" href="#home"><img src="assets/img/logo-full.svg" alt="Event Ministry" width="142" height="48"></a><p class="footer__desc">The digital ecosystem for discovering, organizing, and experiencing extraordinary events.</p></div><div class="footer__cols"><nav class="footer__col" aria-label="Explore"><p class="footer__title">Explore</p><ul><li><a class="footer__link" href="#events">Discover Events</a></li><li><a class="footer__link" href="#events">Upcoming Events</a></li><li><a class="footer__link" href="#features">Categories</a></li></ul></nav><nav class="footer__col" aria-label="Organize"><p class="footer__title">Organize</p><ul><li><a class="footer__link" href="#organizers">Event Management</a></li><li><a class="footer__link" href="#ticketing">Ticketing</a></li><li><a class="footer__link" href="#organizers">Solutions</a></li></ul></nav><nav class="footer__col" aria-label="Company"><p class="footer__title">Company</p><ul><li><a class="footer__link" href="#home">About</a></li><li><a class="footer__link" href="#cta">Contact</a></li><li><a class="footer__link" href="#cta">Support</a></li></ul></nav></div></div><p class="footer__copy">© <span id="year">2026</span> Event Ministry. Every Event. One Powerful Ecosystem.</p></footer>
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+/* ==========================================================================
+   EVENT MINISTRY — DESIGN TOKENS  (assets/css/tokens.css)
+   Single source of truth for colour, type, spacing, radius, shadow, glass,
+   gradient, motion and layering. Components never hard-code these values.
+   Brand: near-black #000000 · brand green #00D100 · white #FFFFFF
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- 1. COLOUR · BRAND --------------------------------------- */
+  --em-black: #000000;
+  --em-white: #ffffff;
+
+  /* Primary — brand green ramp (500 is the brand colour) */
+  --green-50:  #edffed;
+  --green-100: #ccffcc;
+  --green-200: #99ff99;
+  --green-300: #5cf05c;
+  --green-400: #2ee02e;
+  --green-500: #00d100;   /* BRAND GREEN */
+  --green-600: #00a800;
+  --green-700: #007d00;
+  --green-800: #005200;
+  --green-900: #002b00;
+  --green-950: #001400;
+
+  /* Secondary — neutral ramp (white → black) */
+  --gray-100: #f5f5f5;
+  --gray-200: #e5e5e5;
+  --gray-300: #d4d4d4;
+  --gray-400: #a3a3a3;
+  --gray-500: #767676;    /* lowest grey that still passes 4.5:1 on black */
+  --gray-600: #404040;
+  --gray-700: #262626;
+  --gray-800: #171717;
+  --gray-900: #0d0d0d;
+  --gray-950: #070707;
+
+  /* Status (ticketing needs more than green) */
+  --success: var(--green-500);
+  --warning: #ffb224;
+  --danger:  #ff5a5f;
+  --info:    #5ab4ff;
+
+  /* ---------- COLOUR · ROLES ------------------------------------------ */
+  --bg:        var(--em-black);
+  --surface-1: var(--gray-950);
+  --surface-2: var(--gray-900);
+  --surface-3: var(--gray-800);
+
+  --text-1: var(--em-white);        /* headings, key content     (21:1)  */
+  --text-2: #c7c7c7;                /* body copy                 (~12:1) */
+  --text-3: #9a9a9a;                /* secondary / captions      (~7.5:1)*/
+  --text-4: var(--gray-500);        /* tertiary, disabled        (4.5:1) */
+  --text-on-brand: var(--em-black); /* text on green — white fails (2.1:1) */
+
+  --accent:        var(--green-500);
+  --accent-bright: var(--green-300);
+  --accent-deep:   var(--green-600);
+  --accent-a08: rgba(0, 209, 0, .08);
+  --accent-a16: rgba(0, 209, 0, .16);
+  --accent-a32: rgba(0, 209, 0, .32);
+  --accent-a55: rgba(0, 209, 0, .55);
+
+  /* ---------- 8. BORDERS ---------------------------------------------- */
+  --border-1: rgba(255, 255, 255, .08);   /* hairline, resting         */
+  --border-2: rgba(255, 255, 255, .14);   /* raised / hover            */
+  --border-3: rgba(255, 255, 255, .25);   /* specular glass edge (ref) */
+  --border-accent: rgba(0, 209, 0, .45);
+  --border-width: 1px;
+
+  --radius-xs: .375rem;   /*  6 — tags, small chips              */
+  --radius-sm: .5rem;     /*  8 — inputs, small controls         */
+  --radius-md: 1rem;      /* 16 — cards, tiles (glass reference) */
+  --radius-lg: 1.5rem;    /* 24 — panels, dashboard, ticket, CTA */
+  --radius-xl: 2rem;      /* 32 — hero-scale surfaces            */
+  --radius-pill: 999px;   /*      buttons, nav pills             */
+
+  /* ---------- 8. SHADOWS / ELEVATION ---------------------------------- */
+  /* On pure black, dark shadows barely register, so elevation is carried by
+     lighter surfaces, a top highlight and (for emphasis) a green glow.     */
+  --highlight:   inset 0 1px 0 rgba(255, 255, 255, .14);
+  --shadow-sm:   0 2px 8px rgba(0, 0, 0, .5);
+  --shadow-md:   0 8px 32px rgba(0, 0, 0, .2);        /* glass reference   */
+  --shadow-lg:   0 24px 64px -16px rgba(0, 0, 0, .8);
+  --shadow-xl:   0 40px 100px -30px rgba(0, 0, 0, .95);
+  --glow-sm:     0 0 24px rgba(0, 209, 0, .22);
+  --glow-md:     0 0 48px rgba(0, 209, 0, .32);
+  --glow-lg:     0 0 90px rgba(0, 209, 0, .38);
+  --shadow-glass: var(--highlight), var(--shadow-md);
+  --shadow-raised: var(--highlight), var(--shadow-lg);
+  --focus-ring:  0 0 0 2px var(--em-black), 0 0 0 4px var(--green-300);
+
+  /* ---------- 7. GLASS ------------------------------------------------- */
+  --glass-1: rgba(255, 255, 255, .04);   /* quiet: large areas, footer    */
+  --glass-2: rgba(255, 255, 255, .07);   /* default: cards, tiles         */
+  --glass-3: rgba(255, 255, 255, .12);   /* strong: menus, ticket (ref)   */
+  --glass-solid: rgba(14, 14, 14, .92);  /* fallback / reduced transparency */
+  --blur-sm: 8px;
+  --blur-md: 16px;                       /* glass reference               */
+  --blur-lg: 28px;
+  --glass-saturate: 140%;                /* glass reference               */
+
+  /* ---------- 9. GRADIENTS -------------------------------------------- */
+  --grad-brand:      linear-gradient(180deg, var(--green-300) 0%, var(--green-500) 55%, var(--green-600) 100%);
+  --grad-brand-flat: linear-gradient(135deg, var(--green-400), var(--green-500) 60%, var(--green-600));
+  --grad-text:       linear-gradient(180deg, #ffffff 0%, var(--green-200) 38%, var(--green-500) 100%);
+  --grad-surface:    linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.02) 55%, rgba(255,255,255,.04));
+  --grad-glow:       radial-gradient(60% 70% at 50% 0%, rgba(0,209,0,.2), transparent 70%);
+  --grad-glow-corner:radial-gradient(120% 120% at 0% 0%, rgba(0,209,0,.12), transparent 48%);
+  --grad-border:     linear-gradient(140deg, rgba(0,209,0,.8), rgba(255,255,255,.14) 38%, rgba(255,255,255,.04) 68%, rgba(0,209,0,.4));
+  --grad-fade-down:  linear-gradient(180deg, rgba(0,0,0,.35), transparent 45%, #000 100%);
+  --grad-vignette:   radial-gradient(ellipse at 50% 45%, transparent 5%, rgba(0,0,0,.2) 45%, #000 100%);
+
+  /* ---------- 3. TYPOGRAPHY ------------------------------------------- */
+  --font-display: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body:    "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono:    ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* Fluid scale — nothing below 12px anywhere in the system */
+  --fs-display: clamp(2.75rem, 6.4vw, 5rem);       /* 44 → 80  hero only        */
+  --fs-h1:      clamp(2.25rem, 4.8vw, 3.75rem);    /* 36 → 60  page titles      */
+  --fs-h2:      clamp(1.875rem, 3.8vw, 3rem);      /* 30 → 48  section titles   */
+  --fs-h3:      clamp(1.25rem, 1.9vw, 1.5rem);     /* 20 → 24  panel titles     */
+  --fs-h4:      1.125rem;                          /* 18       card titles      */
+  --fs-lead:    clamp(1.0625rem, 1.5vw, 1.25rem);  /* 17 → 20  intro paragraphs */
+  --fs-body:    1rem;                              /* 16                        */
+  --fs-sm:      .9375rem;                          /* 15       card / UI text   */
+  --fs-xs:      .8125rem;                          /* 13       captions         */
+  --fs-2xs:     .75rem;                            /* 12       labels (minimum) */
+
+  --lh-display: 1.02;
+  --lh-heading: 1.12;
+  --lh-snug:    1.35;
+  --lh-body:    1.65;
+
+  --tracking-display: -.045em;
+  --tracking-heading: -.03em;
+  --tracking-title:   -.015em;
+  --tracking-body:    0;
+  --tracking-label:   .01em;
+
+  --fw-regular:  400;
+  --fw-medium:   500;
+  --fw-semibold: 600;
+  --fw-bold:     700;
+  --fw-heavy:    800;
+
+  /* ---------- 10. SPACING (4px base) ---------------------------------- */
+  --space-1:  .25rem;   /*  4 */
+  --space-2:  .5rem;    /*  8 */
+  --space-3:  .75rem;   /* 12 */
+  --space-4:  1rem;     /* 16 */
+  --space-5:  1.25rem;  /* 20 */
+  --space-6:  1.5rem;   /* 24 */
+  --space-8:  2rem;     /* 32 */
+  --space-10: 2.5rem;   /* 40 */
+  --space-12: 3rem;     /* 48 */
+  --space-16: 4rem;     /* 64 */
+  --space-20: 5rem;     /* 80 */
+  --space-24: 6rem;     /* 96 */
+  --space-32: 8rem;     /* 128 */
+
+  --gutter:    clamp(1.25rem, 4vw, 2rem);
+  --section-y: clamp(5rem, 11vw, 8.5rem);
+  --container: 1200px;
+  --measure:   62ch;      /* comfortable line length (< 80 characters) */
+
+  /* ---------- 11. RESPONSIVE BREAKPOINTS ------------------------------
+     CSS custom properties cannot be used inside @media queries, so these
+     are the documented values every stylesheet uses (min-width = up,
+     max-width = down):
+       xs  380px   small phones          (max-width: 380px)
+       sm  560px   phones                (max-width: 560px)
+       md  720px   large phones/tablets  (max-width: 720px)  ← nav collapses
+       lg  980px   tablets               (max-width: 980px)
+       xl 1280px   wide desktop          (min-width: 1280px)
+     ------------------------------------------------------------------- */
+
+  /* ---------- MOTION --------------------------------------------------- */
+  --ease-out:    cubic-bezier(.22, .7, .2, 1);
+  --ease-inout:  cubic-bezier(.65, 0, .35, 1);
+  --dur-fast:    150ms;
+  --dur-base:    250ms;
+  --dur-slow:    500ms;
+  --dur-reveal:  750ms;
+
+  /* ---------- LAYERS & CONTROLS --------------------------------------- */
+  --z-scene:  -3;
+  --z-base:    1;
+  --z-nav:    50;
+  --z-menu:   45;
+  --z-skip:  100;
+  --tap:      2.75rem;    /* 44px minimum touch target */
+  --nav-h:    4.5rem;     /* 72 */
+}
+
+/* Phones: lighter blur keeps scrolling smooth on mid-range GPUs */
+@media (max-width: 720px) {
+  :root { --blur-md: 10px; --blur-lg: 16px; --nav-h: 4rem; }
+}
+
+/* Browsers without backdrop-filter get an opaque, still-premium surface */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-1: rgba(18,18,18,.92); --glass-2: rgba(22,22,22,.94); --glass-3: rgba(30,30,30,.96); }
+}
+
+/* Respect the OS "reduce transparency" setting */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-1: var(--glass-solid); --glass-2: var(--glass-solid); --glass-3: var(--glass-solid); --blur-sm: 0px; --blur-md: 0px; --blur-lg: 0px; }
+}
