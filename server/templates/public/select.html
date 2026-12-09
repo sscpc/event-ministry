@@ -1,0 +1,48 @@
+{% extends "public/base.html" %}{% block title %}{{ event.name }}{% endblock %}
+{% block fulltitle %}{{ event.name }} Tickets — {{ nice_date(event.event_date) }} | Event Ministry{% endblock %}
+{% block seo %}{{ seo_head|safe }}{% endblock %}
+{% block content %}
+<section class="tk-wrap">
+  <a class="tk-back" href="/tickets">← All events</a>
+  <div class="tk-split">
+    <div>
+      {% if preview %}<div class="tk-preview" role="note"><b>Preview.</b> This is how the page looks to visitors. {% if not event.published %}The event is not published yet, so nobody else can see it.{% endif %}</div>{% endif %}
+      <span class="eyebrow">Tickets{% if category %} · {{ category }}{% endif %}{% if past %} · Past event{% endif %}</span><h1 class="tk-h1">{{ event.name }}</h1>
+      <ul class="tk-facts"><li>{{ nice_date(event.event_date) }}, {{ event.event_time }}</li><li>{{ event.venue }}{% if event.venue_address %}, {{ event.venue_address }}{% endif %}</li></ul>
+      {% if event.description %}<p class="tk-muted tk-pre">{{ event.description }}</p>{% endif %}
+      {% if cover_html %}{{ cover_html|safe }}{% elif event.poster_path %}{{ poster_img(event, sizes="(max-width: 860px) 92vw, 420px", cls="tk-posterimg", alt=event.name ~ " poster", eager=True) }}{% endif %}
+      {% if gallery %}<h2 class="tk-h2 tk-gal-h">Gallery</h2><div class="tk-gallery">{% for item in gallery %}<figure>{{ item|safe }}</figure>{% endfor %}</div>{% endif %}
+    </div>
+    <form class="glass tk-card" method="post" action="/tickets/{{ event.slug }}/select" id="select-form" data-currency="{{ event.currency }}" data-fee-bp="{{ event.fee_percent_bp }}" data-fee-fixed="{{ event.fee_fixed_minor }}" data-fee-label="{{ event.fee_label }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h2 class="tk-h2">Select tickets</h2>
+      {% if errors %}<div class="tk-error" role="alert">{% for m in errors %}<p>{{ m }}</p>{% endfor %}</div>{% endif %}
+      {% if not cats %}<p class="tk-muted">Tickets for this event are not available yet.</p>{% endif %}
+      {% for c, s in cats %}
+      <div class="tk-cat {% if s.state != 'on_sale' %}is-off{% endif %}">
+        <div class="tk-cat__info"><h3 class="tk-h3">{{ c.name }}</h3>{% if c.description %}<p class="tk-muted tk-small">{{ c.description }}</p>{% endif %}
+          <p class="tk-price">{{ money(c.price_minor, event.currency) }}</p>
+          {% if s.state != 'on_sale' %}<span class="tk-badge tk-badge--{{ s.state }}">{{ STATE_LABELS[s.state] }}</span>
+          {% elif s.remaining <= 10 %}<span class="tk-badge tk-badge--low">Only {{ s.remaining }} left</span>{% endif %}
+          {% if s.state == 'upcoming' and c.sales_start %}<p class="tk-small tk-muted">Opens {{ local_time(c.sales_start) }}</p>{% endif %}
+          {% if s.state == 'on_sale' and c.sales_end %}<p class="tk-small tk-muted">Sales close {{ local_time(c.sales_end) }}</p>{% endif %}</div>
+        {% if s.state == 'on_sale' %}
+        <div class="tk-qty" data-price="{{ c.price_minor }}">
+          <button type="button" class="tk-qty__btn" data-step="-1" aria-label="Fewer {{ c.name }} tickets">−</button>
+          <input type="number" inputmode="numeric" name="qty_{{ c.id }}" value="{{ preset.get(c.id|string) or preset.get('qty_' ~ c.id) or 0 }}" min="0" max="{{ s.max_selectable }}" aria-label="{{ c.name }} quantity">
+          <button type="button" class="tk-qty__btn" data-step="1" aria-label="More {{ c.name }} tickets">+</button>
+        </div>{% endif %}
+      </div>
+      {% endfor %}
+      <div class="tk-bar">
+      <dl class="tk-totals" aria-live="polite">
+        <div><dt>Subtotal</dt><dd id="t-sub">{{ money(0, event.currency) }}</dd></div>
+        <div id="t-fee-row" hidden><dt>{{ event.fee_label }}</dt><dd id="t-fee"></dd></div>
+        <div class="tk-totals__final"><dt>Total</dt><dd id="t-total">{{ money(0, event.currency) }}</dd></div>
+      </dl>
+      <button class="btn btn--primary btn--lg" type="submit" {% if not cats %}disabled{% endif %}>Continue to checkout</button>
+      </div>
+      <p class="tk-small tk-muted">Maximum {{ event.max_tickets_per_order }} tickets per order. Prices and availability are confirmed again on the next step.</p>
+    </form>
+  </div>
+</section>{% endblock %}

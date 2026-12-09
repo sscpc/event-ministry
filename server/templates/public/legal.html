@@ -1,0 +1,7 @@
+{% extends "public/base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}<section class="tk-wrap tk-narrow"><div class="glass tk-card">
+<span class="eyebrow">Draft for legal review</span><h1 class="tk-h1">{{ title }}</h1>
+<p class="tk-muted tk-small">Version {{ version }}. This page is a plain-language draft and is not legal advice.</p>
+{% for h, paras in sections %}<h2 class="tk-h2">{{ h }}</h2>{% for p in paras %}<p>{{ p }}</p>{% endfor %}{% endfor %}
+<p class="tk-small tk-muted">{% for k, (t, u) in pages.items() %}{% if not loop.first %} · {% endif %}<a href="{{ u }}">{{ t }}</a>{% endfor %}</p>
+</div></section>{% endblock %}

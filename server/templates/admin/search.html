@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}{% from "admin/_macros.html" import status %}{% block title %}Search{% endblock %}
+{% block content %}<h1>Search <small>“{{ q }}”</small></h1>
+{% if q|length < 2 %}<div class="ad-empty"><b>Type at least 2 characters</b></div>{% elif not (res.orders or res.tickets or res.events) %}<div class="ad-empty"><b>No results</b><span>Nothing you can access matches “{{ q }}”.</span></div>{% endif %}
+{% if res.orders %}<h2>Orders</h2><ul class="ad-list ad-card">{% for o in res.orders %}<li><a href="/admin/orders/{{ o.id }}">{{ o.public_id }}</a><span>{{ o.buyer_name }} · {{ o.buyer_email }}</span>{{ status(o.status) }}</li>{% endfor %}</ul>{% endif %}
+{% if res.tickets %}<h2>Tickets &amp; attendees</h2><ul class="ad-list ad-card">{% for t in res.tickets %}<li><a href="/admin/tickets/{{ t.id }}">{{ t.ticket_number }}</a><span>{{ t.attendee_name }} {{ t.attendee_email or '' }}</span>{{ status(t.status) }}</li>{% endfor %}</ul>{% endif %}
+{% if res.events %}<h2>Events</h2><ul class="ad-list ad-card">{% for e in res.events %}<li><a href="/admin/events/{{ e.id }}">{{ e.name }}</a><span>{{ e.event_date }}</span>{{ status('published' if e.published else 'draft') }}</li>{% endfor %}</ul>{% endif %}{% endblock %}

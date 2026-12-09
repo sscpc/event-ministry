@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" class="js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>{% block fulltitle %}{% block title %}Tickets{% endblock %} — Event Ministry{% endblock %}</title>
+{% block seo %}<meta name="robots" content="noindex">{% endblock %}<meta name="theme-color" content="#080A09"><meta name="color-scheme" content="dark">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('/assets/css/site.min.css') }}">
+<link rel="stylesheet" href="{{ asset('/ticketing-static/ticketing.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body class="tk">
+<canvas id="space" aria-hidden="true"></canvas><div class="ambient" aria-hidden="true"></div>
+<header class="site-header is-scrolled"><div class="nav">
+  <a class="brand" href="/"><img src="/assets/img/logo-full.svg" alt="Event Ministry" width="142" height="48"></a>
+  <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="nav__bars"></span></button>
+  <div class="nav__panel" id="site-menu"><nav aria-label="Primary"><ul class="nav__links">
+    <li><a class="nav__link" href="/">Home</a></li>
+    <li><a class="nav__link" href="/tickets" {% if request.path.startswith('/tickets') %}aria-current="page"{% endif %}>Tickets</a></li>
+    <li><a class="nav__link" href="/orders/lookup" {% if request.path.startswith('/orders') %}aria-current="page"{% endif %}>My tickets</a></li>
+    <li class="nav__cta"><a class="btn btn--primary btn--sm" href="/#contact">Contact Us</a></li>
+  </ul></nav></div>
+</div></header>
+<main id="main" class="tk-main">
+  {% with msgs = get_flashed_messages() %}{% if msgs %}<div class="tk-wrap"><div class="tk-flash" role="status">{% for m in msgs %}<p>{{ m }}</p>{% endfor %}</div></div>{% endif %}{% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="tk-foot"><p>© Event Ministry. Card payments are handled on the payment provider’s secure page. We never see or store your card details. <a href="/terms">Terms</a> · <a href="/refund-policy">Refunds</a> · <a href="/privacy">Privacy</a> · <a href="/cookies">Cookies</a></p></footer>
+<script src="{{ asset('/assets/js/main.min.js') }}" defer></script>
+<script src="{{ asset('/ticketing-static/ticketing.js') }}" defer></script>
+</body></html>

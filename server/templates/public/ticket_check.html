@@ -1,0 +1,8 @@
+{% extends "public/base.html" %}{% block title %}Ticket check{% endblock %}
+{% block content %}<section class="tk-wrap tk-narrow"><div class="glass tk-card tk-center">
+{% if res.result == 'invalid' %}<span class="tk-badge tk-badge--sold_out">Not recognised</span><h1 class="tk-h1">Invalid ticket</h1><p class="tk-muted">This code is not a valid Event Ministry ticket.</p>
+{% else %}{% set t = res.ticket %}
+<span class="tk-badge tk-badge--{{ 'on_sale' if res.result == 'valid' else 'sold_out' }}">{{ {'valid':'Genuine ticket','already_used':'Already used','void':'Cancelled'}[res.result] }}</span>
+<h1 class="tk-h1">{{ t.event }}</h1><p class="tk-muted">{{ t.category }} · <span class="tk-mono">{{ t.ticket_number }}</span></p>
+<p class="tk-small tk-muted">Entry is granted only by event staff using the official scanner. This page never admits anyone and shows no personal details.</p>{% endif %}
+</div></section>{% endblock %}

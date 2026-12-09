@@ -1,0 +1,8 @@
+{% extends "public/base.html" %}{% block title %}Find my tickets{% endblock %}
+{% block content %}<section class="tk-wrap tk-narrow"><form class="glass tk-card tk-form" method="post" action="/orders/lookup">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><span class="eyebrow">My tickets</span><h1 class="tk-h1">Find your order</h1>
+<p class="tk-muted">Enter the order number from your confirmation email and the email address you used to buy.</p>
+{% if error %}<div class="tk-error" role="alert"><p>{{ error }}</p></div>{% endif %}
+<label class="field"><span>Order number</span><input name="order_id" placeholder="EMO-XXXXXXXX" required maxlength="20" autocomplete="off"></label>
+<label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
+<button class="btn btn--primary btn--lg" type="submit">Show my tickets</button></form></section>{% endblock %}

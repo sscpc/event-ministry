@@ -1,0 +1,4 @@
+{% extends "admin/base.html" %}{% block title %}Reset password{% endblock %}
+{% block content %}{% if invalid %}<div class="ad-card ad-login"><h1>Link not valid</h1><p>This reset link has expired or was already used.</p><a class="ad-btn" href="/admin/forgot">Request a new link</a></div>
+{% else %}<form class="ad-card ad-login ad-form" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h1>Choose a new password</h1>
+<label>New password <small>(12+ characters, upper &amp; lower case, a number)</small><input name="password" type="password" autocomplete="new-password" required autofocus></label><label>Repeat password<input name="confirm" type="password" autocomplete="new-password" required></label><button class="ad-btn">Change password</button></form>{% endif %}{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}{% from "admin/_macros.html" import status %}{% block title %}Dashboard{% endblock %}
+{% block content %}<div class="ad-bar"><h1>Welcome, {{ g.user.name.split(' ')[0] }} <small>{{ ROLE_LABELS[g.user.role] }}</small></h1>
+<div class="ad-quick">{% if can('events.manage') %}<a class="ad-btn" href="/admin/events/new">+ New event</a>{% endif %}{% if can('scan') %}<a class="ad-btn ad-btn--ghost" href="/admin/scan">Open gate scanner</a>{% endif %}{% if can('content.manage') %}<a class="ad-btn ad-btn--ghost" href="/admin/content">Edit website text</a>{% endif %}{% if can('media.manage') %}<a class="ad-btn ad-btn--ghost" href="/admin/media">Upload media</a>{% endif %}{% if can('reports.view') %}<a class="ad-btn ad-btn--ghost" href="/admin/reports">Reports</a>{% endif %}</div></div>
+{% if alerts %}<div class="ad-alerts" aria-label="Alerts">{% for kind, msg, link in alerts %}<a class="ad-alert ad-alert--{{ kind }}" href="{{ link }}"><span>{{ msg }}</span><span aria-hidden="true">→</span></a>{% endfor %}</div>{% endif %}
+<section class="ad-stats" aria-label="Key figures">
+<a class="ad-stat" href="/admin/events"><span>Total events</span><b>{{ events.total }}</b><small>{{ events.published }} published · {{ events.draft }} draft</small></a>
+<a class="ad-stat" href="/admin/events?status=upcoming"><span>Upcoming events</span><b>{{ events.upcoming }}</b><small>from today</small></a>
+<a class="ad-stat" href="/admin/events?status=past"><span>Past events</span><b>{{ events.past }}</b><small>already held</small></a>
+{% if sold is defined %}<a class="ad-stat" href="/admin/tickets"><span>Tickets sold</span><b>{{ sold }}</b><small>{{ paid_bookings }} paid bookings</small></a>
+<a class="ad-stat ad-stat--em" href="/admin/payments"><span>Verified revenue</span><b>{% for l in revenue %}{{ l }}{% if not loop.last %}<br>{% endif %}{% endfor %}</b><small>confirmed by the payment provider{% if can('payments.view') %} · 30 days: {{ revenue30|join(' + ') }}{% endif %}</small></a>
+<a class="ad-stat" href="/admin/orders?status=pending_payment"><span>Awaiting payment</span><b>{{ pending_orders }}</b><small>open reservations</small></a>{% endif %}
+</section>
+{% if chart_sales is defined %}<div class="ad-bar"><h2>Sales trend</h2><nav class="ad-tabs" aria-label="Period">{% for n in (7,30,90) %}<a href="?days={{ n }}" class="{{ 'on' if days==n }}">{{ n }} days</a>{% endfor %}</nav></div>
+<div class="ad-grid ad-grid--eq"><section class="ad-card"><h3>Tickets sold per day</h3>{{ chart_sales }}</section><section class="ad-card"><h3>Revenue per day</h3>{{ chart_rev }}</section></div>{% endif %}
+<div class="ad-grid">
+{% if recent_orders is defined %}<section class="ad-card"><div class="ad-bar"><h2>Recent bookings</h2><a href="/admin/orders">All bookings →</a></div>
+{% if recent_orders %}<div class="ad-tablewrap"><table class="ad-table"><thead><tr><th>Order</th><th>Buyer</th><th>Event</th><th>Total</th><th>Status</th></tr></thead><tbody>{% for o in recent_orders %}<tr><td class="mono"><a href="/admin/orders/{{ o.id }}">{{ o.public_id }}</a></td><td>{{ o.buyer_name }}</td><td>{{ o.event_name }}</td><td class="num">{{ money(o.total_minor, o.currency) }}</td><td>{{ status(o.status) }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="ad-empty"><b>No bookings yet</b><span>They will appear here as soon as someone buys a ticket.</span></div>{% endif %}</section>
+<section class="ad-card"><h2>Bookings by status</h2>{{ donut }}</section>{% endif %}
+</div>
+<div class="ad-grid ad-grid--eq">
+{% if upcoming is defined %}<section class="ad-card"><div class="ad-bar"><h2>Upcoming events</h2><a href="/admin/events?status=upcoming">View all →</a></div>
+{% for r in upcoming %}<div><div class="ad-bar"><b><a href="/admin/events/{{ r.e.id }}">{{ r.e.name }}</a></b>{{ status('published' if r.e.published else 'draft') }}</div><small class="ad-muted">{{ nice_date(r.e.event_date) }} · {{ r.e.venue }}</small><div class="ad-prog" role="img" aria-label="{{ r.pct }}% sold"><i style="width:{{ r.pct }}%"></i></div><small class="ad-muted">{{ r.sold }} of {{ r.capacity }} tickets sold ({{ r.pct }}%)</small></div>
+{% else %}<div class="ad-empty"><b>No upcoming events</b>{% if can('events.manage') %}<a href="/admin/events/new">Create one</a>{% endif %}</div>{% endfor %}</section>{% endif %}
+<section class="ad-card"><div class="ad-bar"><h2>Notifications</h2><a href="/admin/notifications">All →</a></div>{% if notifications %}<ul class="ad-list">{% for n in notifications %}<li class="{{ 'unread' if not n.read_at }}"><span>{% if n.link %}<a href="{{ n.link }}">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}<br><small>{{ n.body }}</small></span><small>{{ n.created_at[:16]|replace('T',' ') }}</small></li>{% endfor %}</ul>{% else %}<div class="ad-empty"><b>All quiet</b><span>Booking, payment and stock alerts show up here.</span></div>{% endif %}</section>
+{% if activity is defined %}<section class="ad-card"><div class="ad-bar"><h2>Recent activity</h2><a href="/admin/audit">Activity log →</a></div><ul class="ad-list">{% for a in activity %}<li><span>{{ a.action }} <small>{{ a.entity_type or '' }} {{ a.entity_id or '' }}</small></span><small>{{ a.actor_label }} · {{ a.ts[5:16]|replace('T',' ') }}</small></li>{% endfor %}</ul></section>{% endif %}
+</div>{% endblock %}

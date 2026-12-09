@@ -1,0 +1,37 @@
+{% extends "public/base.html" %}{% block title %}Checkout{% endblock %}
+{% block content %}
+<section class="tk-wrap">
+  <a class="tk-back" href="/tickets/{{ event.slug }}">← Change tickets</a>
+  <span class="eyebrow">Checkout</span><h1 class="tk-h1">{{ event.name }}</h1>
+  <div class="tk-split tk-split--co">
+    <form class="glass tk-card tk-form" method="post" action="/tickets/{{ event.slug }}/checkout" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if errors %}<div class="tk-error" role="alert"><b>Please fix the following:</b>{% for m in errors %}<p>{{ m }}</p>{% endfor %}</div>{% endif %}
+      {% if not payments_enabled %}<div class="tk-error" role="alert"><b>Online payment is not switched on yet.</b> You can review your selection, but an order cannot be placed until the payment provider is connected.</div>{% endif %}
+      <h2 class="tk-h2">Your details</h2>
+      <div class="form__row"><label class="field"><span>Full name</span><input name="buyer_name" value="{{ form.get('buyer_name','') }}" autocomplete="name" required maxlength="100"></label>
+      <label class="field"><span>Phone</span><input name="buyer_phone" type="tel" value="{{ form.get('buyer_phone','') }}" autocomplete="tel" required></label></div>
+      <div class="form__row"><label class="field"><span>Email (your tickets are sent here)</span><input name="buyer_email" type="email" value="{{ form.get('buyer_email','') }}" autocomplete="email" required></label>
+      <label class="field"><span>Confirm email</span><input name="buyer_email2" type="email" value="{{ form.get('buyer_email2','') }}" autocomplete="email" required></label></div>
+      <h2 class="tk-h2">Attendees</h2>
+      <p class="tk-muted tk-small">Every attendee gets an individual ticket with its own QR code.</p>
+      {% for ln in quote.lines %}{% for i in range(ln.quantity) %}
+      <fieldset class="tk-att"><legend>{{ ln.name }} · ticket {{ i + 1 }}</legend>
+        <div class="form__row"><label class="field"><span>Attendee name{% if not ln.require_attendee %} <i>(optional)</i>{% endif %}</span><input name="att_{{ ln.category_id }}_{{ i }}_name" value="{{ form.get('att_%s_%s_name' % (ln.category_id, i), '') }}" maxlength="100" {% if ln.require_attendee %}required{% endif %}></label>
+        <label class="field"><span>Attendee email <i>(optional)</i></span><input name="att_{{ ln.category_id }}_{{ i }}_email" type="email" value="{{ form.get('att_%s_%s_email' % (ln.category_id, i), '') }}"></label></div>
+      </fieldset>{% endfor %}{% endfor %}
+      <label class="tk-check"><input type="checkbox" name="confirm" value="1" {% if form.get('confirm') %}checked{% endif %} required><span>I have checked the event, tickets and attendee names above, and I am ready to pay {{ quote.money(quote.total_minor) }}.</span></label>
+      <label class="tk-check"><input type="checkbox" name="consent" value="1" {% if form.get('consent') %}checked{% endif %} required><span>I agree to the <a href="/terms" target="_blank" rel="noopener">terms of sale</a> and <a href="/refund-policy" target="_blank" rel="noopener">refund policy</a>, and I have read the <a href="/privacy" target="_blank" rel="noopener">privacy notice</a>.</span></label>
+      <button class="btn btn--primary btn--lg" type="submit" {% if not payments_enabled %}disabled{% endif %}>Pay {{ quote.money(quote.total_minor) }} securely</button>
+      <p class="tk-small tk-muted">You will be taken to {{ gateway_label or 'the payment provider' }}’s secure page to pay by Visa or Mastercard (where enabled). Your seats are held for {{ cfg.reservation_minutes }} minutes once you continue.</p>
+    </form>
+    <aside class="glass tk-card tk-summary" aria-label="Order summary">
+      <h2 class="tk-h2">Order summary</h2>
+      <p class="tk-muted tk-small">{{ nice_date(event.event_date) }}, {{ event.event_time }}<br>{{ event.venue }}</p>
+      <ul class="tk-lines">{% for ln in quote.lines %}<li><span>{{ ln.quantity }} × {{ ln.name }}<small>{{ quote.money(ln.unit_price_minor) }} each</small></span><b>{{ quote.money(ln.line_total_minor) }}</b></li>{% endfor %}</ul>
+      <dl class="tk-totals"><div><dt>Subtotal</dt><dd>{{ quote.money(quote.subtotal_minor) }}</dd></div>
+      {% if quote.fee_minor %}<div><dt>{{ quote.fee_label }}</dt><dd>{{ quote.money(quote.fee_minor) }}</dd></div>{% endif %}
+      <div class="tk-totals__final"><dt>Total payable</dt><dd>{{ quote.money(quote.total_minor) }}</dd></div></dl>
+    </aside>
+  </div>
+</section>{% endblock %}

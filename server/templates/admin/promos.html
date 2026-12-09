@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}{% block title %}Promotions{% endblock %}
+{% block content %}<h1>Promotional sections</h1><p class="ad-muted">Highlight cards shown on the homepage below the banner. Lower “order” numbers appear first.</p>
+{% macro form(p) %}<form method="post" action="/admin/promos{{ '/' ~ p.id if p }}" class="ad-form ad-card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="ad-row"><label>Title<input name="title" value="{{ p.title if p }}" maxlength="80" required></label><label>Order<input type="number" name="sort_order" value="{{ p.sort_order if p else 0 }}" min="0" max="999"></label></div>
+<label>Text<textarea name="body" maxlength="300" data-count>{{ p.body if p }}</textarea></label>
+<div class="ad-row"><label>Button text<input name="button_label" value="{{ p.button_label if p }}" maxlength="40"></label><label>Button link <small>(https://… or /tickets)</small><input name="button_url" value="{{ p.button_url if p }}" maxlength="300"></label></div>
+<label>Image<select name="media_id"><option value="">No image</option>{% for m in media %}<option value="{{ m.id }}" {{ 'selected' if p and p.media_id==m.id }}>#{{ m.id }} · {{ m.alt or m.original_name }}</option>{% endfor %}</select></label>
+<label class="ad-check"><input type="checkbox" name="active" value="1" {{ 'checked' if (not p) or p.active }}> Show on website</label><button class="ad-btn">{{ 'Save' if p else 'Add promotion' }}</button></form>{% endmacro %}
+{% for p in rows %}<details class="ad-card"><summary><b>{{ p.title }}</b> <span class="ad-pill ad-pill--{{ 'active' if p.active else 'disabled' }}">{{ 'live' if p.active else 'hidden' }}</span></summary>{{ form(p) }}
+<form method="post" action="/admin/promos/{{ p.id }}/delete" data-confirm="Delete the promotion “{{ p.title }}”?" data-yes="Delete"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ad-btn ad-btn--danger ad-btn--sm">Delete</button></form></details>{% else %}<div class="ad-empty"><b>No promotions yet</b></div>{% endfor %}
+<h2>New promotion</h2>{{ form(none) }}{% endblock %}

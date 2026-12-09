@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}{% from "admin/_macros.html" import pager %}{% block title %}Activity log{% endblock %}
+{% block content %}<h1>Activity log <small>({{ total }})</small></h1><p class="ad-muted">Append-only record of important actions: who did what, and when. Nothing here can be edited or deleted.</p>
+<form class="ad-filter" method="get"><input name="q" value="{{ q.get('q','') }}" placeholder="Search action, item, person or details" aria-label="Search">
+<select name="entity" aria-label="Type"><option value="">Any type</option>{% for e in entities %}<option {{ 'selected' if q.get('entity')==e }}>{{ e }}</option>{% endfor %}</select>
+<select name="actor" aria-label="Person"><option value="">Anyone</option>{% for a in actors %}<option {{ 'selected' if q.get('actor')==a }}>{{ a }}</option>{% endfor %}</select>
+<input type="date" name="from" value="{{ q.get('from','') }}" aria-label="From" style="max-width:10rem"><input type="date" name="to" value="{{ q.get('to','') }}" aria-label="To" style="max-width:10rem"><button class="ad-btn">Search</button></form>
+<div class="ad-tablewrap"><table class="ad-table"><thead><tr><th>When (UTC)</th><th>Action</th><th>Item</th><th>By</th><th>Details</th><th>IP</th></tr></thead><tbody>
+{% for a in rows %}<tr><td>{{ a.ts }}</td><td>{{ a.action }}</td><td class="mono">{{ a.entity_type or '' }} {{ a.entity_id or '' }}</td><td>{{ a.actor_label }}</td><td><small>{{ a.details or '' }}</small></td><td>{{ a.ip or '' }}</td></tr>{% else %}<tr><td colspan="6">No matching activity.</td></tr>{% endfor %}</tbody></table></div>{{ pager(page, pages, q) }}{% endblock %}

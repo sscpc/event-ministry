@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}{% from "admin/_macros.html" import pager, status %}{% block title %}Attendees{% endblock %}
+{% block content %}<h1>Attendees <small>({{ total }})</small></h1>
+<form class="ad-filter" method="get"><input name="q" value="{{ q.get('q','') }}" placeholder="Name, email or ticket number" aria-label="Search">
+<select name="event" aria-label="Event"><option value="">All events</option>{% for e in events %}<option value="{{ e.id }}" {{ 'selected' if q.get('event')==e.id|string }}>{{ e.name }}</option>{% endfor %}</select>
+<select name="checked" aria-label="Check-in"><option value="">Any check-in state</option><option value="yes" {{ 'selected' if q.get('checked')=='yes' }}>Checked in</option><option value="no" {{ 'selected' if q.get('checked')=='no' }}>Not yet</option></select><button class="ad-btn">Filter</button></form>
+{% if rows %}<div class="ad-tablewrap"><table class="ad-table ad-sortable"><thead><tr><th data-sort="text">Attendee</th><th>Ticket</th><th>Category</th><th>Event</th><th>Booked by</th><th>Status</th></tr></thead><tbody>
+{% for t in rows %}<tr><td>{{ t.attendee_name or '—' }}<br><small>{{ t.attendee_email or '' }}</small></td><td class="mono"><a href="/admin/tickets/{{ t.id }}">{{ t.ticket_number }}</a></td><td>{{ t.category_name }}</td><td>{{ t.event_name }}</td><td><a href="/admin/orders/{{ t.order_id }}">{{ t.order_public }}</a><br><small>{{ t.buyer_name }}</small></td><td>{{ status(t.status) }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="ad-empty"><b>No attendees match</b></div>{% endif %}{{ pager(page, pages, q) }}{% endblock %}

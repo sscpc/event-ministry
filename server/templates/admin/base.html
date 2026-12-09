@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#080A09"><meta name="color-scheme" content="dark">
+<meta name="csrf" content="{{ csrf_token() }}">
+<title>{% block title %}Admin{% endblock %} — Event Ministry</title><link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{ asset('/assets/css/tokens.css') }}"><link rel="stylesheet" href="{{ asset('/ticketing-static/admin.css') }}"></head>
+<body class="ad">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="a-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="a-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" fill="none"/></symbol>
+<symbol id="a-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 8v3h18v-3a2 2 0 0 1 0-8V5H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="a-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 10h20" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="a-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.6 4 6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="a-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="a-page" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z M14 3v5h5M9 13h7M9 17h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="a-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="a-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="a-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="a-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="a-log" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="a-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="a-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</defs></svg>
+{% macro nav(href, icon, label, match=None, perm=None) %}{% if not perm or has_perm(g.user, perm) %}<a href="{{ href }}" class="{{ 'on' if (request.path == href if href == '/admin/' else request.path.startswith(match or href)) }}"{% if (request.path == href if href == '/admin/' else request.path.startswith(match or href)) %} aria-current="page"{% endif %}><svg class="ad-ico" aria-hidden="true"><use href="#a-{{ icon }}"/></svg><span>{{ label }}</span></a>{% endif %}{% endmacro %}
+{% if g.user %}
+<a class="ad-skip" href="#main">Skip to content</a>
+<aside class="ad-side" id="ad-side"><a class="ad-brand" href="/admin/"><img src="/assets/img/logo-full.svg" alt="Event Ministry" height="34"></a>
+<nav aria-label="Admin">
+  {{ nav('/admin/','home','Dashboard') }}
+  {% if has_perm(g.user,'tickets.view') or has_perm(g.user,'events.manage') %}<p class="ad-navh">Events &amp; sales</p>
+  {{ nav('/admin/events','cal','Events','/admin/events',None) if has_perm(g.user,'tickets.view') or has_perm(g.user,'events.manage') }}
+  {{ nav('/admin/orders','ticket','Bookings','/admin/orders','orders.view') }}
+  {{ nav('/admin/tickets','ticket','Issued tickets','/admin/tickets','tickets.view') }}
+  {{ nav('/admin/attendees','users','Attendees','/admin/attendees','tickets.view') }}
+  {{ nav('/admin/payments','card','Payments','/admin/payments','payments.view') }}
+  {{ nav('/admin/checkins','scan','Check-in records','/admin/checkins','checkins.view') }}
+  {{ nav('/admin/scan','scan','Gate scanner','/admin/scan','scan') }}{% endif %}
+  {% if has_perm(g.user,'scan') and not has_perm(g.user,'tickets.view') %}<p class="ad-navh">Entry</p>{{ nav('/admin/scan','scan','Gate scanner','/admin/scan','scan') }}{{ nav('/admin/checkins','scan','Check-in records','/admin/checkins','checkins.view') }}{% endif %}
+  {% if has_perm(g.user,'content.manage') or has_perm(g.user,'media.manage') %}<p class="ad-navh">Website</p>
+  {{ nav('/admin/content','page','Pages & text','/admin/content','content.manage') }}
+  {{ nav('/admin/announcements','bell','Announcements','/admin/announcements','content.manage') }}
+  {{ nav('/admin/promos','page','Promotions','/admin/promos','content.manage') }}
+  {{ nav('/admin/media','img','Media library','/admin/media','media.manage') }}{% endif %}
+  {% if has_perm(g.user,'reports.view') or has_perm(g.user,'distribution') or has_perm(g.user,'audit.view') %}<p class="ad-navh">Insights</p>
+  {{ nav('/admin/reports','chart','Reports','/admin/reports','reports.view') }}
+  {{ nav('/admin/sales','chart','Sales overview','/admin/sales','orders.view') }}
+  {{ nav('/admin/distribution','chart','Distribution','/admin/distribution','tickets.view') }}
+  {{ nav('/admin/audit','log','Activity log','/admin/audit','audit.view') }}
+  {{ nav('/admin/security','log','Security','/admin/security','security.view') }}{% endif %}
+  {% if has_perm(g.user,'users.manage') or has_perm(g.user,'staff.manage') or has_perm(g.user,'settings.manage') %}<p class="ad-navh">Administration</p>
+  {{ nav('/admin/privacy','users','Privacy & data','/admin/privacy','privacy.manage') }}{{ nav('/admin/backups','cog','Backups','/admin/backups','backups.manage') }}
+  {% if has_perm(g.user,'users.manage') or has_perm(g.user,'staff.manage') %}{{ nav('/admin/users','users','Users & staff','/admin/users') }}{% endif %}
+  {{ nav('/admin/settings','cog','Settings','/admin/settings','settings.manage') }}
+  {{ nav('/admin/system','cog','System','/admin/system','settings.manage') }}{% endif %}
+</nav>
+<div class="ad-side__foot"><a href="/" target="_blank" rel="noopener" class="ad-link">View website ↗</a></div>
+</aside>
+<div class="ad-scrim" id="ad-scrim" hidden></div>
+<div class="ad-wrap">
+<header class="ad-head"><button class="ad-iconbtn ad-burger" id="ad-burger" aria-label="Open menu" aria-controls="ad-side" aria-expanded="false"><svg class="ad-ico"><use href="#a-menu"/></svg></button>
+<form class="ad-gsearch" method="get" action="/admin/search" role="search"><input name="q" type="search" placeholder="Search orders, tickets, attendees, events…" aria-label="Search the dashboard" minlength="2"></form>
+<a class="ad-iconbtn ad-bell" href="/admin/notifications" aria-label="Notifications{{ ' (' ~ unread_count() ~ ' unread)' if unread_count() }}"><svg class="ad-ico"><use href="#a-bell"/></svg>{% if unread_count() %}<b>{{ unread_count() if unread_count() < 100 else '99+' }}</b>{% endif %}</a>
+<details class="ad-menu"><summary><span class="ad-avatar" aria-hidden="true">{{ g.user.name[:1]|upper }}</span><span class="ad-who">{{ g.user.name }}<small>{{ ROLE_LABELS[g.user.role] }}</small></span></summary>
+<div class="ad-pop"><a href="/admin/account">My account &amp; password</a><a href="/admin/account/2fa">Two-step sign-in</a><form method="post" action="/admin/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sign out</button></form></div></details></header>
+{% endif %}
+<main class="ad-main {{ 'ad-main--bare' if not g.user }}" id="main">
+{% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="ad-flash" role="status">{{ m }}</div>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}
+</main>
+{% if g.user %}</div>{% endif %}
+<dialog id="ad-dialog" class="ad-dialog" aria-labelledby="ad-dlg-title"><form method="dialog"><h2 id="ad-dlg-title">Please confirm</h2><p id="ad-dlg-msg"></p><div class="ad-actions"><button class="ad-btn ad-btn--ghost" value="no">Cancel</button><button class="ad-btn ad-btn--danger" value="yes" id="ad-dlg-yes">Confirm</button></div></form></dialog>
+<div class="ad-tip" id="ad-tip" role="tooltip" hidden></div>
+<script src="{{ asset('/ticketing-static/admin.js') }}" defer></script></body></html>

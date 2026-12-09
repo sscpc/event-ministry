@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}{% from "admin/_macros.html" import pager %}{% block title %}Notifications{% endblock %}
+{% block content %}<div class="ad-bar"><h1>Notifications <small>({{ total }})</small></h1><div class="ad-actions"><a class="ad-btn ad-btn--ghost" href="?unread={{ '0' if q.get('unread')=='1' else '1' }}">{{ 'Show all' if q.get('unread')=='1' else 'Unread only' }}</a>
+<form method="post" action="/admin/notifications/read"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ad-btn">Mark all read</button></form></div></div>
+{% if rows %}<section class="ad-card"><ul class="ad-list">{% for n in rows %}<li class="{{ 'unread' if not n.read_at }}"><span><b>{{ n.kind|replace('_',' ')|title }}</b> · {% if n.link %}<a href="{{ n.link }}">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}<br><small>{{ n.body }}</small></span><small>{{ n.created_at|replace('T',' ') }}</small></li>{% endfor %}</ul></section>
+{% else %}<div class="ad-empty"><b>No notifications</b><span>New bookings, payment problems and low stock will be listed here.</span></div>{% endif %}{{ pager(page, pages, q) }}{% endblock %}

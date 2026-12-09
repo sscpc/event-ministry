@@ -1,0 +1,6 @@
+{% macro pager(page, pages, q) %}{% if pages > 1 %}<nav class="ad-pager" aria-label="Pages">
+{% set args = {} %}{% for k, v in q.items() if k != 'page' and v %}{% set _ = args.update({k: v}) %}{% endfor %}
+{% if page > 1 %}<a href="?{{ (args | urlencode) }}{{ '&' if args }}page={{ page - 1 }}">← Previous</a>{% endif %}<span>Page {{ page }} of {{ pages }}</span>
+{% if page < pages %}<a href="?{{ (args | urlencode) }}{{ '&' if args }}page={{ page + 1 }}">Next →</a>{% endif %}</nav>{% endif %}{% endmacro %}
+{% macro status(s) %}<span class="ad-pill ad-pill--{{ s }}">{{ s | replace('_',' ') }}</span>{% endmacro %}
+{% macro error_box(errs) %}{% if errs %}<div class="ad-error" role="alert">{% for m in errs %}<p>{{ m }}</p>{% endfor %}</div>{% endif %}{% endmacro %}

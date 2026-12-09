@@ -1,0 +1,39 @@
+{% extends "public/base.html" %}{% block title %}Order {{ order.public_id }}{% endblock %}
+{% block head %}{% if order.status == 'pending_payment' %}<meta http-equiv="refresh" content="20">{% endif %}{% endblock %}
+{% block content %}
+<section class="tk-wrap tk-narrow">
+  <div class="glass tk-card" id="order" data-order="{{ order.public_id }}" data-token="{{ token }}" data-status="{{ order.status }}">
+  {% if order.status == 'paid' %}
+    <span class="tk-badge tk-badge--on_sale">Payment confirmed</span><h1 class="tk-h1">You’re going to {{ event.name }}</h1>
+    <p class="tk-muted">{{ nice_date(event.event_date) }}, {{ event.event_time }} · {{ event.venue }}</p>
+    <p>A confirmation email with secure download links has been queued for <b>{{ order.buyer_email }}</b>. You can always come back to this page with your order number <b>{{ order.public_id }}</b>.</p>
+    {% if tickets|length > 1 %}<p><a class="btn btn--primary" href="/orders/{{ order.public_id }}/tickets.zip">Download all {{ tickets|length }} tickets (ZIP)</a></p>{% endif %}
+    <ul class="tk-tickets">{% for t in tickets %}<li class="{{ 'is-void' if t.status == 'void' }}"><div><b class="tk-mono">{{ t.ticket_number }}</b><span class="tk-muted tk-small">{{ t.category_name }}{% if t.attendee_name %} · {{ t.attendee_name }}{% endif %}{% if t.status != 'valid' %} · {{ t.status }}{% endif %}</span></div>
+      {% if t.status != 'void' %}<div class="tk-tickets__btns"><a class="btn btn--primary btn--sm" href="/orders/{{ order.public_id }}/qr/{{ t.ticket_number }}">Show QR</a><a class="btn btn--secondary btn--sm" href="/orders/{{ order.public_id }}/tickets/{{ t.ticket_number }}.pdf" download>Download PDF</a></div>{% endif %}</li>{% endfor %}</ul>
+    <p class="tk-small tk-muted">Each QR code admits one person once. Keep your tickets private: anyone with a ticket can use it.</p>
+  {% elif order.status == 'pending_payment' %}
+    <span class="tk-badge tk-badge--low">Waiting for payment confirmation</span><h1 class="tk-h1">Almost there</h1>
+    <p class="tk-muted">We have not received confirmation of your payment yet. If you have just paid, this page updates automatically; confirmation can take a minute. Tickets are issued only once the payment provider has confirmed it.</p>
+    <p class="tk-small tk-muted">Order {{ order.public_id }} · {{ money(order.total_minor, order.currency) }} · seats held until {{ local_time(order.reserved_until) }}</p>
+    {% if cancelled %}<p>You left the payment page without paying.</p>{% endif %}
+    <form method="post" action="/orders/{{ order.public_id }}/pay"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn--primary" type="submit" {% if not payments_enabled %}disabled{% endif %}>Pay now</button></form>
+  {% elif order.status in ('failed','cancelled') %}
+    <span class="tk-badge tk-badge--sold_out">Payment {{ 'cancelled' if order.status == 'cancelled' else 'failed' }}</span><h1 class="tk-h1">No payment was taken</h1>
+    <p class="tk-muted">Your card was not charged for this order, and no tickets were issued. You can try again{% if order.reserved_until %} if your seats are still available{% endif %}.</p>
+    <form method="post" action="/orders/{{ order.public_id }}/pay"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn--primary" type="submit" {% if not payments_enabled %}disabled{% endif %}>Try payment again</button></form>
+    <p><a href="/tickets/{{ event.slug }}">Start a new order</a></p>
+  {% elif order.status == 'expired' %}
+    <span class="tk-badge tk-badge--ended">Order expired</span><h1 class="tk-h1">Your seats were released</h1>
+    <p class="tk-muted">The payment window ended before we received a payment. If you were charged, contact us with order {{ order.public_id }} and we will sort it out.</p>
+    <p><a class="btn btn--primary" href="/tickets/{{ event.slug }}">Choose tickets again</a></p>
+  {% elif order.status == 'paid_unfulfilled' %}
+    <span class="tk-badge tk-badge--sold_out">Action needed</span><h1 class="tk-h1">We received your payment, but the tickets sold out</h1>
+    <p class="tk-muted">Your payment arrived after your seats were released and these tickets are no longer available. No tickets have been issued. Our team will refund {{ money(order.total_minor, order.currency) }} to your card; please contact us quoting order {{ order.public_id }}.</p>
+  {% elif order.status == 'refunded' %}
+    <span class="tk-badge tk-badge--ended">Refunded</span><h1 class="tk-h1">This order was refunded</h1><p class="tk-muted">The tickets on this order are no longer valid.</p>
+  {% endif %}
+  <hr class="tk-hr">
+  <ul class="tk-lines">{% for it in items %}<li><span>{{ it.quantity }} × {{ it.category_name }}</span><b>{{ money(it.line_total_minor, order.currency) }}</b></li>{% endfor %}
+    {% if order.fee_minor %}<li><span>{{ event.fee_label }}</span><b>{{ money(order.fee_minor, order.currency) }}</b></li>{% endif %}<li class="tk-totals__final"><span>Total</span><b>{{ money(order.total_minor, order.currency) }}</b></li></ul>
+  </div>
+</section>{% endblock %}

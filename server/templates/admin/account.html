@@ -1,0 +1,4 @@
+{% extends "admin/base.html" %}{% block title %}My account{% endblock %}
+{% block content %}<h1>My account</h1><section class="ad-card ad-dl"><dl><dt>Name</dt><dd>{{ g.user.name }}</dd><dt>Email</dt><dd>{{ g.user.email }}</dd><dt>Role</dt><dd>{{ ROLE_LABELS[g.user.role] }}</dd><dt>Last sign-in</dt><dd>{{ g.user.last_login_at or '—' }}</dd></dl></section>
+<form method="post" class="ad-card ad-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h2>Change password</h2><label>Current password<input name="current" type="password" autocomplete="current-password" required></label>
+<div class="ad-row"><label>New password <small>(12+ characters, upper &amp; lower case, a number)</small><input name="password" type="password" autocomplete="new-password" required></label><label>Repeat new password<input name="confirm" type="password" autocomplete="new-password" required></label></div><button class="ad-btn">Change password</button></form>{% endblock %}

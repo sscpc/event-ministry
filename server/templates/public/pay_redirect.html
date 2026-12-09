@@ -1,0 +1,5 @@
+{% extends "public/base.html" %}{% block title %}Redirecting to payment{% endblock %}
+{% block content %}<section class="tk-wrap tk-narrow"><div class="glass tk-card tk-center"><h1 class="tk-h2">Taking you to the secure payment page…</h1>
+<p class="tk-muted">Order {{ order.public_id }}. Please do not close this window.</p>
+<form id="pay-form" method="post" action="{{ result.url }}" data-autosubmit>{% for k, v in result.fields.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+<noscript><button class="btn btn--primary btn--lg" type="submit">Continue to payment</button></noscript></form></div></section>{% endblock %}

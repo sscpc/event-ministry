@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}{% block title %}Gate scanner{% endblock %}
+{% block content %}<h1>Gate scanner</h1><p class="ad-muted">Scan a ticket QR with a handheld scanner (it types into the box), the camera, or type the ticket number. Admitting marks the ticket used.</p>
+<section class="ad-card" id="scanner">
+<div class="ad-row ad-row--3"><label>Event (optional lock)<select id="sc-event"><option value="">Any event</option>{% for e in events %}<option value="{{ e.id }}">{{ e.name }} ({{ e.event_date }})</option>{% endfor %}</select></label>
+<label>Gate name<input id="sc-gate" maxlength="40" placeholder="Main gate"></label><label>Mode<select id="sc-mode"><option value="admit">Admit (mark used)</option><option value="check">Check only</option></select></label></div>
+<form id="sc-form" autocomplete="off"><label>Scan or enter code<input id="sc-code" autofocus placeholder="Scan QR or type EM-XX-YYMMDD-0001"></label><button class="ad-btn" type="submit">Verify</button> <button class="ad-btn ad-btn--ghost" type="button" id="sc-cam" hidden>Use camera</button></form>
+<video id="sc-video" playsinline muted hidden></video>
+<div id="sc-result" class="ad-scanres" aria-live="assertive" hidden></div></section>{% endblock %}

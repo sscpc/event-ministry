@@ -1,0 +1,23 @@
+{% extends "public/base.html" %}{% block title %}Ticket {{ t.ticket_number }}{% endblock %}
+{% block content %}
+<section class="tk-wrap tk-narrow">
+  <a class="tk-back" href="/orders/{{ order.public_id }}?t={{ token }}">← All tickets in this order</a>
+  <article class="tk-pass" style="--p:{{ event.brand_primary }};--a:{{ event.brand_accent }}" data-wakelock>
+    <header class="tk-pass__head"><span class="tk-pass__cat">{{ t.category_name }}</span><span class="tk-pass__n">{{ pos }} of {{ total }}</span></header>
+    <h1 class="tk-pass__title">{{ event.name }}</h1>
+    <div class="tk-pass__qr" aria-live="polite">{{ qr_svg }}
+      {% if t.status == 'redeemed' %}<div class="tk-pass__used">USED<small>{{ local_time(t.redeemed_at) }}</small></div>{% endif %}</div>
+    <p class="tk-pass__num tk-mono">{{ t.ticket_number }}</p>
+    <p class="tk-pass__hint">Hold your screen up to the scanner. Turn your brightness up if it is slow to scan.</p>
+    <dl class="tk-pass__facts">
+      {% if t.attendee_name %}<div><dt>Attendee</dt><dd>{{ t.attendee_name }}</dd></div>{% endif %}
+      <div><dt>Date</dt><dd>{{ nice_date(event.event_date) }}</dd></div><div><dt>Time</dt><dd>{{ event.event_time }}</dd></div><div><dt>Venue</dt><dd>{{ event.venue }}</dd></div>
+    </dl>
+    {% if event.info %}<p class="tk-pass__info">{{ event.info }}</p>{% endif %}
+  </article>
+  <div class="tk-pass__actions">
+    <a class="btn btn--primary btn--lg" href="/orders/{{ order.public_id }}/tickets/{{ t.ticket_number }}.pdf" download>Download PDF ticket</a>
+    {% if total > 1 %}<a class="btn btn--secondary" href="/orders/{{ order.public_id }}/tickets.zip">Download all {{ total }} tickets (ZIP)</a>{% endif %}
+  </div>
+  {% if prev_t or next_t %}<nav class="tk-pass__nav" aria-label="Other tickets">{% if prev_t %}<a href="/orders/{{ order.public_id }}/qr/{{ prev_t }}">← Previous ticket</a>{% else %}<span></span>{% endif %}{% if next_t %}<a href="/orders/{{ order.public_id }}/qr/{{ next_t }}">Next ticket →</a>{% endif %}</nav>{% endif %}
+</section>{% endblock %}

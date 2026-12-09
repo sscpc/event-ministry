@@ -1,0 +1,22 @@
+{% extends "public/base.html" %}
+{% block seo %}{{ seo_head|safe }}{% endblock %}{% block title %}Tickets{% endblock %}
+{% block content %}
+<section class="tk-wrap">
+  <div class="tk-head"><span class="eyebrow">Tickets</span><h1 class="tk-h1">Choose your event</h1><p class="tk-muted">Pick an event, choose your tickets and pay securely online. Every ticket is a personal PDF with its own QR code.</p></div>
+  {% if not items %}<div class="glass tk-card tk-center"><h2 class="tk-h2">No events on sale yet</h2><p class="tk-muted">Please check back soon.</p></div>{% endif %}
+  <div class="tk-grid">
+  {% for it in items %}{% set e = it.event %}
+    <article class="glass tk-event">
+      <a class="tk-poster" href="/tickets/{{ e.slug }}" aria-label="{{ e.name }}">
+        {% if e.poster_path %}{{ poster_img(e, sizes="(max-width: 600px) 92vw, (max-width: 1100px) 45vw, 360px", alt=e.name) }}{% else %}<span class="tk-poster__art" style="--p:{{ e.brand_primary }};--a:{{ e.brand_accent }}">{{ e.ticket_prefix }}</span>{% endif %}
+      </a>
+      <div class="tk-event__body">
+        <span class="tk-badge tk-badge--{{ it.status }}">{{ {'on_sale':'On sale','sold_out':'Sold out','upcoming':'Sales not open yet','closed':'Sales closed'}[it.status] }}</span>
+        <h2 class="tk-h2"><a href="/tickets/{{ e.slug }}">{{ e.name }}</a></h2>
+        <p class="tk-muted">{{ nice_date(e.event_date) }} · {{ e.event_time }}<br>{{ e.venue }}</p>
+        <div class="tk-event__foot"><span>{% if it.from_price %}From <b>{{ money(it.from_price, e.currency) }}</b>{% endif %}</span><a class="btn btn--primary btn--sm" href="/tickets/{{ e.slug }}">{{ 'Get tickets' if it.status=='on_sale' else 'View event' }}</a></div>
+      </div>
+    </article>
+  {% endfor %}
+  </div>
+</section>{% endblock %}

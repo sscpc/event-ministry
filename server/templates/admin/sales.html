@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}{% from "admin/_macros.html" import status %}{% block title %}Sales overview{% endblock %}
+{% block content %}<h1>Sales overview</h1>
+{% if alerts.unfulfilled %}<div class="ad-error"><b>{{ alerts.unfulfilled }} order(s) paid after the tickets sold out.</b> No tickets were issued; refund these. <a href="/admin/orders?status=paid_unfulfilled">View</a></div>{% endif %}
+{% if alerts.mismatch %}<div class="ad-error"><b>{{ alerts.mismatch }} payment(s) had an amount that did not match the order.</b> No tickets were issued. <a href="/admin/orders">Review orders</a></div>{% endif %}
+{% if alerts.email_pending %}<div class="ad-warn">{{ alerts.email_pending }} email(s) not yet delivered{% if not smtp %} — SMTP is not configured, so nothing is being sent{% endif %}.
+{% if has_perm(g.user,'orders.manage') %}<form method="post" action="/admin/emails/retry" class="ad-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ad-btn ad-btn--sm">Retry now</button></form>{% endif %}</div>{% endif %}
+{% if not payments_enabled %}<div class="ad-warn"><b>No payment gateway is active.</b> Visitors can browse and select tickets but cannot pay until gateway credentials are set (see README).</div>{% endif %}
+<h2>Event-wise sales</h2>
+<div class="ad-tablewrap"><table class="ad-table"><thead><tr><th>Event</th><th>Date</th><th>Sold</th><th>Capacity</th><th>Pending</th><th>Entered</th><th>Revenue</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="/admin/events/{{ r.id }}">{{ r.name }}</a><br>{{ status('published' if r.published else 'draft') }} {{ status('selling' if r.ticketing_enabled else 'sales_off') }}</td><td>{{ r.event_date }}</td>
+<td>{{ r.sold }}</td><td>{{ r.capacity }}</td><td>{{ r.pending_orders }}</td><td>{{ r.redeemed }}</td><td class="num">{{ money(r.revenue, r.currency) }}<br><small>{{ r.paid_orders }} orders</small></td><td><a href="/admin/distribution?event={{ r.id }}">Distribution</a></td></tr>
+{% else %}<tr><td colspan="8">No events yet. <a href="/admin/events/new">Create the first event</a>.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

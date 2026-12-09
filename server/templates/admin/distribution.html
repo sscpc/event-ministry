@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}{% from "admin/_macros.html" import status %}{% block title %}Ticket distribution{% endblock %}
+{% block content %}<h1>Ticket distribution</h1>
+<form class="ad-filter" method="get"><select name="event" data-autosubmit aria-label="Event">{% for e in events %}<option value="{{ e.id }}" {{ 'selected' if event and event.id==e.id }}>{{ e.name }}</option>{% endfor %}</select><noscript><button class="ad-btn">Show</button></noscript></form>
+{% if event %}<div class="ad-tablewrap"><table class="ad-table"><thead><tr><th>Category</th><th>Price</th><th>Total</th><th>Sold</th><th>Held</th><th>Available</th><th>Entered</th><th>Revenue (tickets)</th><th>State</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.cat.name }}</td><td class="num">{{ money(r.cat.price_minor, event.currency) }}</td><td>{{ r.cat.quantity_total }}</td><td>{{ r.sold }}</td><td>{{ r.state.taken - r.sold }}</td><td>{{ r.state.remaining }}</td><td>{{ r.redeemed }}</td><td class="num">{{ money(r.revenue, event.currency) }}</td><td>{{ status(r.state.state) }}</td></tr>
+{% else %}<tr><td colspan="9">No categories.</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endblock %}
