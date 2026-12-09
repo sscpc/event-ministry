@@ -2,46 +2,54 @@
    EVENT MINISTRY — DESIGN TOKENS  (assets/css/tokens.css)
    Single source of truth for colour, type, spacing, radius, shadow, glass,
    gradient, motion and layering. Components never hard-code these values.
-   Brand: near-black #000000 · brand green #00D100 · white #FFFFFF
+   Brand (emerald): Obsidian Black #080A09 · Emerald Green #047A4A · Pure White #FFFFFF · Vibrant Emerald #12A66A
    ========================================================================== */
 
 :root {
   color-scheme: dark;
 
-  /* ---------- 1. COLOUR · BRAND --------------------------------------- */
-  --em-black: #000000;
-  --em-white: #ffffff;
+  /* ---------- 1. COLOUR · OFFICIAL BRAND (emerald theme) ----------------
+   Four brand colours. Every other value below is a tint/shade made by mixing
+   these four (or white/black alpha) — no unrelated hues. Astronomical objects
+   (Earth, planets, stars) keep their natural colours and are NOT recoloured.
+   Obsidian Black   #080A09  main backgrounds, navigation, footer
+   Emerald Green    #047A4A  primary buttons, fills (white text = 5.4:1, AA)
+   Pure White       #FFFFFF  headings and text
+   Vibrant Emerald  #12A66A  hover, glow, accent text on black (6.6:1)
+   ----------------------------------------------------------------- */
+  --em-black:   #080A09;   /* Obsidian Black  */
+  --em-white:   #FFFFFF;   /* Pure White      */
+  --em-emerald: #047A4A;   /* Emerald Green   */
+  --em-vibrant: #12A66A;   /* Vibrant Emerald */
 
-  /* Primary — brand green ramp (500 is the brand colour) */
-  --green-50:  #edffed;
-  --green-100: #ccffcc;
-  --green-200: #99ff99;
-  --green-300: #5cf05c;
-  --green-400: #2ee02e;
-  --green-500: #00d100;   /* BRAND GREEN */
-  --green-600: #00a800;
-  --green-700: #007d00;
-  --green-800: #005200;
-  --green-900: #002b00;
-  --green-950: #001400;
+  /* Green ramp — 300 is Vibrant Emerald, 500 is Emerald Green */
+  --green-50:  #e8f8f0;
+  --green-100: #c4ecd9;
+  --green-200: #8fd9b8;
+  --green-300: #12a66a;   /* VIBRANT EMERALD */
+  --green-400: #0b9059;
+  --green-500: #047a4a;   /* EMERALD GREEN (button fill) */
+  --green-600: #036640;
+  --green-700: #035236;
+  --green-800: #033d29;
+  --green-900: #022a1c;
+  --green-950: #011a12;
 
-  /* Secondary — neutral ramp (white → black) */
-  --gray-100: #f5f5f5;
-  --gray-200: #e5e5e5;
-  --gray-300: #d4d4d4;
-  --gray-400: #a3a3a3;
-  --gray-500: #767676;    /* lowest grey that still passes 4.5:1 on black */
-  --gray-600: #404040;
-  --gray-700: #262626;
-  --gray-800: #171717;
-  --gray-900: #0d0d0d;
-  --gray-950: #070707;
+  /* Neutral ramp — white → obsidian (faintly green-black to sit with #080A09) */
+  --gray-100: #f3f6f4;
+  --gray-200: #e0e6e2;
+  --gray-300: #c6cfc9;
+  --gray-400: #a1ada6;
+  --gray-500: #77857d;    /* lowest grey that still passes 4.5:1 on obsidian */
+  --gray-600: #36443c;
+  --gray-700: #1d2a23;
+  --gray-800: #121c17;
+  --gray-900: #0c1410;
+  --gray-950: #090e0b;
 
-  /* Status (ticketing needs more than green) */
-  --success: var(--green-500);
-  --warning: #ffb224;
-  --danger:  #ff5a5f;
-  --info:    #5ab4ff;
+  /* Status colours are deliberately NOT separate hues: success reuses vibrant emerald,
+     and the style guide shows state through icon, label and weight instead. */
+  --success: var(--em-vibrant);
 
   /* ---------- COLOUR · ROLES ------------------------------------------ */
   --bg:        var(--em-black);
@@ -49,25 +57,28 @@
   --surface-2: var(--gray-900);
   --surface-3: var(--gray-800);
 
-  --text-1: var(--em-white);        /* headings, key content     (21:1)  */
-  --text-2: #c7c7c7;                /* body copy                 (~12:1) */
-  --text-3: #9a9a9a;                /* secondary / captions      (~7.5:1)*/
-  --text-4: var(--gray-500);        /* tertiary, disabled        (4.5:1) */
-  --text-on-brand: var(--em-black); /* text on green — white fails (2.1:1) */
+  --text-1: var(--em-white);        /* headings, key content            */
+  --text-2: #cdd8d1;                /* body copy                        */
+  --text-3: #a3b3a9;                /* secondary / captions             */
+  --text-4: var(--gray-500);        /* tertiary, disabled               */
+  --text-on-brand: #ffffff;         /* white on #047A4A = 5.4:1 (AA)    */
 
-  --accent:        var(--green-500);
-  --accent-bright: var(--green-300);
-  --accent-deep:   var(--green-600);
-  --accent-a08: rgba(0, 209, 0, .08);
-  --accent-a16: rgba(0, 209, 0, .16);
-  --accent-a32: rgba(0, 209, 0, .32);
-  --accent-a55: rgba(0, 209, 0, .55);
+  --brand:         var(--em-emerald); /* fills: buttons, bars, badges   */
+  --accent:        var(--em-vibrant); /* text/glow on black             */
+  --accent-bright: var(--em-vibrant);
+  --accent-deep:   var(--em-emerald);
+  --accent-a08: rgba(18, 166, 106, .08);
+  --accent-a16: rgba(18, 166, 106, .16);
+  --accent-a32: rgba(18, 166, 106, .32);
+  --accent-a55: rgba(18, 166, 106, .55);
+  --brand-a32:  rgba(4, 122, 74, .32);
+  --brand-a55:  rgba(4, 122, 74, .55);
 
-  /* ---------- 8. BORDERS ---------------------------------------------- */
+/* ---------- 8. BORDERS ---------------------------------------------- */
   --border-1: rgba(255, 255, 255, .08);   /* hairline, resting         */
   --border-2: rgba(255, 255, 255, .14);   /* raised / hover            */
   --border-3: rgba(255, 255, 255, .25);   /* specular glass edge (ref) */
-  --border-accent: rgba(0, 209, 0, .45);
+  --border-accent: rgba(18,166,106, .5);
   --border-width: 1px;
 
   --radius-xs: .375rem;   /*  6 — tags, small chips              */
@@ -79,15 +90,15 @@
 
   /* ---------- 8. SHADOWS / ELEVATION ---------------------------------- */
   /* On pure black, dark shadows barely register, so elevation is carried by
-     lighter surfaces, a top highlight and (for emphasis) a green glow.     */
+     lighter surfaces, a top highlight and (for emphasis) an emerald glow.     */
   --highlight:   inset 0 1px 0 rgba(255, 255, 255, .14);
   --shadow-sm:   0 2px 8px rgba(0, 0, 0, .5);
   --shadow-md:   0 8px 32px rgba(0, 0, 0, .2);        /* glass reference   */
   --shadow-lg:   0 24px 64px -16px rgba(0, 0, 0, .8);
   --shadow-xl:   0 40px 100px -30px rgba(0, 0, 0, .95);
-  --glow-sm:     0 0 24px rgba(0, 209, 0, .22);
-  --glow-md:     0 0 48px rgba(0, 209, 0, .32);
-  --glow-lg:     0 0 90px rgba(0, 209, 0, .38);
+  --glow-sm:     0 0 24px rgba(18,166,106, .18);
+  --glow-md:     0 0 44px rgba(18,166,106, .28);
+  --glow-lg:     0 0 90px rgba(18,166,106, .3);
   --shadow-glass: var(--highlight), var(--shadow-md);
   --shadow-raised: var(--highlight), var(--shadow-lg);
   --focus-ring:  0 0 0 2px var(--em-black), 0 0 0 4px var(--green-300);
@@ -96,22 +107,22 @@
   --glass-1: rgba(255, 255, 255, .04);   /* quiet: large areas, footer    */
   --glass-2: rgba(255, 255, 255, .07);   /* default: cards, tiles         */
   --glass-3: rgba(255, 255, 255, .12);   /* strong: menus, ticket (ref)   */
-  --glass-solid: rgba(14, 14, 14, .92);  /* fallback / reduced transparency */
+  --glass-solid: rgba(10, 14, 12, .92);  /* fallback / reduced transparency */
   --blur-sm: 8px;
   --blur-md: 16px;                       /* glass reference               */
   --blur-lg: 28px;
   --glass-saturate: 140%;                /* glass reference               */
 
   /* ---------- 9. GRADIENTS -------------------------------------------- */
-  --grad-brand:      linear-gradient(180deg, var(--green-300) 0%, var(--green-500) 55%, var(--green-600) 100%);
-  --grad-brand-flat: linear-gradient(135deg, var(--green-400), var(--green-500) 60%, var(--green-600));
-  --grad-text:       linear-gradient(180deg, #ffffff 0%, var(--green-200) 38%, var(--green-500) 100%);
-  --grad-surface:    linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.02) 55%, rgba(255,255,255,.04));
-  --grad-glow:       radial-gradient(60% 70% at 50% 0%, rgba(0,209,0,.2), transparent 70%);
-  --grad-glow-corner:radial-gradient(120% 120% at 0% 0%, rgba(0,209,0,.12), transparent 48%);
-  --grad-border:     linear-gradient(140deg, rgba(0,209,0,.8), rgba(255,255,255,.14) 38%, rgba(255,255,255,.04) 68%, rgba(0,209,0,.4));
-  --grad-fade-down:  linear-gradient(180deg, rgba(0,0,0,.35), transparent 45%, #000 100%);
-  --grad-vignette:   radial-gradient(ellipse at 50% 45%, transparent 5%, rgba(0,0,0,.2) 45%, #000 100%);
+  --grad-brand:      linear-gradient(180deg, #0b9059 0%, var(--em-emerald) 100%);   /* white text stays AA */
+  --grad-brand-flat: linear-gradient(135deg, #0b9059, var(--em-emerald));
+  --grad-text:       linear-gradient(180deg, #c4ecd9 0%, #4fd69c 48%, #12a66a 100%);
+  --grad-surface:    linear-gradient(145deg, rgba(255,255,255,.07), rgba(255,255,255,.015) 55%, rgba(255,255,255,.03));
+  --grad-glow:       radial-gradient(60% 70% at 50% 0%, rgba(18,166,106,.16), transparent 70%);
+  --grad-glow-corner:radial-gradient(120% 120% at 0% 0%, rgba(18,166,106,.1), transparent 48%);
+  --grad-border:     linear-gradient(140deg, rgba(18,166,106,.8), rgba(255,255,255,.12) 38%, rgba(255,255,255,.04) 68%, rgba(4,122,74,.5));
+  --grad-fade-down:  linear-gradient(180deg, rgba(8,10,9,.35), transparent 45%, var(--em-black) 100%);
+  --grad-vignette:   radial-gradient(ellipse at 50% 45%, transparent 5%, rgba(8,10,9,.2) 45%, var(--em-black) 100%);
 
   /* ---------- 3. TYPOGRAPHY ------------------------------------------- */
   --font-display: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

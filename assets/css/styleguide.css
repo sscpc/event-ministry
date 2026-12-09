@@ -8,7 +8,7 @@
 .sg__note { max-width: var(--measure); margin-bottom: var(--space-8); font-size: var(--fs-sm); color: var(--text-3); }
 .sg__row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
 .sg__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--space-3); }
-.sg__stage { padding: var(--space-8); border-radius: var(--radius-lg); border: 1px solid var(--border-1); background: radial-gradient(60% 80% at 20% 0%, rgba(0,209,0,.14), transparent 70%), #050505; }
+.sg__stage { padding: var(--space-8); border-radius: var(--radius-lg); border: 1px solid var(--border-1); background: radial-gradient(60% 80% at 20% 0%, rgba(18,166,106,.14), transparent 70%), #0a0e0c; }
 .swatch { overflow: hidden; border-radius: var(--radius-md); border: 1px solid var(--border-1); background: var(--surface-1); }
 .swatch__chip { height: 4.5rem; }
 .swatch__meta { padding: var(--space-3); font-size: var(--fs-2xs); line-height: 1.5; color: var(--text-3); }

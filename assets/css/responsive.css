@@ -1,0 +1,92 @@
+/* ==========================================================================
+   EVENT MINISTRY — STAGE 08: RESPONSIVE & MOBILE LAYER  (assets/css/responsive.css)
+   Loaded last. Adds to the Stage 05-07 styles; nothing is removed or restyled.
+   Covers: safe areas, nav sheet, tab-view spacing, text legibility over the 3D
+   scene, touch targets, landscape phones, very large screens, media safety.
+   ========================================================================== */
+
+:root { --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+        --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px); }
+
+/* ---- Media + overflow safety net --------------------------------------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, svg, video, canvas, iframe { max-width: 100%; }
+main img, video { height: auto; }          /* content images keep their ratio; header/footer logos keep their own fixed heights */
+body { overflow-x: clip; }                 /* last line of defence: never a sideways scrollbar */
+h1, h2, h3, p, li, dd, a, .btn { overflow-wrap: anywhere; }
+.btn { max-width: 100%; white-space: normal; text-align: center; }
+
+/* ---- Header: notch-safe, nav highlight for any page --------------------- */
+.site-header { padding-top: var(--safe-t); height: calc(var(--nav-h) + var(--safe-t)); }
+.site-header.is-scrolled, .site-header.menu-open { height: calc(var(--nav-h) - .5rem + var(--safe-t)); }
+.nav { padding-left: max(var(--gutter), var(--safe-l)); padding-right: max(var(--gutter), var(--safe-r)); }
+.nav__link[aria-current]:not([aria-current="false"]) { color: var(--text-1); }
+.nav__link[aria-current]:not([aria-current="false"])::after { transform: scaleX(1); }
+.nav__links .btn[aria-current]:not([aria-current="false"]) { box-shadow: var(--glow-sm); }
+
+/* ---- Tabbed views: keep content clear of the fixed header --------------- */
+.js-tabs main > .section[data-view]:not(.hero) { padding-top: calc(var(--nav-h) + var(--safe-t) + var(--space-12)); }
+@media (max-width: 720px) {
+  .js-tabs main > .section[data-view]:not(.hero) { padding-top: calc(var(--nav-h) + var(--safe-t) + var(--space-10)); padding-bottom: var(--space-16); }
+  .js-tabs main > .section[data-view]:not(.hero) ~ .section[data-view]:not([hidden]) { padding-top: var(--space-16); }
+}
+
+/* ---- Mobile navigation sheet ------------------------------------------- */
+@media (max-width: 720px) {
+  .js .nav__panel { top: calc(var(--nav-h) + var(--safe-t) + var(--space-2)); left: max(var(--gutter), var(--safe-l)); right: max(var(--gutter), var(--safe-r));
+    max-height: calc(100vh - var(--nav-h) - var(--safe-t) - var(--space-6)); max-height: calc(100dvh - var(--nav-h) - var(--safe-t) - var(--space-6));
+    overflow-y: auto; overscroll-behavior: contain; transform-origin: top right; transform: translateY(-8px) scale(.98); }
+  .js .nav__panel.is-open { transform: none; }
+  /* dim the page behind the open menu; a tap on it closes the menu */
+  .site-header.menu-open::before { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(8,10,9,.62); animation: em-fade .25s ease both; }
+  .nav__link { padding-inline: var(--space-1); }
+  .nav__toggle { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .nav__links li { opacity: 0; transform: translateY(6px); transition: opacity .3s var(--ease-out), transform .3s var(--ease-out); }
+  .nav__panel.is-open .nav__links li { opacity: 1; transform: none; }
+  .nav__panel.is-open .nav__links li:nth-child(2) { transition-delay: 40ms; } .nav__panel.is-open .nav__links li:nth-child(3) { transition-delay: 80ms; }
+  .nav__panel.is-open .nav__links li:nth-child(4) { transition-delay: 120ms; } .nav__panel.is-open .nav__links li:nth-child(5) { transition-delay: 160ms; }
+}
+@keyframes em-fade { from { opacity: 0; } to { opacity: 1; } }
+html:not(.js) .nav__links li { opacity: 1; transform: none; }
+
+/* ---- Legibility of copy that sits over the 3D scene --------------------- */
+@media (max-width: 980px) {
+  .split__copy, .section-head, .contact__copy, .showcase__copy, .panel__head { text-shadow: 0 0 14px rgba(8,10,9,.95), 0 1px 2px rgba(8,10,9,.9); }
+  html:not([data-view="home"]) .ambient { background: linear-gradient(180deg, rgba(8,10,9,.55), rgba(8,10,9,.34) 24%, rgba(8,10,9,.34)); }
+}
+
+/* ---- Touch targets (coarse pointers) ----------------------------------- */
+@media (pointer: coarse) {
+  .footer__link { min-height: var(--tap); }
+  .filter, .topic span { min-height: var(--tap); }
+  .link-arrow { min-height: var(--tap); display: inline-flex; align-items: center; }
+  .nav__link { min-height: var(--tap); }
+  input[type="checkbox"], input[type="radio"] { min-width: 1.25rem; min-height: 1.25rem; }
+}
+@media (hover: none) { .btn:hover, .card:hover, .event-card:hover, .project:hover, .format:hover { transform: none; } }
+
+/* ---- Landscape phones: short viewports ---------------------------------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hero { min-height: 0; padding-bottom: var(--space-8); }
+  .hero__inner { padding-top: var(--space-8); }
+  .hero__title { font-size: clamp(2rem, 8vh, 3rem); }
+  .hero__lead { margin-top: var(--space-3); }
+  .hero .actions { margin-top: var(--space-5); }
+  .hero__foot { margin-top: var(--space-6); padding-bottom: var(--space-6); }
+  .js-tabs main > .section[data-view]:not(.hero) { padding-top: calc(var(--nav-h) + var(--safe-t) + var(--space-6)); }
+  .section { padding-block: var(--space-12); }
+}
+
+/* ---- Footer notch padding ---------------------------------------------- */
+.footer { padding-bottom: calc(var(--space-8) + var(--safe-b)); }
+
+/* ---- Very large screens: scale the rem-based system up a little -------- */
+@media (min-width: 2200px) { html { font-size: 118%; } }
+@media (min-width: 3000px) { html { font-size: 140%; } }
+
+/* ---- logo links are touch targets too ---------------------------------- */
+.brand, .footer__brand { min-height: var(--tap); }
+@media (pointer:coarse){ .footer__link{display:inline-flex;align-items:center;min-height:var(--tap)} }
+
+/* Stage 09: tabs are rendered server-side with `hidden`; make that work before/without JavaScript */
+main > [data-view][hidden] { display: none; }
