@@ -231,3 +231,20 @@
 .event-card__body { display: flex; flex-direction: column; }
 .event-card__cta { margin-top: var(--space-5); align-self: stretch; justify-content: center; }
 .project__body .event-card__cta { align-self: flex-start; }
+
+/* ---------- Cards stay readable over bright parts of the Earth (clouds, deserts, ice) ----------
+   A dark tint plus a brightness drop on whatever is behind the card keeps light text sharp. */
+.glass, .card, .event-card, .project, .format, .statement, .dashboard, .form, .step {
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)), rgba(6,10,8,.6);
+  -webkit-backdrop-filter: blur(20px) saturate(115%) brightness(.7);
+  backdrop-filter: blur(20px) saturate(115%) brightness(.7);
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 18px 40px -20px rgba(0,0,0,.75);
+}
+.card__title, .step__title { text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.card__text, .event-card p, .project p, .format p, .statement p, .step__text, .step__label { color: rgba(236,243,239,.9); text-shadow: 0 1px 6px rgba(0,0,0,.55); }
+.tag { background: rgba(4,122,74,.28); color: #7de0b2; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .card, .event-card, .project, .format, .statement, .dashboard, .form, .step { background: rgba(10,14,12,.95); }
+}
+.section-head p, .t-lead, .hero__lead { color: rgba(236,243,239,.9); }

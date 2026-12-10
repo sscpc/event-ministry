@@ -5,6 +5,12 @@ Vercel serves static files. The home page, About, Events and other marketing pag
 
 Vercel's serverless functions are also unsuitable for this app: they have no permanent disk, and the database, signing key, uploads and backups need one.
 
+## Free plans will not work for this
+- **Render free web services** have a temporary disk: the database and uploads are lost on every restart, redeploy or sleep (Render docs: https://render.com/docs/free). Use a paid service with a persistent disk.
+- **PythonAnywhere free** allows one web app that expires after a month unless renewed, with 512 MiB of space (https://help.pythonanywhere.com/pages/FreeAccountsFeatures/). Fine for a trial, not for selling tickets. Check the host's current pricing and whether payment notifications (webhooks) and email are allowed on the plan you pick.
+
+A `wsgi.py` file is included for hosts that ask for a WSGI entry point (`gunicorn wsgi:application`).
+
 ## What to do
 Run the whole app (not just the static files) on a host that runs Python and keeps a persistent disk:
 - a small VPS (any provider) with nginx + HTTPS, or
