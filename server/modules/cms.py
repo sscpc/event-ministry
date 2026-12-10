@@ -13,7 +13,8 @@ from html import escape, unescape
 from ..db import utcnow
 from ..security import audit
 from . import media as media_mod
-from .ticket_config import public_events
+from ..util import fmt_money
+from .ticket_config import STATE_LABELS, public_events, visible_categories
 
 MARK_RE = re.compile(r"<!--cms:([\w.]+)-->(.*?)<!--/cms-->", re.S)
 
@@ -281,6 +282,15 @@ def _card_image(db, cfg, e, eager=False):
     return f'<figure class="media is-empty" style="--ar:16/10" data-slot="{escape(e["name"], True)}"></figure>'
 
 
+def _ticket_list(db, e):
+    rows = visible_categories(db, e) if e["ticketing_enabled"] else []
+    if not rows:
+        return '<p class="card__text">Ticket details not yet available.</p>'
+    return '<ul class="event-card__tickets">' + "".join(
+        f'<li><span>{escape(c["name"])} · {escape(fmt_money(c["price_minor"], e["currency"]))}</span><b>{escape(STATE_LABELS[s["state"]])}</b></li>'
+        for c, s in rows) + "</ul>"
+
+
 def events_grid_html(db, cfg):
     """Real published events as discovery cards + category filter chips. Returns (filters_html, grid_html, notice_html) or None."""
     rows = [e for e in public_events(db)]
@@ -288,13 +298,11 @@ def events_grid_html(db, cfg):
         return None
     up = [e for e in rows if not _is_past(cfg, e)]
     past = sorted([e for e in rows if _is_past(cfg, e)], key=lambda e: e["event_date"], reverse=True)
-    shown = (up + past)[:12]
+    shown = up + past[:24]
     cats = {c["id"]: c["name"] for c in db.all("SELECT id,name FROM event_categories")}
     cards, used = [], []
     for i, e in enumerate(shown):
         cat = cats.get(e["category_id"]) or "Events"
-        if cat not in used:
-            used.append(cat)
         past_tag = '<span class="tag tag--quiet">Past event</span>' if e in past else ""
         desc = re.sub(r"\s+", " ", e["description"] or "")[:140]
         cards.append(
@@ -303,11 +311,14 @@ def events_grid_html(db, cfg):
             f'<h2 class="card__title">{escape(e["name"])}</h2>' + (f'<p class="card__text">{escape(desc)}</p>' if desc else "") +
             f'<dl class="event-card__facts"><div>{_icon("calendar")}<dd>{escape(_event_when(cfg, e))}</dd></div>'
             f'<div>{_icon("pin")}<dd>{escape(e["venue"])}</dd></div></dl>'
-            f'<a class="btn {"btn--outline" if e in past else "btn--primary"} event-card__cta" href="/tickets/{escape(e["slug"], True)}">{"View event" if e in past else "Book tickets"}'
+            + ("" if e in past else _ticket_list(db, e)) +
+            f'<a class="event-card__more" href="/events/{escape(e["slug"], True)}">Event details</a>'
+            f'<a class="btn {"btn--outline" if e in past else "btn--primary"} event-card__cta" href="/{"events" if e in past else "tickets"}/{escape(e["slug"], True)}">{"View event" if e in past else "Book tickets"}'
             f'<svg class="icon icon--nudge" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></article>')
+    used = [r["name"] for r in db.all("SELECT name FROM event_categories ORDER BY sort_order, name")]
     chips = '<button class="filter is-active" type="button" data-filter="All" aria-pressed="true">All</button>' + "".join(
         f'<button class="filter" type="button" data-filter="{escape(c, True)}" aria-pressed="false">{escape(c)}</button>' for c in used)
-    filters = f'<div class="filters reveal" role="group" aria-label="Filter events by category">{chips}</div>' if len(used) > 1 else ""
+    filters = f'<div class="filters reveal" role="group" aria-label="Filter events by category">{chips}</div>' if used else ""
     notice = '<p class="notice reveal">Looking for the full list? <a href="/tickets">See all events and buy tickets</a>.</p>'
     return filters, "".join(cards), notice
 

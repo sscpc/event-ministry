@@ -185,3 +185,19 @@ def event_category_update(cid):
             audit("event_category.renamed", "event_category", cid, {"from": c["name"], "to": name})
             flash("Category renamed.")
     return redirect(url_for("admin.event_categories"))
+
+
+@bp.route("/events/<int:event_id>/portfolio", methods=["GET", "POST"])
+@require_perm("events.manage")
+def event_portfolio(event_id):
+    e = get_event(g.db, event_id) or abort(404)
+    keys = ("overview", "highlights", "stats", "sponsors", "coverage")
+    if request.method == "POST":
+        vals = [(request.form.get(k) or "").replace("\r\n", "\n").strip()[:4000] for k in keys]
+        g.db.execute("INSERT OR REPLACE INTO event_portfolio (event_id,overview,highlights,stats,sponsors,coverage,stats_verified) VALUES (?,?,?,?,?,?,?)",
+                     (event_id, *vals, 1 if request.form.get("stats_verified") else 0))
+        audit("event.portfolio_saved", "event", event_id)
+        flash("Portfolio saved.", "ok")
+        return redirect(url_for(".event_portfolio", event_id=event_id))
+    row = g.db.one("SELECT * FROM event_portfolio WHERE event_id=?", (event_id,))
+    return render_template("admin/portfolio.html", event=e, p=dict(row) if row else {})

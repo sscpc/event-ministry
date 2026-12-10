@@ -286,3 +286,9 @@
 .svc h3 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
 .svc__list { line-height: 2; border-left: 2px solid #12A66A; padding-left: 1rem; }
 @media (min-width: 901px) { .svc:nth-of-type(even) > figure { order: -1; } }
+
+/* Stage 4: event cards */
+#events-grid[data-empty]:not([data-empty=""])::after { content: attr(data-empty); grid-column: 1 / -1; text-align: center; padding: 2rem; }
+.event-card__tickets { list-style: none; padding: 0; font-size: .85rem; }
+.event-card__tickets li { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+.event-card__more { text-decoration: underline; font-size: .9rem; }

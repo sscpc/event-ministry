@@ -4,6 +4,7 @@
 {% if has_perm(g.user,'events.manage') %}<form method="post" action="/admin/events/{{ event.id }}/publish" data-confirm="{{ 'Unpublish this event? It disappears from the public site (existing tickets keep working).' if event.published else 'Publish this event? It becomes visible to everyone.' }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ad-btn {{ 'ad-btn--ghost' if event.published }}">{{ 'Unpublish' if event.published else 'Publish' }}</button></form>{% endif %}</div>{% endif %}</div>
 {{ error_box(errors) }}
 {% set ro = event and not has_perm(g.user,'events.manage') %}
+{% if event and event.id and has_perm(g.user,'events.manage') %}<p><a class="ad-btn ad-btn--ghost" href="/admin/events/{{ event.id }}/portfolio">Portfolio and highlights</a></p>{% endif %}
 <form method="post" class="ad-card ad-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><fieldset {% if ro %}disabled{% endif %}>
 <h2>Event details</h2>
 <div class="ad-row"><label>Event name<input name="name" value="{{ form.get('name','') }}" required maxlength="120"></label><label>URL slug<input name="slug" value="{{ form.get('slug','') }}" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="my-event"></label></div>

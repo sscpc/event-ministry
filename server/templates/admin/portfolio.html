@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}
+{% block title %}Portfolio{% endblock %}
+{% block content %}<h1>Portfolio: {{ event.name }}</h1>
+<p><a href="/events/{{ event.slug }}" target="_blank">View public page</a> (published events only). Photos and videos come from the event’s gallery.</p>
+<form method="post" class="ad-card ad-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% for k, label in [('overview','Overview'),('highlights','Highlights (one per line)'),('stats','Statistics (Label: value, one per line)'),('sponsors','Sponsors and partners (Name | https://link)'),('coverage','Media coverage and video links (Title | https://link)')] %}
+<label>{{ label }}<textarea name="{{ k }}" rows="5" maxlength="4000">{{ p.get(k, '') }}</textarea></label>{% endfor %}
+<label><input type="checkbox" name="stats_verified" value="1" {{ 'checked' if p.get('stats_verified') }}> I have verified these statistics (they stay hidden otherwise)</label>
+<button class="ad-btn">Save</button></form>{% endblock %}

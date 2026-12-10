@@ -21,7 +21,7 @@
   if (/^https:\/\//.test(appBase)) {
     document.querySelectorAll('a[href]').forEach((a) => {
       const h = a.getAttribute('href');
-      if (/^\/(tickets|orders|v|privacy|terms|refund-policy|cookies|admin)(\/|\?|#|$)/.test(h)) a.setAttribute('href', appBase + h);
+      if (/^\/(tickets|orders|v|privacy|terms|refund-policy|cookies|admin)(\/|\?|#|$)|^\/events\/[\w-]/.test(h)) a.setAttribute('href', appBase + h);
     });
   }
 
@@ -214,6 +214,8 @@
     const f = btn.dataset.filter;
     filters.forEach((b) => { const on = b === btn; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); });
     cards.forEach((c) => { c.hidden = !(f === 'All' || c.dataset.cat === f); });
+    const grid = document.getElementById('events-grid');
+    if (grid && cards.length) grid.dataset.empty = [...grid.querySelectorAll('.event-card')].every((c) => c.hidden) ? 'No events in this category yet.' : '';
   }));
 
   /* ---- Contact form: topic prefill from buttons, validation, NOT connected to a backend ---- */

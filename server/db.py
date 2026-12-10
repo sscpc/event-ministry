@@ -283,7 +283,18 @@ ALTER TABLE users ADD COLUMN signed_up_at TEXT;
 CREATE TABLE app_secrets (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT);
 """
 
-MIGRATIONS = [(1, SCHEMA_V1), (2, SCHEMA_V2), (3, _v3), (4, _v4), (5, _v5), (6, SCHEMA_V6)]
+def _v7(db):
+    db.execute("""CREATE TABLE event_portfolio (event_id INTEGER PRIMARY KEY REFERENCES events(id) ON DELETE CASCADE,
+      overview TEXT NOT NULL DEFAULT '', highlights TEXT NOT NULL DEFAULT '', stats TEXT NOT NULL DEFAULT '',
+      stats_verified INTEGER NOT NULL DEFAULT 0, sponsors TEXT NOT NULL DEFAULT '', coverage TEXT NOT NULL DEFAULT '')""")
+    names = ["Corporate Events", "Entertainment Events", "Concerts and Music", "Cultural Events", "Educational Events",
+             "Community Events", "Private and Special Events"]
+    for i, n in enumerate(names):
+        db.execute("INSERT OR IGNORE INTO event_categories (name,slug,sort_order,created_at) VALUES (?,?,?,?)",
+                   (n, n.lower().replace(" ", "-"), i, utcnow()))
+
+
+MIGRATIONS = [(1, SCHEMA_V1), (2, SCHEMA_V2), (3, _v3), (4, _v4), (5, _v5), (6, SCHEMA_V6), (7, _v7)]
 
 
 def utcnow() -> str:

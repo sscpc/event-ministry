@@ -1,0 +1,20 @@
+{% extends "public/base.html" %}
+{% block seo %}{{ seo_head|safe }}{% endblock %}{% block title %}{{ event.name }}{% endblock %}
+{% macro todo(t) %}<p class="tk-muted pf-empty">Placeholder: {{ t }} not yet available.</p>{% endmacro %}
+{% block content %}
+<section class="tk-wrap pf">
+  <style>.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:1rem}.pf-grid img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px}.pf video{width:100%}.pf h2{margin-top:2.5rem}.pf-empty{border:1px dashed #12A66A;border-radius:12px;padding:1rem}</style>
+  <p><a href="/events">← All events</a></p>
+  <span class="eyebrow">{{ 'Past event' if past else 'Upcoming event' }}</span><h1 class="tk-h1">{{ event.name }}</h1>
+  <p class="tk-muted">{{ nice_date(event.event_date) }} · {{ event.event_time }} · {{ event.venue }}</p>
+  {% if not past %}<p><a class="btn btn--primary" href="/tickets/{{ event.slug }}">Book tickets</a></p>{% endif %}
+  {% if event.poster_path %}<div style="max-width:420px">{{ poster_img(event, sizes="(max-width: 600px) 92vw, 420px", alt=event.name + " poster") }}</div>{% endif %}
+  <h2 class="tk-h2">Overview</h2>{% if overview %}<p style="white-space:pre-line">{{ overview }}</p>{% else %}{{ todo('event overview') }}{% endif %}
+  {% if past %}
+  <h2 class="tk-h2">Highlights</h2>{% if highlights %}<ul>{% for h in highlights %}<li>{{ h }}</li>{% endfor %}</ul>{% else %}{{ todo('highlights') }}{% endif %}
+  <h2 class="tk-h2">Verified statistics</h2>{% if stats %}<div class="pf-grid">{% for k, v in stats %}<div class="glass tk-card"><b>{{ v }}</b><br>{{ k }}</div>{% endfor %}</div>{% else %}{{ todo('verified statistics') }}{% endif %}
+  <h2 class="tk-h2">Photo gallery</h2>{% if photos %}<div class="pf-grid">{% for p in photos %}<div>{{ p }}</div>{% endfor %}</div>{% else %}{{ todo('event photographs') }}{% endif %}
+  <h2 class="tk-h2">Sponsors and partners</h2>{% if sponsors %}<ul>{% for n, u in sponsors %}<li>{% if u.startswith('https://') %}<a href="{{ u }}" rel="noopener" target="_blank">{{ n }}</a>{% else %}{{ n }}{% endif %}</li>{% endfor %}</ul>{% else %}{{ todo('sponsor information') }}{% endif %}
+  <h2 class="tk-h2">Videos and media coverage</h2>{% for v in videos %}<div>{{ v }}</div>{% endfor %}<ul>{% for t, u in coverage %}<li><a href="{{ u }}" rel="noopener" target="_blank">{{ t }}</a></li>{% endfor %}</ul>{% if not videos and not coverage %}{{ todo('videos and coverage') }}{% endif %}
+  {% endif %}
+</section>{% endblock %}

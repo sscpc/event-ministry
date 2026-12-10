@@ -49,6 +49,27 @@ def _event_or_404(slug):
     return e
 
 
+@bp.get("/events/<slug>")
+def event_detail(slug):
+    from ..modules import media as media_mod
+    e = _event_or_404(slug)
+    row = g.db.one("SELECT * FROM event_portfolio WHERE event_id=?", (e["id"],))
+    d = dict(row) if row else {}
+    lines = lambda k: [x.strip() for x in (d.get(k) or "").splitlines() if x.strip()]
+
+    def pairs(k, sep):
+        return [tuple(p.strip() for p in (x.split(sep, 1) + [""])[:2]) for x in lines(k)]
+    media = g.db.all("SELECT m.* FROM event_gallery g JOIN media m ON m.id=g.media_id WHERE g.event_id=? ORDER BY g.sort_order, g.id", (e["id"],))
+    head = seo.head_tags(g.cfg, title=f"{e['name']} — Event Ministry", description=seo.event_description(e, nice_date), path=f"/events/{slug}",
+                         db=g.db, s=site_settings.load(g.db), robots="index,follow" if seo.event_indexable(e) else "noindex,follow")
+    return render_template(
+        "public/event_detail.html", event=e, seo_head=head, past=seo.event_is_past(g.cfg, e), overview=d.get("overview") or e["description"],
+        highlights=lines("highlights"), stats=pairs("stats", ":") if d.get("stats_verified") else [],
+        sponsors=pairs("sponsors", "|"), coverage=[(t, u) for t, u in pairs("coverage", "|") if u.startswith("https://")],
+        photos=[media_mod.picture(g.cfg, m, sizes="(max-width: 600px) 92vw, 360px", alt=m["alt"] or e["name"]) for m in media if m["kind"] == "image"],
+        videos=[media_mod.picture(g.cfg, m) for m in media if m["kind"] != "image"])
+
+
 @bp.get("/tickets/<slug>")
 def event_tickets(slug):
     return render_event_page(_event_or_404(slug))

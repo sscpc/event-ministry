@@ -532,7 +532,7 @@ class TestMigration(unittest.TestCase):
         uid = db.scalar("SELECT id FROM users WHERE email='s@x.lk'")
         db.execute("INSERT INTO audit_log (ts,actor_type,actor_id,actor_label,action) VALUES (?,?,?,?,?)", (utcnow(), "user", uid, "s@x.lk", "x"))
         migrate(db)
-        self.assertEqual(db.scalar("SELECT MAX(version) FROM schema_version"), 6)
+        self.assertEqual(db.scalar("SELECT MAX(version) FROM schema_version"), len(MIGRATIONS))
         self.assertEqual(db.scalar("SELECT COUNT(*) FROM users"), 2); self.assertEqual(db.scalar("SELECT role FROM users WHERE email='a@x.lk'"), "gate")
         db.execute("INSERT INTO users (email,name,password_hash,role,created_at) VALUES ('e@x.lk','E','h','event_manager',?)", (utcnow(),))
         with self.assertRaises(Exception): db.execute("INSERT INTO users (email,name,password_hash,role,created_at) VALUES ('z@x.lk','Z','h','root',?)", (utcnow(),))
@@ -540,7 +540,7 @@ class TestMigration(unittest.TestCase):
         self.assertEqual(db.scalar("PRAGMA foreign_keys"), 1)
         for t in ("media", "refunds", "notifications", "site_content", "event_categories", "password_resets"): db.scalar(f"SELECT COUNT(*) FROM {t}")
         cols = [r["name"] for r in db.all("PRAGMA table_info(events)")]; self.assertTrue({"cover_media_id", "featured", "category_id"} <= set(cols))
-        migrate(db); self.assertEqual(db.scalar("SELECT COUNT(*) FROM schema_version"), 6)                                  # idempotent
+        migrate(db); self.assertEqual(db.scalar("SELECT COUNT(*) FROM schema_version"), len(MIGRATIONS))                                  # idempotent
 
 
 if __name__ == "__main__":
