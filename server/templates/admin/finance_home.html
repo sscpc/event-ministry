@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}{% from "admin/_fmacros.html" import fstatus, fsource, tabs with context %}{% block title %}Finance{% endblock %}
+{% block content %}<div class="ad-bar"><h1>Finance</h1><div class="ad-actions">{% if can_manage %}<a class="ad-btn" href="/admin/finance/new/revenue">+ Add revenue</a><a class="ad-btn ad-btn--ghost" href="/admin/finance/new/expense">+ Add expense</a>{% endif %}</div></div>
+{{ tabs('home') }}
+<form class="ad-filter" method="get"><select name="event" aria-label="Event"><option value="">All events</option>{% for e in all_events %}<option value="{{ e.id }}" {{ 'selected' if q.get('event')==e.id|string }}>{{ e.name }}</option>{% endfor %}</select>
+<input type="date" name="from" value="{{ q.get('from','') }}" aria-label="From date" style="max-width:10rem"><input type="date" name="to" value="{{ q.get('to','') }}" aria-label="To date" style="max-width:10rem"><button class="ad-btn">Apply</button><a class="ad-btn ad-btn--ghost" href="/admin/finance">Reset</a></form>
+<section class="ad-stats" aria-label="Key figures">
+<div class="ad-stat"><span>Total gross revenue</span><b>{{ money(s.gross) }}</b><small>all income recorded, cancelled excluded</small></div>
+<div class="ad-stat ad-stat--em"><span>Confirmed received</span><b>{{ money(s.received) }}</b><small>money actually received</small></div>
+<div class="ad-stat {{ 'ad-stat--warn' if s.pending }}"><span>Pending income</span><b>{{ money(s.pending) }}</b><small>pending, partial or under verification</small></div>
+<div class="ad-stat"><span>Total expenses</span><b>{{ money(s.expenses) }}</b><small>paid{% if s.expenses_pending %} · {{ money(s.expenses_pending) }} still to pay{% endif %}</small></div>
+<div class="ad-stat"><span>Refunds</span><b>{{ money(s.refunds) }}</b><small>returned to payers</small></div>
+<div class="ad-stat"><span>Payment processing fees</span><b>{{ money(s.fees) }}</b><small>only where a fee has been recorded</small></div>
+<div class="ad-stat {{ 'ad-stat--em' if s.net >= 0 else 'ad-stat--neg' }}"><span>Net operating result</span><b>{{ money(s.net) }}</b><small>received - refunds - fees - expenses paid</small></div></section>
+{% if other %}<p class="fnote">{{ other }} record(s) are in another currency and are not included in these LKR figures.</p>{% endif %}
+<section class="ad-card"><h2>Monthly performance</h2>{{ chart }}
+<div class="ad-tablewrap"><table class="ad-table"><thead><tr><th>Month</th><th>Income received</th><th>Expenses paid</th><th>Refunds</th><th>Fees</th><th>Net</th></tr></thead><tbody>
+{% for m in months[-6:]|reverse %}<tr><td>{{ m.month }}</td><td class="num">{{ money(m.income) }}</td><td class="num">{{ money(m.expenses) }}</td><td class="num">{{ money(m.refunds) }}</td><td class="num">{{ money(m.fees) }}</td><td class="num {{ 'pos' if m.net > 0 else 'neg' if m.net < 0 }}">{{ money(m.net) }}</td></tr>{% endfor %}</tbody></table></div></section>
+<div class="ad-grid ad-grid--eq"><section class="ad-card"><h2>Revenue sources</h2>{{ rev_bars }}</section><section class="ad-card"><h2>Expenses by category</h2>{{ exp_bars }}</section></div>
+<section class="ad-card"><div class="ad-bar"><h2>Event-wise summary</h2><a class="ad-btn ad-btn--ghost" href="/admin/finance/events">All events</a></div>
+<div class="ad-tablewrap"><table class="ad-table"><thead><tr><th>Event</th><th>Revenue</th><th>Expenses</th><th>Refunds</th><th>Outstanding</th><th>Net</th></tr></thead><tbody>
+{% for r in events %}<tr><td>{% if r.event_id %}<a href="/admin/finance/events/{{ r.event_id }}">{{ r.name }}</a>{% else %}{{ r.name }}{% endif %}</td><td class="num">{{ money(r.revenue) }}</td><td class="num">{{ money(r.expenses) }}</td><td class="num">{{ money(r.refunds) }}</td><td class="num">{{ money(r.outstanding) }}</td><td class="num {{ 'pos' if r.net > 0 else 'neg' if r.net < 0 }}">{{ money(r.net) }}</td></tr>
+{% else %}<tr><td colspan="6">No financial records yet.</td></tr>{% endfor %}</tbody></table></div></section>
+<div class="ad-grid ad-grid--eq"><section class="ad-card"><h2>Records by status</h2><div class="fchips">{% for k in fin.STATUS_ORDER %}<a href="/admin/finance/transactions?status={{ k }}"><span class="fs fs--{{ fin.STATUSES[k][1] }}">{{ fin.STATUSES[k][0] }} <b>{{ counts.get(k,0) }}</b></span></a>{% endfor %}</div>
+<h3>Data checks</h3><ul class="fcheck">{% for label, ok, detail in checks %}<li><span class="fs fs--{{ 'green' if ok else 'orange' }}">{{ 'OK' if ok else 'Check' }}</span><div>{{ label }}<small>{{ detail }}</small></div></li>{% endfor %}</ul></section>
+<section class="ad-card"><div class="ad-bar"><h2>Latest records</h2><a class="ad-btn ad-btn--ghost" href="/admin/finance/transactions">All transactions</a></div>
+<ul class="ad-list">{% for r in recent %}<li><span><a href="/admin/finance/t/{{ r.txn_id }}" class="mono">{{ r.txn_id }}</a> {{ r.title }}</span><span>{{ fstatus(r.status, r.kind) }}</span></li>{% else %}<li>No records yet.</li>{% endfor %}</ul></section></div>
+<p class="ad-help">Every figure is calculated from the finance records in the database. Payments that passed the signature and amount checks are added automatically; everything else is marked as a manual entry. Dates follow each record's transaction date.</p>{% endblock %}

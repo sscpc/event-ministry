@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}{% from "admin/_macros.html" import error_box %}{% from "admin/_fmacros.html" import fstatus, fsource with context %}{% block title %}{{ 'Edit' if entry else 'New' }} {{ kind }}{% endblock %}
+{% block content %}<p><a href="{{ '/admin/finance/t/' ~ entry.txn_id if entry else '/admin/finance/transactions' }}">← {{ entry.txn_id if entry else 'Transactions' }}</a></p>
+<h1>{{ 'Edit ' ~ entry.txn_id if entry else ('Add revenue' if kind == 'revenue' else 'Add expense') }}</h1>{{ error_box(errors) }}
+{% set gateway = entry and entry.source != 'manual' %}
+{% if gateway %}<p class="fnote">This record comes from a verified payment ({{ fin.SOURCE_LABEL[entry.source] }}). Its amount, order and status follow the payment system and cannot be changed here. You can add a note and record the processing fee from your payment provider's statement.</p>
+<form method="post" class="ad-card ad-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% if entry.kind == 'revenue' %}<label>Payment processing fee (LKR)<input name="fee" inputmode="decimal" value="{{ form.get('fee','0.00') }}" placeholder="0.00"><small>Leave 0.00 when the provider has not charged a fee or the fee is unknown.</small></label>{% endif %}
+<label>Internal notes<textarea name="notes" rows="3" maxlength="1000">{{ form.get('notes','') }}</textarea></label><button class="ad-btn" type="submit">Save changes</button></form>
+{% else %}
+<form method="post" class="ad-card ad-form" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Title<input name="title" value="{{ form.get('title','') }}" required maxlength="140" placeholder="{{ 'Gold sponsorship - Beyond The Ordinary' if kind == 'revenue' else 'Stage and sound hire' }}"></label>
+<div class="ad-row"><label>Category<select name="category" required><option value="">Choose…</option>{% for k,l in cats %}<option value="{{ k }}" {{ 'selected' if form.get('category')==k }}>{{ l }}</option>{% endfor %}</select></label>
+<label>Amount (LKR)<input name="amount" inputmode="decimal" value="{{ form.get('amount','') }}" required placeholder="250000.00"></label></div>
+<div class="ad-row"><label>{{ 'Payer / sponsor name' if kind == 'revenue' else 'Recipient' }}<input name="party" value="{{ form.get('party','') }}" required maxlength="120"></label>
+<label>Related event <small>(optional)</small><select name="event_id"><option value="">Not linked to an event</option>{% for e in all_events %}<option value="{{ e.id }}" {{ 'selected' if form.get('event_id')|string==e.id|string }}>{{ e.name }}</option>{% endfor %}</select></label></div>
+<div class="ad-row"><label>Payment method<select name="method" required><option value="">Choose…</option>{% for m in fin.METHODS %}<option {{ 'selected' if form.get('method')==m }}>{{ m }}</option>{% endfor %}</select></label>
+<label>{{ 'Transaction date' if kind == 'revenue' else 'Payment date' }}<input type="date" name="txn_date" value="{{ form.get('txn_date','') }}" required></label></div>
+<div class="ad-row"><label>Payment reference <small>({{ 'required once received' if kind == 'revenue' else 'invoice or transfer number' }})</small><input name="reference" value="{{ form.get('reference','') }}" maxlength="64" placeholder="TRF-2026-00123"></label>
+<label>Payment status<select name="status">{% for k in fin.STATUS_ORDER if k != 'refunded' %}<option value="{{ k }}" {{ 'selected' if form.get('status')==k }}>{{ fin.status_label(k, kind) }}</option>{% endfor %}</select></label></div>
+<label>Amount received so far <small>(only for Partially {{ 'Received' if kind == 'revenue' else 'Paid' }})</small><input name="received" inputmode="decimal" value="{{ form.get('received','') }}" placeholder="100000.00"></label>
+{% if not can_verify %}<p class="fnote">Only a finance officer can confirm money as received or paid. If you choose Received, the record is saved as Under Verification until it is checked.</p>{% endif %}
+<label>Description<textarea name="description" rows="3" maxlength="1000">{{ form.get('description','') }}</textarea></label>
+<label>Internal notes <small>(never shown outside the admin)</small><textarea name="notes" rows="2" maxlength="1000">{{ form.get('notes','') }}</textarea></label>
+{% if not entry %}<label>Supporting document / receipt <small>(PDF, JPG, PNG or WebP, up to 8 MB)</small><input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png,.webp"></label>{% endif %}
+<label class="ad-check"><input type="checkbox" name="confirm_duplicate" value="1"> This is a different payment (tick only if the duplicate warning appears)</label>
+<button class="ad-btn" type="submit">{{ 'Save changes' if entry else 'Save record' }}</button></form>{% endif %}{% endblock %}

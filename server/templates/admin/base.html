@@ -46,6 +46,8 @@
   {{ nav('/admin/distribution','chart','Distribution','/admin/distribution','tickets.view') }}
   {{ nav('/admin/audit','log','Activity log','/admin/audit','audit.view') }}
   {{ nav('/admin/security','log','Security','/admin/security','security.view') }}{% endif %}
+  {% if has_perm(g.user,'finance.view') %}<p class="ad-navh">Finance</p>
+  {{ nav('/admin/finance','card','Finance','/admin/finance','finance.view') }}{% endif %}
   {% if has_perm(g.user,'users.manage') or has_perm(g.user,'staff.manage') or has_perm(g.user,'settings.manage') %}<p class="ad-navh">Administration</p>
   {{ nav('/admin/privacy','users','Privacy & data','/admin/privacy','privacy.manage') }}{{ nav('/admin/backups','cog','Backups','/admin/backups','backups.manage') }}
   {% if has_perm(g.user,'users.manage') or has_perm(g.user,'staff.manage') %}{{ nav('/admin/users','users','Users & staff','/admin/users') }}{% endif %}

@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}{% from "admin/_fmacros.html" import fstatus, fsource with context %}{% block title %}{{ e.txn_id }}{% endblock %}
+{% block content %}<p><a href="/admin/finance/transactions">← Transactions</a></p>
+<div class="ad-bar"><h1><span class="mono">{{ e.txn_id }}</span> <small>{{ e.title }}</small></h1><div class="ad-actions">{% if can_manage and not e.archived_at %}<a class="ad-btn" href="/admin/finance/t/{{ e.txn_id }}/edit">Edit</a>{% endif %}</div></div>
+<section class="ad-card fcard fcard--{{ fin.STATUSES[e.status][1] }}"><div class="fchips">{{ fstatus(e.status, e.kind) }}{{ fsource(e.source) }}{% if e.verified_at %}<span class="fs fs--green">Evidence verified</span>{% endif %}{% if e.archived_at %}<span class="fs fs--grey">Archived</span>{% endif %}</div>
+<dl class="fgrid">
+<div><dt>Type</dt><dd>{{ e.kind|capitalize }}</dd></div><div><dt>Category</dt><dd>{{ fin.CATEGORY_LABEL.get(e.category, e.category) }}</dd></div>
+<div><dt>Amount</dt><dd><b>{{ money(e.amount_minor, e.currency) }}</b></dd></div>
+{% if e.kind != 'refund' %}<div><dt>{{ 'Received' if e.kind == 'revenue' else 'Paid' }}</dt><dd>{{ money(e.received_minor, e.currency) }}</dd></div>
+<div><dt>Outstanding</dt><dd>{{ money(e.amount_minor - e.received_minor if e.status in ('pending','partial','verifying') else 0, e.currency) }}</dd></div>{% endif %}
+{% if e.kind == 'revenue' %}<div><dt>Processing fee</dt><dd>{{ money(e.fee_minor, e.currency) if e.fee_minor else 'None recorded' }}</dd></div>{% if refunded %}<div><dt>Refunded</dt><dd>{{ money(refunded, e.currency) }}</dd></div>{% endif %}{% endif %}
+<div><dt>{{ 'Payer / sponsor' if e.kind == 'revenue' else 'Recipient' if e.kind == 'expense' else 'Refunded to' }}</dt><dd>{{ e.party or '-' }}</dd></div>
+<div><dt>Event</dt><dd>{% if ev %}<a href="/admin/finance/events/{{ ev.id }}">{{ ev.name }}</a>{% else %}Not linked{% endif %}</dd></div>
+<div><dt>Payment method</dt><dd>{{ e.method or '-' }}</dd></div><div><dt>{{ 'Transaction' if e.kind != 'expense' else 'Payment' }} date</dt><dd>{{ e.txn_date }}</dd></div>
+<div><dt>Payment reference</dt><dd class="mono">{{ e.reference or '-' }}</dd></div>
+{% if order %}<div><dt>Ticket order</dt><dd><a class="mono" href="/admin/orders/{{ order.id }}">{{ order.public_id }}</a></dd></div>{% endif %}
+{% if parent %}<div><dt>Refund of</dt><dd><a class="mono" href="/admin/finance/t/{{ parent.txn_id }}">{{ parent.txn_id }}</a></dd></div>{% endif %}
+<div><dt>Created by</dt><dd>{{ e.created_by }} · {{ e.created_at }}</dd></div><div><dt>Last modified</dt><dd>{{ e.updated_by or '-' }} · {{ e.updated_at }}</dd></div>
+{% if e.verified_at %}<div><dt>Evidence verified</dt><dd>{{ e.verified_by }} · {{ e.verified_at }}<br><small>{{ e.verify_note }}</small></dd></div>{% endif %}</dl>
+{% if e.description %}<p><b>Description.</b> {{ e.description }}</p>{% endif %}{% if e.notes %}<p><b>Internal notes.</b> {{ e.notes }}</p>{% endif %}
+{% if e.source == 'gateway' %}<p class="fnote">Created automatically from a payment that passed the signature, amount and currency checks. Amount, order and status follow the payment system.</p>
+{% elif e.source == 'manual' %}<p class="fnote">Typed in by staff. This is a manual entry, not a gateway transaction, even when the category is Ticket Sales.</p>{% endif %}</section>
+
+<section class="ad-card"><h2>Supporting documents</h2>
+{% if docs %}<ul class="ad-list">{% for d in docs %}<li><span><a href="/admin/finance/doc/{{ d.id }}">{{ d.original_name }}</a> <small>{{ (d.size_bytes/1024)|round(1) }} KB · {{ d.uploaded_by }} · {{ d.uploaded_at }} · SHA-256 {{ d.sha256[:12] }}…</small></span></li>{% endfor %}</ul>{% else %}<p class="ad-muted">No document attached.</p>{% endif %}
+{% if can_manage and not e.archived_at %}<form method="post" action="/admin/finance/t/{{ e.txn_id }}/document" enctype="multipart/form-data" class="ad-filter"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png,.webp" required aria-label="Document"><button class="ad-btn ad-btn--ghost">Attach document</button></form>{% endif %}</section>
+
+{% if children %}<section class="ad-card"><h2>Refunds against this record</h2><div class="ad-tablewrap"><table class="ad-table"><thead><tr><th>ID</th><th>Date</th><th>Amount</th><th>Reference</th><th>Reason</th><th>Status</th></tr></thead><tbody>
+{% for c in children %}<tr><td class="mono"><a href="/admin/finance/t/{{ c.txn_id }}">{{ c.txn_id }}</a></td><td>{{ c.txn_date }}</td><td class="num neg">-{{ money(c.amount_minor, c.currency) }}</td><td>{{ c.reference or '-' }}</td><td>{{ c.description }}</td><td>{{ fstatus(c.status, 'refund') }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+
+{% if not e.archived_at and (can_manage or can_verify or can_refund) %}<section class="ad-card"><h2>Actions</h2><div class="fact">
+{% if e.source == 'manual' and e.kind != 'refund' and can_manage and e.status != 'refunded' %}<form method="post" action="/admin/finance/t/{{ e.txn_id }}/status"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><b>Update payment status</b>
+<select name="status" aria-label="Status">{% for k in fin.STATUS_ORDER if k != 'refunded' %}<option value="{{ k }}" {{ 'selected' if e.status==k }}>{{ fin.status_label(k, e.kind) }}</option>{% endfor %}</select>
+<input name="received" inputmode="decimal" placeholder="Amount received (partial only)" aria-label="Amount received"><input name="note" maxlength="200" placeholder="Reason (optional)" aria-label="Reason"><button class="ad-btn ad-btn--ghost">Update status</button></form>{% endif %}
+{% if e.source == 'manual' and e.kind != 'refund' and can_verify %}<form method="post" action="/admin/finance/t/{{ e.txn_id }}/verify"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><b>Verify payment evidence</b>
+<input name="note" required maxlength="300" placeholder="What you checked (e.g. matches bank statement 12 Dec)" aria-label="Verification note"><button class="ad-btn ad-btn--ghost">Mark evidence verified</button></form>{% endif %}
+{% if e.kind == 'revenue' and e.source == 'manual' and e.status in ('received','partial') and can_refund %}<form method="post" action="/admin/finance/t/{{ e.txn_id }}/refund"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><b>Record a refund</b>
+<select name="kind" aria-label="Refund type"><option value="partial">Partial refund</option><option value="full">Refund everything still refundable</option></select><input name="amount" inputmode="decimal" placeholder="Amount (partial)" aria-label="Refund amount">
+<input name="reason" required maxlength="200" placeholder="Reason" aria-label="Reason"><input name="reference" maxlength="64" placeholder="Bank / provider reference" aria-label="Reference"><button class="ad-btn ad-btn--ghost">Record refund</button></form>{% endif %}
+{% if e.source == 'gateway' and e.kind == 'revenue' and order %}<div class="fnote">To refund this ticket order, use <a href="/admin/orders/{{ order.id }}">the order page</a>. The refund then appears here automatically.</div>{% endif %}
+{% if can_manage %}<form method="post" action="/admin/finance/t/{{ e.txn_id }}/archive" data-confirm="Archive this record? It stays in the totals and can be restored."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><b>Archive</b><small class="ad-muted">Hides the record from the default list. Records are never deleted.</small><button class="ad-btn ad-btn--ghost">Archive record</button></form>{% endif %}
+</div></section>{% elif e.archived_at and can_manage %}<section class="ad-card"><form method="post" action="/admin/finance/t/{{ e.txn_id }}/restore" class="ad-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ad-btn">Restore record</button></form></section>{% endif %}
+
+<section class="ad-card"><h2>Audit history</h2><div class="ad-tablewrap"><table class="ad-table"><thead><tr><th>When (UTC)</th><th>Who</th><th>Action</th><th>Details</th></tr></thead><tbody>
+{% for h in history %}<tr><td>{{ h.ts }}</td><td>{{ h.actor_label }}</td><td>{{ h.action|replace('finance.','')|replace('_',' ') }}</td><td><small class="mono">{{ h.details or '' }}</small></td></tr>{% else %}<tr><td colspan="4">No history.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
