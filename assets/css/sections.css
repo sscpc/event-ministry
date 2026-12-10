@@ -226,3 +226,8 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .footer { background: rgba(10,13,11,.92); } .step { background: rgba(22,28,25,.92); }
 }
+
+/* "Book tickets" button under each event card */
+.event-card__body { display: flex; flex-direction: column; }
+.event-card__cta { margin-top: var(--space-5); align-self: stretch; justify-content: center; }
+.project__body .event-card__cta { align-self: flex-start; }

@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}{% block title %}Publish to website{% endblock %}
+{% block content %}<h1>Publish to website</h1>
+<section class="ad-card"><h2>Where things stand</h2>
+{% if pending %}<p class="ad-error" role="status">You have <b>{{ pending }}</b> text/photo change{{ 's' if pending != 1 }} saved as a draft. <a href="/admin/content">Open Pages &amp; text</a> and press <b>Publish</b> first, so they are included.</p>{% endif %}
+{% if st.get('at') %}<p>Last sent to the live site: <b>{{ st.at }}</b> by {{ st.by }}{% if st.url %} (<a href="{{ st.url }}" rel="noopener" target="_blank">view the commit</a>){% endif %}.</p>{% else %}<p>Nothing has been sent from here yet.</p>{% endif %}
+<p>{% if up_to_date %}<span class="ad-pill ad-pill--active">Up to date</span>{% else %}<span class="ad-pill ad-pill--pending">Changes waiting</span>{% endif %}</p>
+<p class="ad-muted">The public site is made of {{ pages|length }} pages and {{ media_count }} image/video file{{ 's' if media_count != 1 }} ({{ count }} files). Drafts, admin pages, orders and personal data are never included.</p></section>
+<section class="ad-card"><h2>Send it to your live site</h2>
+{% if configured %}<p>Publishing saves the pages to <b>{{ repo }}</b> (branch <b>{{ branch }}</b>) in one step. Your hosting (for example Vercel) then updates the site by itself in about a minute.</p>
+<form method="post" action="/admin/publish/run" data-confirm="Publish the website now? Visitors will see the changes in about a minute." data-yes="Publish"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ad-btn">Publish to live site</button></form>
+{% else %}<p>This server is not connected to a static host yet, so there is no one-click publish. If this app serves your website itself, there is nothing more to do: <b>Publish</b> on Pages &amp; text is already live. If your website is on Vercel or similar, ask your developer to set the <code>EM_PUBLISH_GITHUB_*</code> values (see <code>docs/PUBLISHING.md</code>), or download the site below and upload it yourself.</p>{% endif %}</section>
+<section class="ad-card"><h2>Download a copy</h2><p>A .zip of the finished website pages and their images, ready to upload to any host.</p><a class="ad-btn ad-btn--ghost" href="/admin/publish/export">Download site (.zip)</a></section>
+{% endblock %}

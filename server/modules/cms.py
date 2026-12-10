@@ -282,7 +282,7 @@ def events_grid_html(db, cfg):
             f'<h2 class="card__title">{escape(e["name"])}</h2>' + (f'<p class="card__text">{escape(desc)}</p>' if desc else "") +
             f'<dl class="event-card__facts"><div>{_icon("calendar")}<dd>{escape(_event_when(cfg, e))}</dd></div>'
             f'<div>{_icon("pin")}<dd>{escape(e["venue"])}</dd></div></dl>'
-            f'<a class="link-arrow" href="/tickets/{escape(e["slug"], True)}">{"View event" if e in past else "Get tickets"}'
+            f'<a class="btn {"btn--outline" if e in past else "btn--primary"} event-card__cta" href="/tickets/{escape(e["slug"], True)}">{"View event" if e in past else "Book tickets"}'
             f'<svg class="icon icon--nudge" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></article>')
     chips = '<button class="filter is-active" type="button" data-filter="All" aria-pressed="true">All</button>' + "".join(
         f'<button class="filter" type="button" data-filter="{escape(c, True)}" aria-pressed="false">{escape(c)}</button>' for c in used)
@@ -303,7 +303,7 @@ def featured_html(db, cfg):
         out.append(f'<article class="project{" project--lead has-grad-border" if lead else ""} glass reveal" style="--d:{i * 90}ms">{img}'
                    f'<div class="project__body"><div class="event-card__meta"><span class="tag">Featured event</span></div>'
                    f'<h3 class="card__title">{escape(e["name"])}</h3><p class="card__text">{escape(_event_when(cfg, e) + " · " + e["venue"])}{(" — " + escape(desc)) if desc else ""}</p>'
-                   f'<a class="link-arrow" href="/tickets/{escape(e["slug"], True)}">Get tickets<svg class="icon icon--nudge" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></article>')
+                   f'<a class="btn btn--primary event-card__cta" href="/tickets/{escape(e["slug"], True)}">Book tickets<svg class="icon icon--nudge" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></article>')
     return '<div class="projects">' + "".join(out) + "</div>"
 
 

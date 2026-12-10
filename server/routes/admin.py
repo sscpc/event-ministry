@@ -501,4 +501,4 @@ def audit_log():
 
 
 # Stage 10: the rest of the dashboard lives in sibling modules that register on this same blueprint.
-from . import admin_security, admin_dash, admin_events, admin_orders, admin_content, admin_media, admin_people, admin_reports  # noqa: E402,F401
+from . import admin_security, admin_dash, admin_events, admin_orders, admin_content, admin_media, admin_people, admin_reports, admin_finance, admin_publish  # noqa: E402,F401

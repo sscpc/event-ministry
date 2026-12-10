@@ -67,6 +67,13 @@ class Config:
         self.stripe_secret_key = e("EM_STRIPE_SECRET_KEY", "")
         self.stripe_webhook_secret = e("EM_STRIPE_WEBHOOK_SECRET", "")
 
+        # Publishing the website to a separate static host (GitHub repo that Vercel/Netlify deploys). Token stays in the environment only.
+        self.publish_repo = e("EM_PUBLISH_GITHUB_REPO", "").strip()           # owner/name
+        self.publish_branch = e("EM_PUBLISH_GITHUB_BRANCH", "main").strip() or "main"
+        self.publish_path = e("EM_PUBLISH_PATH", "").strip().strip("/")      # folder inside the repo ("" = repository root)
+        self.publish_token = e("EM_PUBLISH_GITHUB_TOKEN", "")
+        self.static_app_url = e("EM_STATIC_APP_URL", "").strip().rstrip("/")  # where the ticketing app lives, if different from the static site
+
         # Email (SMTP). Without it, emails stay queued in email_outbox and are NOT reported as sent.
         self.smtp_host = e("EM_SMTP_HOST", "")
         self.smtp_port = int(e("EM_SMTP_PORT", "587"))

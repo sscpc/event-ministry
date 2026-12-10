@@ -18,6 +18,7 @@
 <symbol id="a-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 <symbol id="a-log" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
 <symbol id="a-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="a-upload" viewBox="0 0 24 24"><path d="M12 16V5m0 0l-4 4m4-4l4 4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="a-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 </defs></svg>
 {% macro nav(href, icon, label, match=None, perm=None) %}{% if not perm or has_perm(g.user, perm) %}<a href="{{ href }}" class="{{ 'on' if (request.path == href if href == '/admin/' else request.path.startswith(match or href)) }}"{% if (request.path == href if href == '/admin/' else request.path.startswith(match or href)) %} aria-current="page"{% endif %}><svg class="ad-ico" aria-hidden="true"><use href="#a-{{ icon }}"/></svg><span>{{ label }}</span></a>{% endif %}{% endmacro %}
@@ -37,6 +38,7 @@
   {% if has_perm(g.user,'scan') and not has_perm(g.user,'tickets.view') %}<p class="ad-navh">Entry</p>{{ nav('/admin/scan','scan','Gate scanner','/admin/scan','scan') }}{{ nav('/admin/checkins','scan','Check-in records','/admin/checkins','checkins.view') }}{% endif %}
   {% if has_perm(g.user,'content.manage') or has_perm(g.user,'media.manage') %}<p class="ad-navh">Website</p>
   {{ nav('/admin/content','page','Pages & text','/admin/content','content.manage') }}
+  {{ nav('/admin/publish','upload','Publish to website','/admin/publish','content.manage') }}
   {{ nav('/admin/announcements','bell','Announcements','/admin/announcements','content.manage') }}
   {{ nav('/admin/promos','page','Promotions','/admin/promos','content.manage') }}
   {{ nav('/admin/media','img','Media library','/admin/media','media.manage') }}{% endif %}

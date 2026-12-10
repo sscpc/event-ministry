@@ -48,7 +48,8 @@ def content_save():
 @require_perm("content.manage")
 def content_publish():
     n = cms.publish(g.db, g.user["email"])
-    flash(f"Published {n} change{'s' if n != 1 else ''} to the website." if n else "There is nothing to publish.")
+    flash((f"Published {n} change{'s' if n != 1 else ''} to the website." if n else "There is nothing to publish.")
+          + (" Open Publish to website to send it to your live site." if n and g.cfg.publish_repo else ""))
     return redirect(url_for("admin.content", g=request.form.get("g", "home")))
 
 
