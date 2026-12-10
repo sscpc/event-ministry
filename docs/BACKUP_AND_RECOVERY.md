@@ -1,6 +1,6 @@
 # Backup and recovery
 
-What is protected: the database (orders, tickets, payments, check-ins, users, audit log, site content), uploaded media and posters, and - in encrypted backups only - the signing key `instance/secret.key` that validates QR codes. Ticket PDFs are not backed up because they can be regenerated from the database.
+What is protected: the database (orders, tickets, payments, check-ins, users, audit log, site content), uploaded media and posters, finance records and their receipts, and - in encrypted backups only - the signing key `instance/secret.key` that validates QR codes. Ticket PDFs are not backed up because they can be regenerated from the database.
 
 ## 1. Schedule (set this up once)
 

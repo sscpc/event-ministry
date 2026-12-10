@@ -86,3 +86,6 @@ All tests run against a throw-away database with controlled test accounts and si
 ## 7. OWASP Top 10 (2021) mapping
 
 A01 Broken access control - role checks, route enumeration test, order-link checks. A02 Cryptographic failures - scrypt, HMAC tokens, Fernet-encrypted TOTP secrets and backups, HTTPS/HSTS, no card data. A03 Injection - parameterised SQL, auto-escaping, CSP, fuzz tests. A04 Insecure design - idempotent payments, server-side price/stock checks, atomic check-in. A05 Security misconfiguration - headers, Host allow-list, posture checklist, file modes. A06 Vulnerable components - small dependency set; run `pip-audit` before launch (not done here). A07 Authentication failures - policy, lock-out, 2FA, session rules. A08 Integrity failures - verified payments, signed QR tokens, verified backups; CDN scripts without SRI (remaining risk 5). A09 Logging and monitoring - security log, alerts. A10 SSRF - the app makes no user-directed outbound requests.
+
+## Finance data (Stage 12)
+Finance pages need the finance.* permissions, are never cached, and are not reachable from the public site. Gateway-sourced rows are locked by database triggers, confirmed records cannot be deleted, receipts are validated by content, stored outside the web root and served as attachments. Money fields are validated as positive amounts with two decimals.

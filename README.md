@@ -171,6 +171,10 @@ New admin pages: Security (log + posture), Privacy & data (requests, export, era
 
 Tests: `python3 -m pytest -q` (131 tests including `tests/test_security.py`).
 
+## Stage 12 - finance
+
+Admin > Finance: revenue, expenses, refunds, transactions, event-wise statements and reports (PDF, XLSX, CSV). Ticket payments and order refunds are recorded automatically and cannot be edited; manual entries are labelled and can need verification by a Finance officer. Migration 5 adds the tables automatically. Full details: `docs/FINANCE.md`.
+
 ## Still needed from you at the end
 Payment gateway keys, SMTP, https domain, real events/photos (see "Before launch").
 Also before launch: a lawyer's review of the legal pages and your legal entity details; `EM_BACKUP_PASSPHRASE`, an off-site backup copy and a restore drill; `EM_ALLOWED_HOSTS`, `EM_REQUIRE_2FA=1`; `pip-audit` on the dependencies.
