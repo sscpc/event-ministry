@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}{% block title %}Partners{% endblock %}
+{% block content %}<h1>Partners &amp; collaborators</h1>
+<p class="ad-muted">Organizations listed in the homepage “Partners and collaborators” section. A partner appears on the website only when it is <b>verified</b> and <b>shown</b>. Mark a partner as verified only after the partnership is confirmed and the partner has agreed to be listed. If no partner is verified, the homepage section is hidden. Lower “order” numbers appear first.</p>
+{% macro form(p) %}<form method="post" action="/admin/partners{{ '/' ~ p.id if p }}" class="ad-form ad-card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="ad-row"><label>Name<input name="name" value="{{ p.name if p }}" maxlength="80" required></label><label>Order<input type="number" name="sort_order" value="{{ p.sort_order if p else 0 }}" min="0" max="999"></label></div>
+<div class="ad-row"><label>Website <small>(optional, https://…)</small><input name="website_url" value="{{ p.website_url if p }}" maxlength="300" placeholder="https://"></label>
+<label>Logo <small>(optional; the name is shown without one)</small><select name="media_id"><option value="">No logo</option>{% for m in media %}<option value="{{ m.id }}" {{ 'selected' if p and p.media_id==m.id }}>#{{ m.id }} · {{ m.alt or m.original_name }}</option>{% endfor %}</select></label></div>
+<label>Verification note <small>(required to verify: where the partnership and permission to list it are recorded)</small><input name="verification_note" value="{{ p.verification_note if p }}" maxlength="200"></label>
+<label class="ad-check"><input type="checkbox" name="verified" value="1" {{ 'checked' if p and p.verified }}> Verified: the partnership is confirmed and the partner agreed to be listed</label>
+<label class="ad-check"><input type="checkbox" name="active" value="1" {{ 'checked' if (not p) or p.active }}> Show on website (when verified)</label>
+<button class="ad-btn">{{ 'Save' if p else 'Add partner' }}</button></form>{% endmacro %}
+{% for p in rows %}<details class="ad-card"><summary><b>{{ p.name }}</b>
+{% if p.verified and p.active %}<span class="ad-pill ad-pill--active">on website</span>{% elif not p.verified %}<span class="ad-pill ad-pill--draft">not verified</span>{% else %}<span class="ad-pill ad-pill--disabled">hidden</span>{% endif %}
+{% if p.verified %}<small class="ad-muted">verified by {{ p.verified_by }} on {{ p.verified_at[:10] }}</small>{% endif %}</summary>{{ form(p) }}
+<form method="post" action="/admin/partners/{{ p.id }}/delete" data-confirm="Delete the partner “{{ p.name }}”?" data-yes="Delete"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ad-btn ad-btn--danger ad-btn--sm">Delete</button></form></details>{% else %}<div class="ad-empty"><b>No partners yet</b><br>The homepage partners section stays hidden until a verified partner is added.</div>{% endfor %}
+<h2>New partner</h2>{{ form(none) }}{% endblock %}
