@@ -1,5 +1,6 @@
 """Command line tools:  flask --app server <command>"""
 import getpass
+import os
 
 import click
 from flask import g
@@ -20,9 +21,11 @@ def register(app):
         email = email.strip().lower()
         if not valid_email(email):
             raise click.ClickException("Invalid email.")
-        pw = getpass.getpass("Password (min 12 chars, mixed case + number): ")
-        if pw != getpass.getpass("Repeat password: "):
-            raise click.ClickException("Passwords do not match.")
+        pw = os.environ.get("EM_ADMIN_PASSWORD")      # for hosts with no interactive shell: set it, run the command once, then delete the variable
+        if not pw:
+            pw = getpass.getpass("Password (min 12 chars, mixed case + number): ")
+            if pw != getpass.getpass("Repeat password: "):
+                raise click.ClickException("Passwords do not match.")
         problem = password_problem(pw, email)
         if problem:
             raise click.ClickException(problem)
@@ -110,6 +113,19 @@ def register(app):
         except backup.BackupError as e:
             raise click.ClickException(str(e))
         click.echo(f"Unpacked to {dest}: database from {m['created_at']} (schema v{m['schema_version']}), {len(m['files'])} media files, signing key {'included' if m['includes_secret_key'] else 'NOT included - keep your EM_SECRET_KEY'}.")
+
+    @app.cli.command("finance-sync")
+    def finance_sync_cmd():
+        """Bring the finance ledger up to date with payments and refunds (safe to run repeatedly; also runs whenever a finance page opens)."""
+        from .db import DB
+        from .modules import finance
+        db = DB(app.extensions["em_cfg"].db_path)
+        try:
+            n = finance.sync_all(db)
+            bad = [c for c in finance.reconcile(db) if not c[1]]
+            click.echo(f"synchronised {n} record(s)" + ("; checks needing attention: " + "; ".join(c[0] for c in bad) if bad else "; all reconciliation checks pass"))
+        finally:
+            db.close()
 
     @app.cli.command("apply-retention")
     @click.option("--dry-run", is_flag=True, help="Only show what would be anonymised or cleared.")

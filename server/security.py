@@ -112,16 +112,17 @@ PERMISSIONS = {
     "superadmin": {"*"},
     "admin": {"events.manage", "tickets.view", "tickets.manage", "orders.view", "orders.manage", "refunds.manage", "payments.view", "exports",
               "reports.view", "scan", "checkins.view", "audit.view", "content.manage", "media.manage", "settings.manage", "staff.manage",
-              "security.view", "privacy.manage"},
+              "security.view", "privacy.manage", "finance.view", "finance.manage", "finance.export"},
     "event_manager": {"events.manage", "tickets.view", "media.manage", "reports.view", "checkins.view"},
     "ticketing_manager": {"tickets.view", "tickets.manage", "orders.view", "orders.manage", "refunds.manage", "payments.view", "exports",
                           "reports.view", "scan", "checkins.view"},
-    "finance": {"tickets.view", "orders.view", "payments.view", "exports", "reports.view", "audit.view"},
+    "finance": {"tickets.view", "orders.view", "payments.view", "exports", "reports.view", "audit.view", "finance.view", "finance.manage", "finance.verify",
+                "finance.refund", "finance.export"},
     "content_manager": {"content.manage", "media.manage"},
     "gate": {"scan", "checkins.view"},
 }
 ROLE_LABELS = {"superadmin": "Super administrator", "admin": "Administrator", "event_manager": "Event manager",
-               "ticketing_manager": "Ticketing manager", "finance": "Finance (read-only)", "content_manager": "Content manager",
+               "ticketing_manager": "Ticketing manager", "finance": "Finance officer", "content_manager": "Content manager",
                "gate": "Verification staff"}
 ROLE_ORDER = ["superadmin", "admin", "event_manager", "ticketing_manager", "finance", "content_manager", "gate"]
 # Roles an Administrator (who holds staff.manage but not users.manage) may create / change. Never admin or superadmin.

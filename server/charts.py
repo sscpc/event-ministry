@@ -75,3 +75,29 @@ def donut(segments, center_label=""):
     return Markup(f'<div class="donut"><svg viewBox="0 0 140 140" role="img" aria-label="Bookings by status">{"".join(parts)}'
                   f'<text x="70" y="68" text-anchor="middle" class="ch-big">{total}</text><text x="70" y="86" text-anchor="middle" class="ch-tick">{escape(center_label)}</text></svg>'
                   f'<ul class="legend">{"".join(legend)}</ul></div>')
+
+
+def grouped_bars(rows, series, fmt=lambda v: f"{v:,.0f}", width=720, height=240, title="Chart"):
+    """rows = [(label, v1, v2, ...)] with one value per entry of `series` = [(name, css_class)] -> grouped SVG bars with hover text and a text alternative."""
+    if not rows:
+        return Markup('<p class="ad-muted">No data for this period.</p>')
+    top = _nice_max(max((v for r in rows for v in r[1:]), default=1))
+    pad_l, pad_r, pad_t, pad_b = 8, 8, 14, 26
+    w, h = width - pad_l - pad_r, height - pad_t - pad_b
+    n, k = len(rows), len(series)
+    slot = w / n
+    bw = max(3, min(26, (slot - 8) / k))
+    parts = [f'<line x1="{pad_l}" x2="{width - pad_r}" y1="{pad_t + h * i / 4:.1f}" y2="{pad_t + h * i / 4:.1f}" class="ch-grid"/>' for i in range(5)]
+    for i, r in enumerate(rows):
+        x0 = pad_l + slot * i + (slot - bw * k) / 2
+        for j, (name, cls) in enumerate(series):
+            v = max(0, r[1 + j])
+            bh = h * v / top
+            parts.append(f'<rect x="{x0 + bw * j:.1f}" y="{pad_t + h - bh:.1f}" width="{bw - 1:.1f}" height="{max(bh, 0):.1f}" rx="2" class="{cls}" tabindex="0" '
+                         f'data-tip="{escape(str(r[0]))} - {escape(name)}: {escape(fmt(r[1 + j]))}"/>')
+        parts.append(f'<text x="{pad_l + slot * i + slot / 2:.1f}" y="{height - 8}" class="ch-tick" text-anchor="middle">{escape(str(r[0])[2:] if len(str(r[0])) > 5 else str(r[0]))}</text>')
+    parts.append(f'<text x="{pad_l}" y="{pad_t - 3}" class="ch-tick">{escape(fmt(top))}</text>')
+    desc = "; ".join(f"{r[0]}: " + ", ".join(f"{s[0]} {fmt(v)}" for s, v in zip(series, r[1:])) for r in rows[-6:])
+    legend = "".join(f'<li><i class="{cls}"></i>{escape(name)}</li>' for name, cls in series)
+    return Markup(f'<svg viewBox="0 0 {width} {height}" class="ch ch-bars" role="img" aria-label="{escape(title)}. {escape(desc, True)}" preserveAspectRatio="none">{"".join(parts)}</svg>'
+                  f'<ul class="legend legend--row">{legend}</ul>')

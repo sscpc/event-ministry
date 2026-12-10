@@ -77,6 +77,8 @@ def create_app(overrides: dict = None):
         else:
             security.load_user()
             session_permanent()
+        if request.path.startswith("/admin/finance"):
+            request.max_content_length = 10 * 1024 * 1024         # receipts and invoices (8 MB per file)
         if request.path.startswith("/admin/media"):
             request.max_content_length = 60 * 1024 * 1024          # video uploads; everything else keeps the small default
         if not request.path.startswith("/webhooks/"):
