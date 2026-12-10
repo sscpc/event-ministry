@@ -390,29 +390,23 @@ void main(){
 
   const measure = () => {
     const H = st.H;
-    st.anchors = SECTIONS.map((id, i) => {
-      const el = document.getElementById(id);
-      if (!el) return { id, y: 0 };
-      const r = el.getBoundingClientRect();
-      const top = r.top + scrollY;
-      return { id, y: i === 0 ? 0 : Math.max(0, top + r.height / 2 - H / 2) };
-    });
-    /* Tabbed pages: sections in other tabs are display:none. Pin hidden sections before the first visible one to the
-       top (so the planet starts on the visible tab's pose) and push hidden ones after the last visible one far away. */
+    /* Tabbed pages: only the sections of the open tab take part in the planet's journey. Hidden sections are skipped
+       entirely, so the planet glides between the visible ones and never spins through the skipped poses in a few pixels. */
     const vis = SECTIONS.map((id) => { const el = document.getElementById(id); return !!(el && el.getClientRects().length); });
-    const first = vis.indexOf(true), last = vis.lastIndexOf(true);
-    if (first > 0) {
-      st.anchors.forEach((a, i) => { if (i < first) a.y = 0; });
-      st.anchors[first].y = 0;
-      for (let i = first + 1; i <= last; i++) if (vis[i]) st.anchors[i].y = Math.max(40, st.anchors[i].y);
-    }
-    for (let i = 1; i < st.anchors.length; i++) {
-      if (first > 0 && i <= first) continue;
-      if (first >= 0 && i > last) { st.anchors[i].y = st.anchors[last].y + 1e6 + i; continue; }
-      st.anchors[i].y = Math.max(st.anchors[i].y, st.anchors[i - 1].y + 40);
-    }
+    let idx = vis.map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
+    if (!idx.length) idx = SECTIONS.map((_, i) => i);
+    st.idx = idx;
+    st.anchors = SECTIONS.map((id) => ({ id, y: 1e7 }));
+    let prev = -1e9;
+    idx.forEach((i, n) => {
+      const el = document.getElementById(SECTIONS[i]);
+      let y = 0;
+      if (el && n > 0) { const r = el.getBoundingClientRect(); y = Math.max(0, r.top + scrollY + r.height / 2 - H / 2); }
+      y = n === 0 ? 0 : Math.max(y, prev + 60);
+      st.anchors[i].y = y; prev = y;
+    });
     st.planetAnchor = {};
-    st.anchors.forEach((a, i) => { st.planetAnchor[a.id] = vis[i] || first < 0 ? a.y : 1e7; });   /* planets of hidden tabs stay off-screen */
+    st.anchors.forEach((a, i) => { st.planetAnchor[a.id] = vis[i] || !vis.some(Boolean) ? a.y : 1e7; });   /* planets of hidden tabs stay off-screen */
   };
 
   const heroPose = () => {
@@ -425,9 +419,11 @@ void main(){
   };
 
   const poseAt = (scrollY_) => {
-    const keys = (st.W <= NARROW ? KEYS_NARROW : KEYS_WIDE).slice();
-    keys[0] = heroPose();
-    const A = st.anchors;
+    const all = (st.W <= NARROW ? KEYS_NARROW : KEYS_WIDE).slice();
+    all[0] = heroPose();
+    const idx = st.idx && st.idx.length ? st.idx : all.map((_, i) => i);
+    const keys = idx.map((i) => all[i]), A = idx.map((i) => st.anchors[i]);
+    if (keys.length === 1) return keys[0];
     let i = 0;
     while (i < A.length - 1 && scrollY_ >= A[i + 1].y) i++;
     if (i >= A.length - 1) return keys[keys.length - 1];
@@ -442,7 +438,7 @@ void main(){
     const narrow = w <= NARROW;
     if (!force && Math.abs(w - st.W) < 2 && Math.abs(h - st.H) < 120) return;   /* ignore mobile URL-bar jitter */
     st.W = w; st.H = h;
-    const cap = narrow ? 1.1 : 1.35;
+    const cap = narrow ? 1.6 : 1.5;
     st.dpr = Math.max(st.minDpr, Math.min(devicePixelRatio || 1, cap, st.dprCap || cap));
     const cw = Math.round(w * st.dpr), ch = Math.round(h * st.dpr);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }

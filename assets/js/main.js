@@ -14,16 +14,25 @@
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
-  /* Scroll reveal */
+  /* Scroll reveal: elements rise into place as they enter the screen (and again each time a tab is opened). */
   const revealEls = document.querySelectorAll('.reveal');
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let io = null;
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    io = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }), { threshold: .14, rootMargin: '0px 0px -7% 0px' });
+    }), { threshold: .12, rootMargin: '0px 0px -8% 0px' });
     revealEls.forEach((el) => io.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add('in'));
   }
+  const rearmReveals = () => {
+    if (!io || rm.matches) return;
+    document.querySelectorAll('.reveal').forEach((el) => {
+      if (el.closest('[hidden]')) return;
+      el.classList.remove('in'); io.unobserve(el); io.observe(el);
+    });
+  };
 
   /* Header: glass appears once the page scrolls */
   const header = document.querySelector('.site-header');
@@ -68,7 +77,7 @@
     set('meta[property="og:title"]', 'content', m.title);
     set('meta[property="og:description"]', 'content', m.description);
   };
-  const showView = (view, targetId, push) => {
+  const swapView = (view, targetId, push) => {
     viewEls.forEach((el) => { el.hidden = el.dataset.view !== view; });
     document.querySelectorAll('[data-tab]').forEach((a) => {
       if (a.dataset.tab === view) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
@@ -78,10 +87,16 @@
     if (push) history.pushState(null, '', urlFor(view, targetId));
     syncMeta(view);
     document.querySelectorAll('[data-h1]').forEach((h) => { const on = h.closest('[data-view]').dataset.view === view; if (on) h.setAttribute('aria-level', '1'); else h.removeAttribute('aria-level'); });
-    document.querySelectorAll('.reveal').forEach((el) => { if (!el.closest('[hidden]')) el.classList.add('in'); });
+    rearmReveals();
     const y = target && target.dataset.view ? target.getBoundingClientRect().top + scrollY - 8 : 0;
     window.scrollTo({ top: target && target !== viewEls.find((e) => e.dataset.view === view) ? Math.max(0, y) : 0, behavior: 'instant' });
     document.dispatchEvent(new CustomEvent('em:viewchange', { detail: { view } }));
+  };
+  /* Smooth cross-fade between tabs where the browser supports it; plain swap (with the CSS fade-in) elsewhere. */
+  const showView = (view, targetId, push) => {
+    const first = !document.documentElement.dataset.view;
+    if (first || rm.matches || typeof document.startViewTransition !== 'function') { swapView(view, targetId, push); return; }
+    try { document.startViewTransition(() => swapView(view, targetId, push)); } catch (_) { swapView(view, targetId, push); }
   };
   if (viewEls.length) {
     doc.classList.add('js-tabs');

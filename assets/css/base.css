@@ -120,11 +120,12 @@ h4, .t-h4  { font-size: var(--fs-h4);      line-height: var(--lh-snug);    lette
 .reveal { opacity: 1; transform: none; }
 .js .reveal {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
+  transform: translate3d(0, 44px, 0) scale(.985);
+  transition: opacity 900ms var(--ease-out), transform 1000ms var(--ease-out);
   transition-delay: var(--d, 0ms);
+  will-change: opacity, transform;
 }
-.js .reveal.in { opacity: 1; transform: none; }
+.js .reveal.in { opacity: 1; transform: none; will-change: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

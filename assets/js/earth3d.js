@@ -41,10 +41,10 @@
   if (!canvas) return;
 
   const narrow = innerWidth <= 900;
-  const lowPower = narrow ||
-    matchMedia('(pointer: coarse)').matches ||
-    (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
-    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  /* Phones are fast enough for the full-detail Earth (the globe only fills a small part of the screen). Only genuinely weak
+     devices (2 GB or less, or 4 or fewer cores AND 4 GB or less) get the light model. */
+  const mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency;
+  const lowPower = (mem && mem <= 2) || (cores && cores <= 2) || (mem && mem <= 4 && cores && cores <= 4);
 
   /* Save-Data / very slow connections: skip the Three.js + GLB download entirely (the built-in procedural planet is used) */
   const conn = navigator.connection || {};
