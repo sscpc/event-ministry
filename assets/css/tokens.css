@@ -75,8 +75,8 @@
   --brand-a55:  rgba(4, 122, 74, .55);
 
 /* ---------- 8. BORDERS ---------------------------------------------- */
-  --border-1: rgba(255, 255, 255, .08);   /* hairline, resting         */
-  --border-2: rgba(255, 255, 255, .14);   /* raised / hover            */
+  --border-1: rgba(120, 230, 190, .16);   /* hairline, resting         */
+  --border-2: rgba(120, 230, 190, .28);   /* raised / hover            */
   --border-3: rgba(255, 255, 255, .25);   /* specular glass edge (ref) */
   --border-accent: rgba(18,166,106, .5);
   --border-width: 1px;
@@ -104,10 +104,10 @@
   --focus-ring:  0 0 0 2px var(--em-black), 0 0 0 4px var(--green-300);
 
   /* ---------- 7. GLASS ------------------------------------------------- */
-  --glass-1: rgba(255, 255, 255, .04);   /* quiet: large areas, footer    */
-  --glass-2: rgba(255, 255, 255, .07);   /* default: cards, tiles         */
-  --glass-3: rgba(255, 255, 255, .12);   /* strong: menus, ticket (ref)   */
-  --glass-solid: rgba(10, 14, 12, .92);  /* fallback / reduced transparency */
+  --glass-1: rgba(18, 166, 106, .14);    /* quiet: emerald-tinted, large areas, footer */
+  --glass-2: rgba(22, 178, 128, .20);    /* default: emerald-tinted cards, tiles */
+  --glass-3: rgba(40, 200, 160, .28);    /* strong: menus, ticket         */
+  --glass-solid: rgba(6, 52, 38, .94);  /* fallback / reduced transparency */
   --blur-sm: 8px;
   --blur-md: 16px;                       /* glass reference               */
   --blur-lg: 28px;
@@ -117,9 +117,9 @@
   --grad-brand:      linear-gradient(180deg, #0b9059 0%, var(--em-emerald) 100%);   /* white text stays AA */
   --grad-brand-flat: linear-gradient(135deg, #0b9059, var(--em-emerald));
   --grad-text:       linear-gradient(180deg, #c4ecd9 0%, #4fd69c 48%, #12a66a 100%);
-  --grad-surface:    linear-gradient(145deg, rgba(255,255,255,.07), rgba(255,255,255,.015) 55%, rgba(255,255,255,.03));
-  --grad-glow:       radial-gradient(60% 70% at 50% 0%, rgba(18,166,106,.16), transparent 70%);
-  --grad-glow-corner:radial-gradient(120% 120% at 0% 0%, rgba(18,166,106,.1), transparent 48%);
+  --grad-surface:    linear-gradient(145deg, rgba(40,210,160,.22), rgba(20,200,200,.07) 55%, rgba(255,200,87,.09));
+  --grad-glow:       radial-gradient(60% 70% at 50% 0%, rgba(18,166,106,.32), transparent 70%);
+  --grad-glow-corner:radial-gradient(120% 120% at 0% 0%, rgba(20,200,200,.22), transparent 48%);
   --grad-border:     linear-gradient(140deg, rgba(18,166,106,.8), rgba(255,255,255,.12) 38%, rgba(255,255,255,.04) 68%, rgba(4,122,74,.5));
   --grad-fade-down:  linear-gradient(180deg, rgba(8,10,9,.35), transparent 45%, var(--em-black) 100%);
   --grad-vignette:   radial-gradient(ellipse at 50% 45%, transparent 5%, rgba(8,10,9,.2) 45%, var(--em-black) 100%);
@@ -214,7 +214,7 @@
 
 /* Browsers without backdrop-filter get an opaque, still-premium surface */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root { --glass-1: rgba(18,18,18,.92); --glass-2: rgba(22,22,22,.94); --glass-3: rgba(30,30,30,.96); }
+  :root { --glass-1: rgba(6,52,38,.92); --glass-2: rgba(8,64,48,.94); --glass-3: rgba(10,78,58,.96); }
 }
 
 /* Respect the OS "reduce transparency" setting */

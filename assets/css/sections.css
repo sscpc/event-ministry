@@ -13,7 +13,7 @@
 
 /* Media frames (photo slots fall back to a branded frame until the file exists) */
 .media { position: relative; margin: 0; overflow: hidden; aspect-ratio: var(--ar, 4/3); border-radius: var(--radius-lg); border: 1px solid var(--border-2);
-  background: var(--grad-glow), linear-gradient(145deg, var(--green-900), var(--gray-950)); box-shadow: var(--shadow-lg); }
+  background: var(--grad-glow), linear-gradient(145deg, #0a8a5c, #045a3e 55%, #0b6b6b); box-shadow: var(--shadow-lg); }
 .media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
 .media:hover img { transform: scale(1.03); }
 .media.is-empty img { display: none; }
@@ -244,7 +244,7 @@
 .footer__bottom { margin-top: var(--space-8); padding-top: var(--space-5); border-top: 1px solid rgba(255,255,255,.1); }
 .footer__link, .footer__desc, .footer__copy { text-shadow: 0 1px 8px rgba(0,0,0,.6); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .footer { background: rgba(10,13,11,.92); } .step { background: rgba(22,28,25,.92); }
+  .footer { background: rgba(4,50,36,.94); } .step { background: rgba(5,80,56,.94); }
 }
 
 /* "Book tickets" button under each event card */
@@ -255,17 +255,17 @@
 /* ---------- Cards stay readable over bright parts of the Earth (clouds, deserts, ice) ----------
    A dark tint plus a brightness drop on whatever is behind the card keeps light text sharp. */
 .glass, .card, .event-card, .project, .format, .statement, .dashboard, .form, .step {
-  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)), rgba(6,10,8,.6);
-  -webkit-backdrop-filter: blur(20px) saturate(115%) brightness(.7);
-  backdrop-filter: blur(20px) saturate(115%) brightness(.7);
-  border: 1px solid rgba(255,255,255,.16);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 18px 40px -20px rgba(0,0,0,.75);
+  background: var(--grad-surface), linear-gradient(180deg, rgba(5,104,70,.62), rgba(3,72,50,.66));
+  -webkit-backdrop-filter: blur(20px) saturate(130%) brightness(.8);
+  backdrop-filter: blur(20px) saturate(130%) brightness(.8);
+  border: 1px solid rgba(120,230,190,.30);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 18px 40px -20px rgba(4,122,74,.55);
 }
 .card__title, .step__title { text-shadow: 0 1px 8px rgba(0,0,0,.6); }
 .card__text, .event-card p, .project p, .format p, .statement p, .step__text, .step__label { color: rgba(236,243,239,.9); text-shadow: 0 1px 6px rgba(0,0,0,.55); }
 .tag { background: rgba(4,122,74,.28); color: #7de0b2; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .card, .event-card, .project, .format, .statement, .dashboard, .form, .step { background: rgba(10,14,12,.95); }
+  .glass, .card, .event-card, .project, .format, .statement, .dashboard, .form, .step { background: rgba(4,66,46,.96); }
 }
 .section-head p, .t-lead, .hero__lead { color: rgba(236,243,239,.9); }
 
