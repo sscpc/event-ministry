@@ -30,7 +30,7 @@
     CLOUD_MAP: null,            /* path to a real equirectangular cloud map, or null */
     SPIN: 0.040,                /* rad/s idle spin of the surface  (~157 s per turn)    */
     CLOUD_SPIN: 0.052,          /* clouds drift slightly faster than the surface        */
-    LON_OFFSET: -2.69,          /* which longitude faces the viewer in the hero (~30°E) */
+    LON_OFFSET: -3.56,          /* which longitude faces the viewer in the hero (~80°E, Sri Lanka) */
     TILT_Z: -0.34,              /* axis lean (23.4° is real; a little more reads well)  */
     TILT_X: 0.30,               /* pitch toward camera: shows the northern hemisphere   */
     CLOUD_R: 1.012, ATMO_R: 1.14
@@ -147,7 +147,7 @@ void main(){
   vec3 col = vec3(0.98, 0.985, 1.0) * shade * day + vec3(0.03, 0.04, 0.07) * (1.0 - day) * 0.5;
   float mu = max(dot(N, V), 0.0);
   float edge = smoothstep(0.05, 0.30, mu);                   /* no hard cloud outline beyond the limb */
-  gl_FragColor = vec4(col, c * 0.88 * edge);
+  gl_FragColor = vec4(col, c * 0.74 * edge);
 }`;
 
   /* One-off GPU bake of cloud coverage into an equirect texture (3D noise → no seams, no CPU cost). */
@@ -171,8 +171,8 @@ void main(){
   float fine = fbm(p * 34.0 + w * 0.6);
   float lat = asin(clamp(p.y, -1.0, 1.0));
   float zonal = cos(lat * 6.0);                                   /* wet tropics + storm tracks, dry subtropics */
-  float c = base * 0.72 + detail * 0.30 + fine * 0.12 + 0.12 * zonal;
-  float cover = smoothstep(0.55, 0.80, c);
+  float c = base * 0.66 + detail * 0.36 + fine * 0.18 + 0.12 * zonal;
+  float cover = smoothstep(0.60, 0.86, c);
   gl_FragColor = vec4(vec3(cover), 1.0);
 }`;
 

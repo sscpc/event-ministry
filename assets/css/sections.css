@@ -276,3 +276,13 @@
 #home-events .notice { text-align: center; margin-top: var(--space-6); }
 #home-intro .link-arrow { margin-top: var(--space-4); display: inline-flex; }
 #home-events .cta-card, #home-cta .cta-card { margin-inline: auto; }
+
+/* Hero foot sits over the bright rim of the Earth: darker backing keeps it readable */
+.hero__foot .t-label { padding: .35em .9em; border-radius: 999px; background: rgba(8,10,9,.78); color: #fff; }
+.hero__foot .chip { background: rgba(8,10,9,.78); color: #fff; }
+
+/* Stage 3: service presentations */
+.svc { margin-top: clamp(3rem, 8vw, 6rem); scroll-margin-top: 6rem; }
+.svc h3 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
+.svc__list { line-height: 2; border-left: 2px solid #12A66A; padding-left: 1rem; }
+@media (min-width: 901px) { .svc:nth-of-type(even) > figure { order: -1; } }

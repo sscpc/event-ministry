@@ -35,7 +35,7 @@ VIEW_LABEL = {"home": "Home", "about": "About Us", "events": "Our Events", "serv
 PATH_VIEW = {v[0]: k for k, v in VIEWS.items()}
 
 # id -> public URL, used to turn in-page "#about" style links into real, crawlable URLs.
-ID_URL = {"home": "/", "about": "/about", "vision": "/about#vision", "events": "/events", "featured": "/events#featured",
+ID_URL = {"home": "/", "about": "/about", "vision": "/about#vision", "who": "/about#who", "events": "/events", "featured": "/events#featured",
           "services": "/services", "how-it-works": "/services#how-it-works", "organizers": "/services#organizers",
           "partners": "/services#partners", "contact": "/contact"}
 
