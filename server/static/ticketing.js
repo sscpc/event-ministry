@@ -35,3 +35,17 @@
   const get = async () => { try { lock = await navigator.wakeLock.request('screen'); } catch (e) { /* denied or unsupported: ignore */ } };
   get(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') get(); });
 })();
+
+/* Scroll reveal for ticket pages: cards and panels rise into place as they enter the screen. */
+(function () {
+  try {
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var els = document.querySelectorAll('.tk-card, .tk-event, .tk-tickets > *');
+    if (!els.length) return;
+    document.documentElement.classList.add('tk-js');
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: .1, rootMargin: '0px 0px -6% 0px' });
+    els.forEach(function (el, i) { el.classList.add('tk-reveal'); el.style.setProperty('--d', Math.min(i % 4, 3) * 70 + 'ms'); io.observe(el); });
+  } catch (e) { /* page works without it */ }
+})();

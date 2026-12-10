@@ -131,3 +131,33 @@ a.ad-stat:hover{border-color:var(--accent-a55);transform:translateY(-2px)} .ad-s
 .ad a.ad-alert{color:var(--text-1)} .ad a.ad-stat{color:inherit}
 .ad-side,.ad-side nav{flex-wrap:nowrap!important} .ad-side{flex-direction:column}
 .ad-media-card img{height:auto}
+
+/* ---- Finance (Stage 12): status colours are fixed everywhere: Received green, Pending orange, Partially Received blue, Refunded red, Cancelled grey, Under Verification purple */
+.fs{display:inline-flex;align-items:center;gap:.4rem;padding:.14rem .6rem;border-radius:999px;font-size:.74rem;font-weight:700;border:1px solid;white-space:nowrap}
+.fs::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor}
+.fs--green{color:#8fe3b9;background:rgba(18,166,106,.16);border-color:rgba(18,166,106,.5)} .fs--orange{color:#f7b267;background:rgba(247,178,103,.14);border-color:rgba(247,178,103,.5)}
+.fs--blue{color:#7fb8e6;background:rgba(127,184,230,.14);border-color:rgba(127,184,230,.5)} .fs--red{color:#ff9393;background:rgba(224,122,122,.15);border-color:rgba(224,122,122,.5)}
+.fs--grey{color:#b3bcb6;background:rgba(154,165,160,.12);border-color:rgba(154,165,160,.4)} .fs--purple{color:#cfa9f5;background:rgba(201,160,240,.15);border-color:rgba(201,160,240,.5)}
+.fsrc{display:inline-block;font-size:.7rem;font-weight:600;padding:.1rem .5rem;border-radius:.4rem;border:1px solid var(--border-2);color:var(--text-2)} .fsrc--gateway{color:#8fe3b9;border-color:rgba(18,166,106,.5)} .fsrc--manual{color:#e8d7a8;border-color:rgba(243,217,160,.4)}
+.fcard{border-left:4px solid var(--border-2)} .fcard--green{border-left-color:#12a66a} .fcard--orange{border-left-color:#f7b267} .fcard--blue{border-left-color:#7fb8e6} .fcard--red{border-left-color:#e07a7a} .fcard--grey{border-left-color:#9aa5a0} .fcard--purple{border-left-color:#c9a0f0}
+.fchips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.2rem 0 1rem} .fchips a{text-decoration:none}
+.fchips a .fs b{font-weight:800;margin-left:.2rem}
+.ad-stat--neg b{color:#ff9393} .ad-stat--warn b{color:#f7b267}
+.bar-inc{fill:#12a66a;background:#12a66a} .bar-exp{fill:#f3d9a0;background:#f3d9a0} .bar-ref{fill:#e07a7a;background:#e07a7a}
+.ch-bars rect{transition:opacity .15s} .ch-bars rect:hover,.ch-bars rect:focus{opacity:.75;outline:none}
+.legend--row{display:flex;gap:1rem;flex-wrap:wrap;list-style:none;margin:.4rem 0 0;padding:0;font-size:.82rem;color:var(--text-2)} .legend--row i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.4rem}
+.ad-table td.neg{color:#ff9393} .ad-table td.pos{color:#8fe3b9}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem 1.4rem} .fgrid dt{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3)} .fgrid dd{margin:.1rem 0 0;color:var(--text-1);overflow-wrap:anywhere}
+.fcheck{list-style:none;margin:0;padding:0;display:grid;gap:.5rem} .fcheck li{display:flex;gap:.6rem;align-items:flex-start} .fcheck small{display:block;color:var(--text-3)}
+.fnote{border:1px dashed var(--border-2);border-radius:.6rem;padding:.7rem .9rem;color:var(--text-2);font-size:.88rem}
+.fact{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr))} .fact form{display:grid;gap:.5rem;border:1px solid var(--border-1);border-radius:.7rem;padding:.9rem}
+@media(max-width:700px){.fgrid{grid-template-columns:1fr 1fr}}
+.ad-table td.mono{white-space:nowrap}
+.ad-filter .ad-check{display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}
+.ad-filter .ad-check input{width:auto;margin:0}
+.ad-filter label.ad-check{flex:0 0 auto;width:auto;display:inline-flex;flex-direction:row;align-items:center;gap:.45rem;padding:0 .6rem;white-space:nowrap}
+.ad-filter label.ad-check input[type=checkbox]{flex:none;width:1rem;height:1rem;margin:0}
+.fchk{display:inline-flex;flex-direction:row;align-items:center;gap:.5rem;padding:0 .6rem;font-size:.85rem;color:var(--text-2,inherit);white-space:nowrap}
+.fchk input{width:1rem;height:1rem;margin:0}
+.ad-filter label.fchk,form label.fchk{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:.5rem;width:auto;flex:0 0 auto}
+.ad-filter label.fchk input{width:1rem!important;min-width:0!important;flex:none!important;padding:0!important}

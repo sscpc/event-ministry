@@ -14,7 +14,7 @@ from ..payments import REGISTRY, active_gateway
 from ..payments.base import GatewayError
 from ..security import audit
 from ..util import random_id
-from . import emailer, notify, orders, settings as site_settings
+from . import emailer, finance, notify, orders, settings as site_settings
 from .ticket_config import taken_count
 
 
@@ -103,7 +103,15 @@ def _others_active(db, order_id, payment_id):
 
 
 def apply_event(db, cfg, gateway_name, ev):
-    """Apply an authenticated gateway event. Returns (outcome, order_id)."""
+    """Apply an authenticated gateway event. Returns (outcome, order_id). Afterwards the finance ledger is brought up to date
+    (separately, so bookkeeping can never undo or block a payment)."""
+    outcome, order_id = _apply_event(db, cfg, gateway_name, ev)
+    if order_id:
+        finance.safe_sync_order(db, order_id)
+    return outcome, order_id
+
+
+def _apply_event(db, cfg, gateway_name, ev):
     with db.tx():
         if db.one("SELECT 1 FROM payment_events WHERE gateway=? AND event_key=?", (gateway_name, ev.event_key)):
             return "duplicate", None

@@ -85,7 +85,7 @@ def create(cfg, db, created_by="system"):
         try:
             if chk.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                 raise BackupError("The database failed its integrity check - backup aborted. Do not overwrite older backups.")
-            counts = {t: chk.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("orders", "tickets", "payments", "events", "users")}
+            counts = {t: chk.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("orders", "tickets", "payments", "events", "users", "fin_entries", "fin_documents")}
             schema = chk.execute("SELECT MAX(version) FROM schema_version").fetchone()[0]
         finally:
             chk.close()
@@ -94,7 +94,7 @@ def create(cfg, db, created_by="system"):
         buf = io.BytesIO()
         with tarfile.open(fileobj=buf, mode="w:gz") as tar:
             _tar_add(tar, "ticketing.db", db_bytes)
-            for sub in ("media", "posters"):
+            for sub in ("media", "posters", "finance"):
                 root = Path(cfg.storage_dir) / sub
                 if root.is_dir():
                     for p in sorted(root.rglob("*")):
