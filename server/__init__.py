@@ -86,9 +86,21 @@ def create_app(overrides: dict = None):
         blocked = _maintenance()
         if blocked:
             return blocked
+        waiting = _pending_only()
+        if waiting:
+            return waiting
         need = _needs_2fa()
         if need:
             return need
+
+    PENDING_OPEN = ("/admin/pending", "/admin/logout", "/admin/login", "/admin/signup", "/ticketing-static/", "/assets/")
+
+    def _pending_only():
+        """A self-registered account that nobody has approved yet can sign in, but it can only see the 'waiting' page."""
+        u = g.get("user")
+        if u and u["role"] == "pending" and request.path.startswith("/admin") and not request.path.startswith(PENDING_OPEN):
+            return redirect("/admin/pending")
+        return None
 
     TWOFA_OPEN = ("/admin/account/2fa", "/admin/logout", "/admin/login", "/admin/menu", "/ticketing-static/", "/assets/")
 

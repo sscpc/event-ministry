@@ -14,6 +14,17 @@
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
+  /* Ticketing app address. Empty = the app is on this same address (normal). If the marketing pages are hosted separately from the
+     ticketing app, put the app's address in <meta name="em-app-url" content="https://tickets.example.com"> and these links follow it. */
+  const appMeta = document.querySelector('meta[name="em-app-url"]');
+  const appBase = ((appMeta && appMeta.content) || '').trim().replace(/\/+$/, '');
+  if (/^https:\/\//.test(appBase)) {
+    document.querySelectorAll('a[href]').forEach((a) => {
+      const h = a.getAttribute('href');
+      if (/^\/(tickets|orders|v|privacy|terms|refund-policy|cookies|admin)(\/|\?|#|$)/.test(h)) a.setAttribute('href', appBase + h);
+    });
+  }
+
   /* Scroll reveal: elements rise into place as they enter the screen (and again each time a tab is opened). */
   const revealEls = document.querySelectorAll('.reveal');
   const rm = window.matchMedia('(prefers-reduced-motion: reduce)');

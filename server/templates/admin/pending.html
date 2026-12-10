@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}{% block title %}Waiting for approval{% endblock %}
+{% block content %}<section class="ad-card ad-login"><img src="/assets/img/logo-full.svg" alt="Event Ministry" height="40"><h1>Your account is waiting for approval</h1>
+<p>Hello {{ g.user.name }}. Your account ({{ g.user.email }}) has been created, but an administrator has not given you access yet.</p>
+<p class="ad-muted">Once they choose your role, sign in again (or refresh this page) and you will see the pages that belong to it.</p>
+<form method="post" action="/admin/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ad-btn ad-btn--ghost">Sign out</button></form></section>{% endblock %}

@@ -1,0 +1,22 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/events", "destination": "/index.html" },
+    { "source": "/services", "destination": "/index.html" },
+    { "source": "/contact", "destination": "/index.html" },
+    { "source": "/tickets", "destination": "https://YOUR-APP-ADDRESS/tickets" },
+    { "source": "/tickets/:path*", "destination": "https://YOUR-APP-ADDRESS/tickets/:path*" },
+    { "source": "/orders/:path*", "destination": "https://YOUR-APP-ADDRESS/orders/:path*" },
+    { "source": "/v/:path*", "destination": "https://YOUR-APP-ADDRESS/v/:path*" },
+    { "source": "/privacy", "destination": "https://YOUR-APP-ADDRESS/privacy" },
+    { "source": "/terms", "destination": "https://YOUR-APP-ADDRESS/terms" },
+    { "source": "/refund-policy", "destination": "https://YOUR-APP-ADDRESS/refund-policy" },
+    { "source": "/cookies", "destination": "https://YOUR-APP-ADDRESS/cookies" },
+    { "source": "/media/:path*", "destination": "https://YOUR-APP-ADDRESS/media/:path*" },
+    { "source": "/ticketing-static/:path*", "destination": "https://YOUR-APP-ADDRESS/ticketing-static/:path*" },
+    { "source": "/admin", "destination": "https://YOUR-APP-ADDRESS/admin" },
+    { "source": "/admin/:path*", "destination": "https://YOUR-APP-ADDRESS/admin/:path*" },
+    { "source": "/webhooks/:path*", "destination": "https://YOUR-APP-ADDRESS/webhooks/:path*" }
+  ]
+}

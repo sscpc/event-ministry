@@ -11,7 +11,7 @@ from server import security  # noqa: E402
 from server.db import DB, utcnow  # noqa: E402
 from server.modules import backup, privacy, totp  # noqa: E402
 
-PUBLIC_ADMIN = ("admin.login", "admin.login_2fa", "admin.reset_form", "admin.forgot", "admin.reset", "admin.logout")
+PUBLIC_ADMIN = ("admin.login", "admin.login_2fa", "admin.reset_form", "admin.forgot", "admin.reset", "admin.logout", "admin.signup")
 
 
 def fill(rule):
@@ -20,7 +20,7 @@ def fill(rule):
 
 def admin_rules(app, method):
     for r in app.url_map.iter_rules():
-        if r.rule.startswith("/admin") and method in r.methods and not any(p in r.endpoint for p in ("login", "reset", "forgot", "logout")):
+        if r.rule.startswith("/admin") and method in r.methods and not any(p in r.endpoint for p in ("login", "reset", "forgot", "logout", "signup")):
             yield r
 
 

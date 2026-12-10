@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}{% block title %}Create an account{% endblock %}
+{% block content %}{% if not enabled %}<section class="ad-card ad-login"><img src="/assets/img/logo-full.svg" alt="Event Ministry" height="40"><h1>Sign-up is closed</h1><p>New accounts can only be created with a sign-up code from an administrator.</p><a href="/admin/login">Back to sign in</a></section>
+{% else %}<form class="ad-card ad-login" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<img src="/assets/img/logo-full.svg" alt="Event Ministry" height="40"><h1>Create an account</h1>
+<p class="ad-muted">After you register, an administrator chooses what you can access. Until then you can sign in but you cannot open anything.</p>
+{% if error %}<div class="ad-error" role="alert"><p>{{ error }}</p></div>{% endif %}
+<label>Sign-up code <small>(given to you by the administrator)</small><input name="code" type="password" autocomplete="off" required autofocus></label>
+<label>Your name<input name="name" maxlength="80" autocomplete="name" value="{{ form.get('name','') }}" required></label>
+<label>Email<input name="email" type="email" autocomplete="username" value="{{ form.get('email','') }}" required></label>
+<label>Choose a password <small>(12+ characters, upper and lower case, a number)</small><input name="password" type="password" autocomplete="new-password" required></label>
+<label>Repeat the password<input name="confirm" type="password" autocomplete="new-password" required></label>
+<button class="ad-btn" type="submit">Create account</button><a href="/admin/login">I already have an account</a></form>{% endif %}{% endblock %}

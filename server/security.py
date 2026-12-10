@@ -126,6 +126,7 @@ ROLE_LABELS = {"superadmin": "Super administrator", "admin": "Administrator", "e
                "gate": "Verification staff"}
 ROLE_ORDER = ["superadmin", "admin", "event_manager", "ticketing_manager", "finance", "content_manager", "gate"]
 # Roles an Administrator (who holds staff.manage but not users.manage) may create / change. Never admin or superadmin.
+PENDING_LABEL = "Awaiting approval"
 STAFF_ROLES = {"event_manager", "ticketing_manager", "finance", "content_manager", "gate"}
 
 
@@ -151,7 +152,7 @@ def load_user():
         now = int(time.time())
         u = g.db.one("SELECT * FROM users WHERE id=? AND active=1", (uid,))
         if u and session.get("ph") == u["password_hash"][-12:] and now - int(session.get("seen", now)) <= idle:
-            g.user = u
+            g.user = u if u["approved"] else {**dict(u), "role": "pending"}      # self-registered and not yet approved: no permissions at all
             if now - int(session.get("seen", 0)) >= 30:          # refresh at most every 30 s (keeps the cookie stable)
                 session["seen"] = now
         else:

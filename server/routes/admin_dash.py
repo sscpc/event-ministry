@@ -52,6 +52,9 @@ def dashboard():
     if has_perm(u, "audit.view"):
         d["activity"] = db.all("SELECT * FROM audit_log ORDER BY id DESC LIMIT 8")
     alerts = []
+    if has_perm(u, "staff.manage") or has_perm(u, "users.manage"):
+        n = db.scalar("SELECT COUNT(*) FROM users WHERE approved=0 AND active=1")
+        if n: alerts.append(("warn", f"{n} new sign-up(s) are waiting for you to choose their role.", "/admin/users"))
     if has_perm(u, "orders.view"):
         n = db.scalar("SELECT COUNT(*) FROM orders WHERE status='paid_unfulfilled'")
         if n: alerts.append(("error", f"{n} order(s) were paid after the tickets sold out. Refund them.", "/admin/orders?status=paid_unfulfilled"))
@@ -69,6 +72,9 @@ def dashboard():
         if n: alerts.append(("info", f"{n} website content change(s) are saved as drafts and not published yet.", "/admin/content"))
     if s.get("site.maintenance") == "1":
         alerts.append(("warn", "Maintenance mode is ON: visitors see a 'back soon' page.", "/admin/settings"))
+    if has_perm(u, "finance.view"):
+        n = db.scalar("SELECT COUNT(*) FROM fin_entries WHERE status='verifying' AND archived_at IS NULL")
+        if n: alerts.append(("warn", f"{n} finance record(s) are waiting for verification.", "/admin/finance/transactions?status=verifying"))
     if has_perm(u, "backups.manage"):
         last = backup.last_ok(db)
         if not last or last < (datetime.now(timezone.utc) - timedelta(hours=36)).strftime("%Y-%m-%dT%H:%M:%SZ"):

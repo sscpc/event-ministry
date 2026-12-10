@@ -275,7 +275,15 @@ def _v5(db):
         db.execute(stmt)
 
 
-MIGRATIONS = [(1, SCHEMA_V1), (2, SCHEMA_V2), (3, _v3), (4, _v4), (5, _v5)]
+SCHEMA_V6 = """
+-- approved: 0 = signed up themselves, waiting for an administrator to choose their role
+ALTER TABLE users ADD COLUMN approved INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE users ADD COLUMN signed_up_at TEXT;
+-- app_secrets holds hashed values only (never shown, never part of the public site settings)
+CREATE TABLE app_secrets (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT);
+"""
+
+MIGRATIONS = [(1, SCHEMA_V1), (2, SCHEMA_V2), (3, _v3), (4, _v4), (5, _v5), (6, SCHEMA_V6)]
 
 
 def utcnow() -> str:

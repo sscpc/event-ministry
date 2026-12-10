@@ -56,7 +56,9 @@ def users():
     rows = g.db.all("SELECT * FROM users ORDER BY active DESC, role, email")
     roles = [k for k in ROLE_ORDER if can_manage_role(g.user, k)]
     return render_template("admin/users.html", rows=rows, roles=roles, can_manage=lambda role: can_manage_role(g.user, role),
-                           new_link=session.pop("reset_link", None), smtp=bool(g.cfg.smtp_host))
+                           new_link=session.pop("reset_link", None), smtp=bool(g.cfg.smtp_host),
+                           signup_on=bool(_signup_hash()), can_code=has_perm(g.user, "users.manage"),
+                           waiting=sum(1 for r in rows if not r["approved"] and r["active"]))
 
 
 @bp.post("/users")
@@ -96,7 +98,12 @@ def user_role(uid):
         flash("You cannot assign that role."); return redirect(url_for("admin.users"))
     if u["id"] == g.user["id"]:
         flash("You cannot change your own role."); return redirect(url_for("admin.users"))
-    if role != u["role"]:
+    if not u["approved"]:                           # first role for a self-registered account = approval
+        with g.db.tx():
+            g.db.execute("UPDATE users SET role=?, approved=1 WHERE id=?", (role, uid))
+            audit("user.approved", "user", uid, {"email": u["email"], "role": role})
+        flash(f"{u['email']} approved as {ROLE_LABELS[role]}. It applies on their next request.")
+    elif role != u["role"]:
         with g.db.tx():
             g.db.execute("UPDATE users SET role=? WHERE id=?", (role, uid))
             audit("user.role_changed", "user", uid, {"email": u["email"], "from": u["role"], "to": role})
@@ -200,3 +207,83 @@ def account():
             flash("Password changed. Other devices were signed out.")
             return redirect(url_for("admin.account"))
     return render_template("admin/account.html")
+
+
+# ------------------------------------------------------------------ self sign-up (public) with a shared access code
+def _signup_hash():
+    return g.db.scalar("SELECT value FROM app_secrets WHERE key='signup_code'")
+
+
+@bp.post("/users/signup-code")
+def signup_code():
+    """Super administrators set (or clear) the shared sign-up code. Only a hash is stored; the code itself is never shown again."""
+    if not g.user:
+        return redirect(url_for("admin.login", next=request.path))
+    if not has_perm(g.user, "users.manage"):
+        abort(403)
+    code = request.form.get("code", "").strip()
+    if request.form.get("clear"):
+        with g.db.tx():
+            g.db.execute("DELETE FROM app_secrets WHERE key='signup_code'")
+            audit("signup.code_cleared", "settings", "signup")
+        flash("Sign-up is switched off. Nobody can register until you set a code again.")
+    elif len(code) < 8 or len(code) > 100:
+        flash("The sign-up code must be 8 to 100 characters.")
+    else:
+        with g.db.tx():
+            g.db.execute("INSERT INTO app_secrets (key,value,updated_at,updated_by) VALUES ('signup_code',?,?,?) "
+                         "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at, updated_by=excluded.updated_by",
+                         (hash_password(code), utcnow(), g.user["email"]))
+            audit("signup.code_set", "settings", "signup")
+        flash("Sign-up code saved. Give it only to the people you want to allow to register.")
+    return redirect(url_for("admin.users"))
+
+
+@bp.route("/signup", methods=["GET", "POST"])
+def signup():
+    """Anyone with the shared code can create an account. The account has NO permissions until an administrator approves it with a role."""
+    enabled = bool(_signup_hash())
+    error = None
+    if request.method == "POST":
+        if not limiter.hit(f"signup:{client_ip()}", 6, 900):
+            return ("Too many attempts. Please wait a few minutes.", 429, {"Retry-After": "900"})
+        f = request.form
+        h = _signup_hash()
+        if not h or not check_password_hash(h, f.get("code", "")):
+            error = "The sign-up code is not correct." if h else "Sign-up is not open."
+            audit("user.signup_refused", "user", None, {"email": f.get("email", "")[:120]}, actor="anonymous")
+        else:
+            try:
+                name = clean_text(f.get("name"), 80, True, "Name")
+                email = clean_text(f.get("email"), 254, True, "Email").lower()
+            except ValueError as e:
+                name = email = ""; error = str(e)
+            if not error:
+                pw = f.get("password", "")
+                if not valid_email(email):
+                    error = "Enter a valid email address."
+                elif pw != f.get("confirm", ""):
+                    error = "The two passwords do not match."
+                elif password_problem(pw, email):
+                    error = password_problem(pw, email)
+                elif g.db.one("SELECT 1 FROM users WHERE email=?", (email,)):
+                    error = "An account with that email already exists. Try signing in."
+            if not error:
+                with g.db.tx():
+                    uid = g.db.execute("INSERT INTO users (email,name,password_hash,role,approved,created_at,signed_up_at) VALUES (?,?,?,?,0,?,?)",
+                                       (email, name, hash_password(pw), "gate", utcnow(), utcnow())).lastrowid   # 'gate' is only a placeholder: approved=0 means no access
+                    audit("user.signed_up", "user", uid, {"email": email}, actor=email)
+                    from ..modules import notify
+                    notify.add(g.db, "security", f"New sign-up waiting for approval: {name}", email, "/admin/users")
+                flash("Account created. Sign in. An administrator will give you access.")
+                return redirect(url_for("admin.login"))
+    return render_template("admin/signup.html", enabled=enabled, error=error, form=request.form)
+
+
+@bp.get("/pending")
+def pending():
+    if not g.user:
+        return redirect(url_for("admin.login"))
+    if g.user["role"] != "pending":
+        return redirect("/admin")
+    return render_template("admin/pending.html")
