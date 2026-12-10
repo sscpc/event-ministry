@@ -163,9 +163,29 @@
 @media (prefers-reduced-motion: reduce) { .js-tabs main > [data-view]:not([hidden]) { animation: none; } }
 
 /* Stage 10: CMS-driven blocks */
-.announce{position:fixed;left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:60;max-width:44rem;margin-inline:auto;background:rgba(8,10,9,.94);backdrop-filter:blur(10px);border:1px solid var(--accent-a55,rgba(18,166,106,.5));border-radius:999px;color:var(--text-1,#fff);text-align:center;padding:.7rem 1.2rem;font-size:.92rem;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.announce p{margin:0}.announce a{color:var(--em-vibrant,#12a66a);font-weight:600;margin-left:.4rem;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:600px){.announce{border-radius:1rem;font-size:.86rem}}
+/* Announcement "post" card: poster thumbnail, label, message and a button */
+.announce { position: fixed; left: 1rem; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 60; max-width: 46rem; margin-inline: auto;
+  display: flex; align-items: center; gap: 1rem; padding: .7rem 2.6rem .7rem .7rem; border-radius: 1.25rem; text-align: left; color: var(--text-1, #fff);
+  background: linear-gradient(135deg, rgba(18,166,106,.2), rgba(6,10,8,.88) 55%); backdrop-filter: blur(18px) saturate(120%); -webkit-backdrop-filter: blur(18px) saturate(120%);
+  border: 1px solid var(--accent-a55, rgba(18,166,106,.5)); box-shadow: 0 14px 40px rgba(0,0,0,.55), 0 0 28px rgba(18,166,106,.18); animation: announce-in .7s cubic-bezier(.2,.8,.2,1) both; }
+.announce.is-hidden { display: none; }
+.announce__img, .announce__badge { flex: 0 0 4.75rem; width: 4.75rem; height: 4.75rem; border-radius: .9rem; overflow: hidden; }
+.announce__img .media { width: 100%; height: 100%; margin: 0; aspect-ratio: auto; border: 0; border-radius: 0; }
+.announce__img img, .announce__img picture { width: 100%; height: 100%; object-fit: cover; display: block; }
+.announce__badge { display: grid; place-items: center; background: rgba(18,166,106,.18); border: 1px solid rgba(18,166,106,.45); color: var(--em-vibrant, #12a66a); }
+.announce__badge .icon { width: 1.9rem; height: 1.9rem; }
+.announce__body { flex: 1 1 auto; min-width: 0; }
+.announce__tag { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--em-vibrant, #12a66a); margin-bottom: .2rem; }
+.announce p { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.announce__btn { flex: 0 0 auto; white-space: nowrap; }
+.announce__close { position: absolute; top: .35rem; right: .45rem; width: 1.9rem; height: 1.9rem; border: 0; border-radius: 50%; background: transparent; color: rgba(255,255,255,.7); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.announce__close:hover { background: rgba(255,255,255,.12); color: #fff; }
+@keyframes announce-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .announce { animation: none; } }
+@media (max-width: 600px) { .announce { flex-wrap: wrap; gap: .6rem .8rem; padding: .7rem; padding-right: 2.4rem; }
+  .announce__img, .announce__badge { flex-basis: 3.75rem; width: 3.75rem; height: 3.75rem; }
+  .announce__body { flex-basis: calc(100% - 5.5rem); }
+  .announce__btn { width: 100%; justify-content: center; } }
 .footer__social{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:1rem 0 0;padding:0}
 .contact-details{list-style:none;padding:0;margin:1.2rem 0 0;display:grid;gap:.7rem}
 .contact-details li{display:flex;align-items:flex-start;gap:.7rem}.contact-details a{color:inherit}
@@ -248,3 +268,11 @@
   .glass, .card, .event-card, .project, .format, .statement, .dashboard, .form, .step { background: rgba(10,14,12,.95); }
 }
 .section-head p, .t-lead, .hero__lead { color: rgba(236,243,239,.9); }
+
+/* Homepage sections */
+.events-grid--home { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 1100px) { .events-grid--home { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 700px) { .events-grid--home { grid-template-columns: 1fr; } }
+#home-events .notice { text-align: center; margin-top: var(--space-6); }
+#home-intro .link-arrow { margin-top: var(--space-4); display: inline-flex; }
+#home-events .cta-card, #home-cta .cta-card { margin-inline: auto; }

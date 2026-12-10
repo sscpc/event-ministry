@@ -22,6 +22,11 @@ META = {
     "hero.eyebrow": ("Small heading above the title", "home", 80, False), "hero.title_a": ("Title, line 1", "home", 60, False),
     "hero.title_b": ("Title, line 2 (white part)", "home", 40, False), "hero.title_c": ("Title, line 2 (green part)", "home", 40, False),
     "hero.lead": ("Intro paragraph", "home", 300, True), "hero.cta_primary": ("Main button text", "home", 30, False),
+    "home.intro_eyebrow": ("Intro section: small heading", "home", 60, False), "home.intro_title": ("Intro section: title", "home", 120, False),
+    "home.intro_lead": ("Intro section: paragraph", "home", 300, True), "home.events_eyebrow": ("Events section: small heading", "home", 60, False),
+    "home.events_title": ("Events section: title", "home", 120, False), "home.steps_eyebrow": ("Steps section: small heading", "home", 60, False),
+    "home.steps_title": ("Steps section: title", "home", 120, False), "home.cta_eyebrow": ("Closing section: small heading", "home", 60, False),
+    "home.cta_title": ("Closing section: title", "home", 120, False), "home.cta_text": ("Closing section: paragraph", "home", 300, True),
     "hero.cta_secondary": ("Second button text", "home", 30, False), "hero.foot": ("Tagline under the buttons", "home", 80, False),
     "about.eyebrow": ("Small heading", "about", 60, False), "about.title": ("Main heading", "about", 160, True),
     "about.lead": ("Introduction", "about", 400, True), "vision.text": ("Vision statement", "about", 300, True),
@@ -180,7 +185,7 @@ def _icon(name):
     return f'<svg class="icon" aria-hidden="true"><use href="#i-{name}"/></svg>'
 
 
-def announcement_html(db, settings):
+def announcement_html(db, settings, cfg=None):
     if settings.get("site.announcements") == "0":
         return ""
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -188,10 +193,24 @@ def announcement_html(db, settings):
                   "ORDER BY id DESC LIMIT 2", (now, now))
     out = []
     for a in rows:
-        link = ""
-        if a["link_url"]:
-            link = f' <a href="{escape(a["link_url"], True)}">{escape(a["link_label"] or "Learn more")}</a>'
-        out.append(f'<div class="announce" role="region" aria-label="Announcement"><p>{escape(a["message"])}{link}</p></div>')
+        thumb, tag = "", "Announcement"
+        url = a["link_url"] or ""
+        m = re.match(r"^/tickets/([A-Za-z0-9-]+)/?$", url)
+        ev = db.one("SELECT * FROM events WHERE slug=? AND published=1", (m.group(1),)) if m else None
+        if ev:
+            tag = "New event"
+            fig = _card_image(db, cfg, ev)
+            if "is-empty" not in fig:
+                thumb = f'<div class="announce__img">{fig}</div>'
+        if not thumb:
+            thumb = f'<div class="announce__badge">{_icon("megaphone")}</div>'
+        btn = ""
+        if url:
+            btn = (f'<a class="btn btn--primary announce__btn" href="{escape(url, True)}">{escape(a["link_label"] or "Learn more")}'
+                   f'<svg class="icon icon--nudge" aria-hidden="true"><use href="#i-arrow"/></svg></a>')
+        out.append(f'<aside class="announce glass" role="region" aria-label="Announcement" data-announce="{a["id"]}">{thumb}'
+                   f'<div class="announce__body"><span class="announce__tag">{tag}</span><p>{escape(a["message"])}</p></div>{btn}'
+                   f'<button class="announce__close" type="button" aria-label="Dismiss announcement">&times;</button></aside>')
     return "".join(out)
 
 
@@ -324,7 +343,7 @@ def render(html, db, cfg, settings, draft=False):
     """Apply every CMS feature to the page source. Order matters: images first (before missing-photo handling in seo.py)."""
     html = apply_text(html, values(db, draft))
     html = apply_images(html, db, cfg, draft)
-    html = html.replace("<!--cms-slot:announcement-->", announcement_html(db, settings))
+    html = html.replace("<!--cms-slot:announcement-->", announcement_html(db, settings, cfg))
     html = html.replace("<!--cms-slot:promos-->", promos_html(db, cfg))
     html = html.replace("<!--cms-slot:social-->", social_html(settings))
     html = html.replace("<!--cms-slot:contact-details-->", contact_html(settings))
@@ -336,7 +355,38 @@ def render(html, db, cfg, settings, draft=False):
     feat = featured_html(db, cfg)
     if feat:
         html = _swap_projects(html, feat)
+    html = _home_events(html, db, cfg)
     return strip_markers(html)
+
+
+def home_events_html(db, cfg, limit=3):
+    """Up to three upcoming published events as cards for the homepage, or "" when there are none."""
+    ups = [e for e in public_events(db) if not _is_past(cfg, e)][:limit]
+    if not ups:
+        return ""
+    cats = {c["id"]: c["name"] for c in db.all("SELECT id,name FROM event_categories")}
+    cards = []
+    for i, e in enumerate(ups):
+        desc = re.sub(r"\s+", " ", e["description"] or "")[:120]
+        cards.append(
+            f'<article class="event-card glass reveal" style="--d:{i * 80}ms">{_card_image(db, cfg, e)}'
+            f'<div class="event-card__body"><div class="event-card__meta"><span class="tag">{escape(cats.get(e["category_id"]) or "Events")}</span></div>'
+            f'<h3 class="card__title">{escape(e["name"])}</h3>' + (f'<p class="card__text">{escape(desc)}</p>' if desc else "") +
+            f'<dl class="event-card__facts"><div>{_icon("calendar")}<dd>{escape(_event_when(cfg, e))}</dd></div>'
+            f'<div>{_icon("pin")}<dd>{escape(e["venue"])}</dd></div></dl>'
+            f'<a class="btn btn--primary event-card__cta" href="/tickets/{escape(e["slug"], True)}">Book tickets'
+            f'<svg class="icon icon--nudge" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></article>')
+    return ('<div class="events-grid events-grid--home">' + "".join(cards) + '</div>'
+            '<p class="notice reveal"><a href="#events">See all events</a></p>')
+
+
+def _home_events(html, db, cfg):
+    """Swap the homepage events placeholder for real events; keep the honest "on the way" panel when there are none."""
+    m = re.search(r"<!--home-events-->(.*?)<!--/home-events-->", html, re.S)
+    if not m:
+        return html
+    real = home_events_html(db, cfg)
+    return html[:m.start()] + (real or m.group(1)) + html[m.end():]
 
 
 def _swap_projects(html, feat):

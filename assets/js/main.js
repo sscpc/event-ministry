@@ -246,3 +246,15 @@
     });
   }
 })();
+
+
+/* Announcement post: dismiss for this visit (remembered per announcement for the browser session) */
+(function () {
+  const posts = document.querySelectorAll('.announce[data-announce]');
+  posts.forEach((el) => {
+    const key = 'em-announce-' + el.dataset.announce;
+    try { if (sessionStorage.getItem(key)) { el.classList.add('is-hidden'); return; } } catch (e) {}
+    const b = el.querySelector('.announce__close');
+    if (b) b.addEventListener('click', () => { el.classList.add('is-hidden'); try { sessionStorage.setItem(key, '1'); } catch (e) {} });
+  });
+})();

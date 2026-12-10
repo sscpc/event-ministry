@@ -334,9 +334,13 @@ void main(){
   /* Keys are fractions: x of width, y/r of height (y measured from top).
      rot = planet spin, lx = light from left(-)/right(+): the lit side always
      faces the page so the planet never turns its dark side to the content. */
-  const SECTIONS = ['home', 'about', 'vision', 'events', 'services', 'how-it-works', 'organizers', 'partners', 'featured', 'contact'];
+  const SECTIONS = ['home', 'home-intro', 'home-events', 'home-steps', 'home-cta', 'about', 'vision', 'events', 'services', 'how-it-works', 'organizers', 'partners', 'featured', 'contact'];
   const KEYS_WIDE = [
     null,                                                            /* home: computed horizon */
+    { x: .985, y: .50,  r: .50, rot: .6,  lx: -.62 },                /* home-intro */
+    { x: .02,  y: .58,  r: .54, rot: .9,  lx:  .62 },                /* home-events */
+    { x: .985, y: .70,  r: .60, rot: 1.1, lx: -.62 },                /* home-steps */
+    { x: .50,  y: 1.40, r: .90, rot: 1.3, lx:  .10 },                /* home-cta */
     { x: .985, y: .52,  r: .50, rot: 1.5, lx: -.62 },                /* about */
     { x: .02,  y: .56,  r: .54, rot: 2.3, lx:  .62 },                /* vision */
     { x: .985, y: .36,  r: .60, rot: 3.1, lx: -.62 },                /* events */
@@ -350,6 +354,10 @@ void main(){
   /* Mobile: the large planet is noticeably smaller than before (about 60 % of the old radius) */
   const KEYS_NARROW = [
     null,
+    { x: 1.04, y: .52,  r: .27, rot: .6,  lx: -.62 },
+    { x: -.04, y: .60,  r: .26, rot: .9,  lx:  .62 },
+    { x: 1.04, y: .70,  r: .28, rot: 1.1, lx: -.62 },
+    { x: .50,  y: 1.32, r: .38, rot: 1.3, lx:  .10 },
     { x: 1.04, y: .56,  r: .27, rot: 1.5, lx: -.62 },
     { x: -.04, y: .60,  r: .26, rot: 2.3, lx:  .62 },
     { x: 1.04, y: .42,  r: .28, rot: 3.1, lx: -.62 },
