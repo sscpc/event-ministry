@@ -39,12 +39,12 @@ META = {
     "footer.desc": ("Footer description", "footer", 200, True), "footer.copy": ("Footer copyright line (after the year)", "footer", 120, False),
 }
 META.update({'about.story': ('Our Story text', 'about', 600, True), 'about.who': ('Who We Are text', 'about', 600, True), 'value.creativity': ('Creativity description', 'about', 600, True), 'value.professionalism': ('Professionalism description', 'about', 600, True), 'value.innovation': ('Innovation description', 'about', 600, True), 'value.collaboration': ('Collaboration description', 'about', 600, True), 'value.excellence': ('Excellence description', 'about', 600, True), 'value.reliability': ('Reliability description', 'about', 600, True), 'about.philosophy': ('Philosophy text', 'about', 600, True), 'about.future': ('Future Direction text', 'about', 600, True), 'about.cta': ('Contact CTA text', 'about', 600, True), 'svc1.title': ('Event Planning: title', 'services', 600, True), 'svc1.intro': ('Event Planning: short introduction', 'services', 600, True), 'svc1.desc': ('Event Planning: description', 'services', 600, True), 'svc1.items': ('Event Planning: deliverables, one per line', 'services', 600, True), 'svc2.title': ('Event Management: title', 'services', 600, True), 'svc2.intro': ('Event Management: short introduction', 'services', 600, True), 'svc2.desc': ('Event Management: description', 'services', 600, True), 'svc2.items': ('Event Management: deliverables, one per line', 'services', 600, True), 'svc3.title': ('Event Production: title', 'services', 600, True), 'svc3.intro': ('Event Production: short introduction', 'services', 600, True), 'svc3.desc': ('Event Production: description', 'services', 600, True), 'svc3.items': ('Event Production: deliverables, one per line', 'services', 600, True), 'svc4.title': ('Corporate Events: title', 'services', 600, True), 'svc4.intro': ('Corporate Events: short introduction', 'services', 600, True), 'svc4.desc': ('Corporate Events: description', 'services', 600, True), 'svc4.items': ('Corporate Events: deliverables, one per line', 'services', 600, True), 'svc5.title': ('Entertainment and Live Experiences: title', 'services', 600, True), 'svc5.intro': ('Entertainment and Live Experiences: short introduction', 'services', 600, True), 'svc5.desc': ('Entertainment and Live Experiences: description', 'services', 600, True), 'svc5.items': ('Entertainment and Live Experiences: deliverables, one per line', 'services', 600, True), 'svc6.title': ('Creative Direction and Event Branding: title', 'services', 600, True), 'svc6.intro': ('Creative Direction and Event Branding: short introduction', 'services', 600, True), 'svc6.desc': ('Creative Direction and Event Branding: description', 'services', 600, True), 'svc6.items': ('Creative Direction and Event Branding: deliverables, one per line', 'services', 600, True), 'svc7.title': ('Digital Ticketing and Registration: title', 'services', 600, True), 'svc7.intro': ('Digital Ticketing and Registration: short introduction', 'services', 600, True), 'svc7.desc': ('Digital Ticketing and Registration: description', 'services', 600, True), 'svc7.items': ('Digital Ticketing and Registration: deliverables, one per line', 'services', 600, True), 'svc8.title': ('Event Marketing and Promotion: title', 'services', 600, True), 'svc8.intro': ('Event Marketing and Promotion: short introduction', 'services', 600, True), 'svc8.desc': ('Event Marketing and Promotion: description', 'services', 600, True), 'svc8.items': ('Event Marketing and Promotion: deliverables, one per line', 'services', 600, True)})
+META.update({'process.1': ('Process step 1', 'services', 800, True), 'process.2': ('Process step 2', 'services', 800, True), 'process.3': ('Process step 3', 'services', 800, True), 'process.4': ('Process step 4', 'services', 800, True), 'process.5': ('Process step 5', 'services', 800, True), 'process.6': ('Process step 6', 'services', 800, True), 'partners.list': ('Verified partners, one per line', 'services', 800, True), 'join.text': ('Join Our Team text', 'about', 800, True), 'faq.1': ('FAQ answer: Can you organize my event?', 'contact', 800, True), 'faq.2': ('FAQ answer: How do I book tickets?', 'contact', 800, True), 'faq.3': ('FAQ answer: How are payments handled?', 'contact', 800, True), 'faq.4': ('FAQ answer: Where are my tickets?', 'contact', 800, True), 'faq.5': ('FAQ answer: Can I get a refund?', 'contact', 800, True)})
+META.update({'faq.q1': ('FAQ question 1', 'contact', 200, False), 'faq.q2': ('FAQ question 2', 'contact', 200, False), 'faq.q3': ('FAQ question 3', 'contact', 200, False), 'faq.q4': ('FAQ question 4', 'contact', 200, False), 'faq.q5': ('FAQ question 5', 'contact', 200, False)})
 GROUPS = [("home", "Homepage"), ("about", "About Us"), ("events", "Our Events"), ("services", "What We Do"), ("contact", "Contact Us"), ("footer", "Footer")]
 VIEW_OF_GROUP = {g: g for g in ("home", "about", "events", "services", "contact")}
-IMAGE_SLOTS = [("about", "About Us photo", "about"), ("event-1", "Event card photo 1", "events"), ("event-2", "Event card photo 2", "events"),
-               ("event-3", "Event card photo 3", "events"), ("event-4", "Event card photo 4", "events"),
-               ("project-1", "Featured project photo (large)", "events"), ("project-2", "Featured project photo 2", "events"),
-               ("project-3", "Featured project photo 3", "events")]
+IMAGE_SLOTS = [("about", "About Us photo", "about")]
+IMAGE_SLOTS += [(f"partner-{n}", f"Partner logo {n} (set the media alt text to the partner name)", "services") for n in range(1, 9)]
 IMAGE_SLOTS += [(f"svc-{n}", f"Service {n} photo", "services") for n in range(1, 9)]
 
 
@@ -352,6 +352,25 @@ def apply_images(html, db, cfg, draft=False):
     return html
 
 
+def gallery_html(db, cfg):
+    out = []
+    for e in db.all("SELECT * FROM events WHERE published=1 AND id IN (SELECT event_id FROM event_gallery) ORDER BY event_date DESC LIMIT 6"):
+        rows = db.all("SELECT m.* FROM event_gallery g JOIN media m ON m.id=g.media_id WHERE g.event_id=? ORDER BY g.sort_order, g.id LIMIT 8", (e["id"],))
+        items = "".join(f'<div>{media_mod.picture(cfg, m, alt=m["alt"] or e["name"]) if m["kind"] == "image" else media_mod.picture(cfg, m)}</div>' for m in rows)
+        out.append(f'<h3><a href="/events/{escape(e["slug"], True)}">{escape(e["name"])}</a></h3><div class="gallery-grid">{items}</div>')
+    return "".join(out)
+
+
+def partner_logos_html(db, cfg, draft=False):
+    vals, items = values(db, draft), []
+    for n in range(1, 9):
+        mid = vals.get(f"img.partner-{n}")
+        m = media_mod.get(db, mid) if mid else None
+        if m and m["kind"] == "image":
+            items.append(f"<li>{media_mod.picture(cfg, m, sizes='160px')}</li>")
+    return f'<ul class="partner-logos">{"".join(items)}</ul>' if items else ""
+
+
 def render(html, db, cfg, settings, draft=False):
     """Apply every CMS feature to the page source. Order matters: images first (before missing-photo handling in seo.py)."""
     html = apply_text(html, values(db, draft))
@@ -360,6 +379,8 @@ def render(html, db, cfg, settings, draft=False):
     html = html.replace("<!--cms-slot:promos-->", promos_html(db, cfg))
     html = html.replace("<!--cms-slot:social-->", social_html(settings))
     html = html.replace("<!--cms-slot:contact-details-->", contact_html(settings))
+    html = html.replace("<!--cms-slot:partner-logos-->", partner_logos_html(db, cfg, draft))
+    html = html.replace("<!--cms-slot:gallery-->", gallery_html(db, cfg) or '<p class="notice">Placeholder: photographs and videos have not been published yet.</p>')
     grid = events_grid_html(db, cfg)
     if grid:
         filters, cards, notice = grid

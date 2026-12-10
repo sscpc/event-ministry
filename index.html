@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="assets/css/site.min.css?v=148b4aac">
+<link rel="stylesheet" href="assets/css/site.min.css?v=b0dccd22">
 <meta name="em-app-url" content="">
 <script>document.documentElement.classList.replace('no-js','js')</script>
 <!-- Three.js for the real 3D Earth (assets/js/earth3d.js). Pinned version. To self-host, download three.module.js and
@@ -127,11 +127,22 @@
   <div class="section-cta reveal"><a class="btn btn--primary" href="#contact" data-topic="organize">Contact us<svg class="icon icon--nudge" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
 </section>
 
+<section class="section" id="join" data-view="about" aria-labelledby="join-title">
+  <div class="section-head reveal"><span class="eyebrow">Join our team</span><h2 id="join-title">Help create the next experience.</h2></div>
+  <p class="notice"><!--cms:join.text-->We welcome interest from people who want to help organize events, and from creators, performers and suppliers who want to collaborate. Tell us about your skills and availability. This is an expression of interest, not an advertised vacancy.<!--/cms--></p>
+  <div class="section-cta"><a class="btn btn--primary" href="/inquiry?type=media">Get in touch</a></div>
+</section>
+
 <section class="section" id="events" data-view="events" aria-labelledby="events-title">
   <div class="section-head reveal"><span class="eyebrow">Event discovery</span><h2 id="events-title" data-h1><!--cms:events.title-->Discover events worth experiencing.<!--/cms--></h2><p><!--cms:events.lead-->Browse by category and register your interest. Live listings, search and booking connect when the platform launches.<!--/cms--></p></div>
   <div class="filters reveal" role="group" aria-label="Filter events by category"><button class="filter is-active" type="button" data-filter="All" aria-pressed="true">All</button><button class="filter" type="button" data-filter="Corporate Events" aria-pressed="false">Corporate Events</button><button class="filter" type="button" data-filter="Entertainment Events" aria-pressed="false">Entertainment Events</button><button class="filter" type="button" data-filter="Concerts and Music" aria-pressed="false">Concerts and Music</button><button class="filter" type="button" data-filter="Cultural Events" aria-pressed="false">Cultural Events</button><button class="filter" type="button" data-filter="Educational Events" aria-pressed="false">Educational Events</button><button class="filter" type="button" data-filter="Community Events" aria-pressed="false">Community Events</button><button class="filter" type="button" data-filter="Private and Special Events" aria-pressed="false">Private and Special Events</button></div>
   <div class="events-grid" id="events-grid"><div class="card glass reveal"><h3 class="card__title">Events to be announced</h3><p class="card__text">Placeholder: no published events to show yet.</p></div></div>
   <p class="notice reveal"><a href="/tickets">Check ticket availability</a></p>
+</section>
+
+<section class="section" id="gallery" data-view="events" aria-labelledby="gallery-title">
+  <div class="section-head reveal"><span class="eyebrow">Gallery</span><h2 id="gallery-title">Photographs and videos.</h2></div>
+  <!--cms-slot:gallery-->
 </section>
 
 <section class="section" id="services" data-view="services" aria-labelledby="services-title">
@@ -145,6 +156,11 @@
 <article class="split svc" id="svc-7"><div class="split__copy reveal"><span class="eyebrow">07</span><h3><!--cms:svc7.title-->Digital Ticketing and Registration<!--/cms--></h3><p class="t-lead"><!--cms:svc7.intro-->Simple booking, secure entry.<!--/cms--></p><p><!--cms:svc7.desc-->Attendees register or buy online and receive a QR ticket that is verified at the entrance, with records kept in one place.<!--/cms--></p><h4>Key deliverables</h4><p class="svc__list"><!--cms:svc7.items-->Event booking page<br>Ticket categories<br>Online payments<br>QR tickets and check-in<!--/cms--></p><a class="btn btn--secondary" href="#contact" data-topic="organize">Inquire about this service<svg class="icon icon--nudge" aria-hidden="true"><use href="#i-arrow"/></svg></a></div><figure class="media reveal" style="--ar:4/3"><img src="assets/img/photos/svc-7.jpg" alt="Stage lighting artwork for Digital Ticketing and Registration" width="1200" height="900" loading="lazy" decoding="async"></figure></article>
 <article class="split svc" id="svc-8"><div class="split__copy reveal"><span class="eyebrow">08</span><h3><!--cms:svc8.title-->Event Marketing and Promotion<!--/cms--></h3><p class="t-lead"><!--cms:svc8.intro-->Reach the people your event is made for.<!--/cms--></p><p><!--cms:svc8.desc-->We plan the message, channels and timing, then promote the event from announcement through to the closing reminder.<!--/cms--></p><h4>Key deliverables</h4><p class="svc__list"><!--cms:svc8.items-->Campaign plan<br>Social media content<br>Promotional artwork<br>Performance summary<!--/cms--></p><a class="btn btn--secondary" href="#contact" data-topic="organize">Inquire about this service<svg class="icon icon--nudge" aria-hidden="true"><use href="#i-arrow"/></svg></a></div><figure class="media reveal" style="--ar:4/3"><img src="assets/img/photos/svc-8.jpg" alt="Stage lighting artwork for Event Marketing and Promotion" width="1200" height="900" loading="lazy" decoding="async"></figure></article>
   <div class="section-cta reveal"><a class="btn btn--primary" href="#contact" data-topic="organize">Discuss your event<svg class="icon icon--nudge" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+</section>
+
+<section class="section" id="process" data-view="services" aria-labelledby="process-title">
+  <div class="section-head reveal"><span class="eyebrow">Our process</span><h2 id="process-title">From first conversation to final moment.</h2></div>
+  <div class="grid"><article class="card glass reveal"><h3 class="card__title">1. Initial Consultation</h3><p class="card__text"><!--cms:process.1-->We listen to your goals, audience, date and budget.<!--/cms--></p></article><article class="card glass reveal"><h3 class="card__title">2. Concept Development</h3><p class="card__text"><!--cms:process.2-->We shape a theme, format and experience for you to review.<!--/cms--></p></article><article class="card glass reveal"><h3 class="card__title">3. Planning</h3><p class="card__text"><!--cms:process.3-->We set the timeline, budget, venue and suppliers.<!--/cms--></p></article><article class="card glass reveal"><h3 class="card__title">4. Coordination</h3><p class="card__text"><!--cms:process.4-->We bring suppliers, performers, crew and ticketing into one schedule.<!--/cms--></p></article><article class="card glass reveal"><h3 class="card__title">5. Execution</h3><p class="card__text"><!--cms:process.5-->We set up and manage the event on the day.<!--/cms--></p></article><article class="card glass reveal"><h3 class="card__title">6. Final Experience</h3><p class="card__text"><!--cms:process.6-->Your guests enjoy the event, and we review it with you afterwards.<!--/cms--></p></article></div>
 </section>
 
 <section class="section" id="how-it-works" data-view="services" aria-labelledby="steps-title">
@@ -173,6 +189,11 @@
   </div>
 </section>
 
+<section class="section" id="our-partners" data-view="services" aria-labelledby="our-partners-title">
+  <div class="section-head reveal"><span class="eyebrow">Our partners</span><h2 id="our-partners-title">Sponsors, partners and collaborators.</h2></div>
+  <p class="notice"><!--cms:partners.list-->Placeholder: verified partners will be listed here once confirmed.<!--/cms--></p>
+</section>
+
 <section class="section" id="featured" data-view="events" aria-labelledby="featured-title">
   <div class="section-head reveal"><span class="eyebrow">Featured events and projects</span><h2 id="featured-title"><!--cms:featured.title-->Experiences we bring to life.<!--/cms--></h2></div>
   <div class="projects"><div class="card glass reveal"><h3 class="card__title">Portfolio coming soon</h3><p class="card__text">Placeholder: featured events will appear here once confirmed.</p></div></div>
@@ -183,18 +204,14 @@
     <div class="contact__copy reveal"><span class="eyebrow">Contact and inquiries</span><h2 id="contact-title" data-h1><!--cms:contact.title-->Make every event count.<!--/cms--></h2><p class="t-lead"><!--cms:contact.lead-->Tell us what you have in mind: attending, organizing or partnering. We will point you to the right next step.<!--/cms--></p>
       <ul class="expect"><li><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span>Choose the topic that fits, then add a few details.</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span>The right person on our team reviews your message.</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>You get a reply by email.</span></li></ul>
       <!--cms-slot:contact-details--></div>
-    <form class="form glass has-grad-border reveal" id="inquiry-form" style="--d:120ms" novalidate data-backend="pending" aria-describedby="form-status">
-      <div class="form__top"><h2 class="form__title">Send an inquiry</h2><span class="badge-live badge-live--warn">Not connected yet</span></div>
-      <fieldset class="topics"><legend class="t-label">I'm interested in</legend>
-        <label class="topic"><input type="radio" name="topic" value="general" checked><span>General</span></label><label class="topic"><input type="radio" name="topic" value="attend"><span>Attending</span></label><label class="topic"><input type="radio" name="topic" value="organize"><span>Organizing</span></label><label class="topic"><input type="radio" name="topic" value="partner"><span>Partnering</span></label></fieldset>
-      <div class="form__row"><label class="field"><span>Name</span><input name="name" type="text" autocomplete="name" required></label><label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label></div>
-      <label class="field"><span>Organization <i>(optional)</i></span><input name="org" type="text" autocomplete="organization"></label>
-      <label class="field"><span>Message</span><textarea name="message" rows="5" required></textarea></label>
-      <button class="btn btn--primary btn--lg" type="submit">Send inquiry<svg class="icon icon--nudge" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-      <p class="form__status" id="form-status" role="status" aria-live="polite">This form checks your entries but does not send anything yet. It will go live when the backend is connected.</p>
-    </form>
+    <div class="inq"><a class="card glass reveal" href="/inquiry?type=general"><h3 class="card__title">General Inquiries</h3><p class="card__text">Questions about Event Ministry.</p></a><a class="card glass reveal" href="/inquiry?type=organize"><h3 class="card__title">Event Organization Inquiries</h3><p class="card__text">Plan or manage an event with us.</p></a><a class="card glass reveal" href="/inquiry?type=corporate"><h3 class="card__title">Corporate Partnerships</h3><p class="card__text">Work with us as an organisation.</p></a><a class="card glass reveal" href="/inquiry?type=sponsor"><h3 class="card__title">Sponsorship Opportunities</h3><p class="card__text">Support an event with your brand.</p></a><a class="card glass reveal" href="/inquiry?type=media"><h3 class="card__title">Media and Collaborations</h3><p class="card__text">Press, creators and suppliers.</p></a><a class="card glass reveal" href="/inquiry?type=ticketing"><h3 class="card__title">Ticketing Support</h3><p class="card__text">Help with a booking or ticket.</p></a></div>
   </div>
 </section>
+<section class="section" id="faq" data-view="contact" aria-labelledby="faq-title">
+  <div class="section-head reveal"><span class="eyebrow">FAQ</span><h2 id="faq-title">Frequently asked questions.</h2></div>
+  <div class="faq"><details class="card glass"><summary>Can you organize my event?</summary><p><!--cms:faq.1-->Send an Event Organization inquiry with your date, venue and expected audience. We will discuss what is possible.<!--/cms--></p></details><details class="card glass"><summary>How do I book tickets?</summary><p><!--cms:faq.2-->Open the event, choose your ticket category and quantity, enter your details and pay online.<!--/cms--></p></details><details class="card glass"><summary>How are payments handled?</summary><p><!--cms:faq.3-->Card payments are completed on the payment provider's secure page. We never see or store your card details.<!--/cms--></p></details><details class="card glass"><summary>Where are my tickets?</summary><p><!--cms:faq.4-->Use Find my tickets with your order details. Each ticket has its own QR code for entry.<!--/cms--></p></details><details class="card glass"><summary>Can I get a refund?</summary><p><!--cms:faq.5-->Refunds follow our refund policy. Contact Ticketing Support with your order number.<!--/cms--></p></details><p><a href="/tickets">Browse tickets</a> · <a href="/orders/lookup">Find my tickets</a> · <a href="/refund-policy">Refund policy</a></p></div>
+</section>
+
 </main>
 
 <footer class="footer"><div class="footer__top"><div><a class="footer__brand brand" href="#home"><img src="assets/img/logo-full.svg" alt="Event Ministry" width="142" height="48"></a><p class="footer__desc"><!--cms:footer.desc-->The digital ecosystem for discovering, organizing, and experiencing extraordinary events.<!--/cms--></p><!--cms-slot:social--></div><div class="footer__cols">
@@ -202,7 +219,7 @@
 <nav class="footer__col" aria-label="Work with us"><p class="footer__title">Work with us</p><ul><li><a class="footer__link" href="#services">Services</a></li><li><a class="footer__link" href="#organizers">Organizer solutions</a></li><li><a class="footer__link" href="#partners">Brand partnerships</a></li></ul></nav>
 <nav class="footer__col" aria-label="Company"><p class="footer__title">Company</p><ul><li><a class="footer__link" href="#vision">Vision and mission</a></li><li><a class="footer__link" href="#contact">Contact</a></li><li><a class="footer__link" href="/privacy">Privacy</a></li><li><a class="footer__link" href="/terms">Terms</a></li><li><a class="footer__link" href="/refund-policy">Refunds</a></li></ul></nav></div></div>
 <div class="footer__bottom"><p class="footer__copy">© <span id="year">2026</span> <!--cms:footer.copy-->Event Ministry. Every Event. One Powerful Ecosystem.<!--/cms--></p><a class="footer__link footer__top-link" href="#home">Back to top<svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a></div></footer>
-<script src="assets/js/main.min.js?v=7e0c947a" defer></script>
+<script src="assets/js/main.min.js?v=6f26088d" defer></script>
 <script src="assets/js/scene.min.js?v=7ca3637e" defer></script>
 <script src="assets/js/earth3d.min.js?v=4c173433" defer></script>
 </body>

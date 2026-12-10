@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}
+{% block title %}Inquiries{% endblock %}
+{% block content %}<h1>Inquiries</h1>{% if not rows %}<p>No inquiries yet.</p>{% endif %}
+{% for r in rows %}<div class="ad-card"><h2>{{ r.name }} · {{ r.kind }}</h2><p>{{ r.created_at }} · <a href="mailto:{{ r.email }}">{{ r.email }}</a> · {{ r.phone }}</p>
+<p>Event: {{ r.event_type or '–' }} · Audience: {{ r.audience or '–' }} · Date: {{ r.preferred_date or '–' }} · Venue: {{ r.venue or '–' }} · Budget: {{ r.budget or '–' }}</p>
+<p style="white-space:pre-wrap">{{ r.message }}</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ r.id }}">
+<select name="status">{% for s in ['new','in_progress','closed'] %}<option value="{{ s }}" {{ 'selected' if r.status == s }}>{{ s.replace('_',' ') }}</option>{% endfor %}</select> <button class="ad-btn ad-btn--sm">Update</button></form></div>{% endfor %}{% endblock %}

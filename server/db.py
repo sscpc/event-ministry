@@ -294,7 +294,14 @@ def _v7(db):
                    (n, n.lower().replace(" ", "-"), i, utcnow()))
 
 
-MIGRATIONS = [(1, SCHEMA_V1), (2, SCHEMA_V2), (3, _v3), (4, _v4), (5, _v5), (6, SCHEMA_V6), (7, _v7)]
+def _v8(db):
+    db.execute("""CREATE TABLE inquiries (id INTEGER PRIMARY KEY, created_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new',
+      name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL, kind TEXT NOT NULL, event_type TEXT NOT NULL DEFAULT '',
+      audience TEXT NOT NULL DEFAULT '', preferred_date TEXT NOT NULL DEFAULT '', venue TEXT NOT NULL DEFAULT '',
+      budget TEXT NOT NULL DEFAULT '', message TEXT NOT NULL)""")
+
+
+MIGRATIONS = [(1, SCHEMA_V1), (2, SCHEMA_V2), (3, _v3), (4, _v4), (5, _v5), (6, SCHEMA_V6), (7, _v7), (8, _v8)]
 
 
 def utcnow() -> str:

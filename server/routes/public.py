@@ -4,6 +4,9 @@ import secrets
 from pathlib import Path
 
 from markupsafe import Markup
+import re
+from datetime import date
+from ..db import utcnow
 from flask import (Blueprint, Response, abort, flash, g, jsonify, redirect, render_template, request, send_file,
                    send_from_directory, session, url_for)
 
@@ -368,3 +371,48 @@ def _legal(key):
 
 for _k, (_t, _p) in __import__("server.modules.legal", fromlist=["PAGES"]).PAGES.items():
     bp.add_url_rule(_p, f"legal_{_k.replace('-', '_')}", (lambda k=_k: _legal(k)), methods=["GET"])
+
+
+INQUIRY_TYPES = {"general": "General Inquiries", "organize": "Event Organization Inquiries", "corporate": "Corporate Partnerships",
+                 "sponsor": "Sponsorship Opportunities", "media": "Media and Collaborations", "ticketing": "Ticketing Support"}
+# name, label, input type, max length, required
+INQUIRY_FIELDS = [("name", "Full name", "text", 100, True), ("email", "Email address", "email", 200, True), ("phone", "Contact number", "tel", 30, True),
+                  ("kind", "Inquiry type", "select", 20, True), ("event_type", "Event type", "text", 100, False),
+                  ("audience", "Estimated audience", "number", 7, False), ("preferred_date", "Preferred date", "date", 10, False),
+                  ("venue", "Venue", "text", 150, False), ("budget", "Estimated budget (optional)", "text", 60, False),
+                  ("message", "Message", "textarea", 3000, True)]
+
+
+@bp.route("/inquiry", methods=["GET", "POST"])
+@rate_limit("inquiry", 20, 600)
+def inquiry():
+    values, errors = {"kind": request.args.get("type", "general")}, {}
+    if request.method == "POST":
+        if request.form.get("website"):                      # honeypot: bots fill it, people never see it
+            return redirect("/inquiry?sent=1", 303)
+        for k, label, kind, mx, req in INQUIRY_FIELDS:
+            v = values[k] = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", (request.form.get(k) or "").replace("\r\n", "\n")).strip()
+            if req and not v:
+                errors[k] = f"{label} is required."
+            elif len(v) > mx:
+                errors[k] = f"{label} must be at most {mx} characters."
+        if values["email"] and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", values["email"]):
+            errors["email"] = "Enter a valid email address."
+        if values["phone"] and not re.fullmatch(r"\+?[\d\s()-]{7,30}", values["phone"]):
+            errors["phone"] = "Enter a valid contact number."
+        if values["kind"] not in INQUIRY_TYPES:
+            errors["kind"] = "Choose an inquiry type."
+        if values["audience"] and not re.fullmatch(r"[1-9]\d{0,6}", values["audience"]):
+            errors["audience"] = "Enter a whole number above zero."
+        if values["preferred_date"]:
+            try:
+                if date.fromisoformat(values["preferred_date"]) < date.today():
+                    errors["preferred_date"] = "Choose today or a later date."
+            except ValueError:
+                errors["preferred_date"] = "Enter a valid date."
+        if not errors:
+            keys = [f[0] for f in INQUIRY_FIELDS]
+            g.db.execute(f"INSERT INTO inquiries (created_at,{','.join(keys)}) VALUES (?{',?' * len(keys)})", (utcnow(), *[values[k] for k in keys]))
+            return redirect("/inquiry?sent=1", 303)
+    return render_template("public/inquiry.html", fields=INQUIRY_FIELDS, types=INQUIRY_TYPES, values=values, errors=errors,
+                           sent=request.args.get("sent") == "1"), 422 if errors else 200

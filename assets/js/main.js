@@ -21,7 +21,7 @@
   if (/^https:\/\//.test(appBase)) {
     document.querySelectorAll('a[href]').forEach((a) => {
       const h = a.getAttribute('href');
-      if (/^\/(tickets|orders|v|privacy|terms|refund-policy|cookies|admin)(\/|\?|#|$)|^\/events\/[\w-]/.test(h)) a.setAttribute('href', appBase + h);
+      if (/^\/(tickets|orders|v|privacy|terms|refund-policy|cookies|admin|inquiry)(\/|\?|#|$)|^\/events\/[\w-]/.test(h)) a.setAttribute('href', appBase + h);
     });
   }
 

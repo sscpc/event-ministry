@@ -236,3 +236,14 @@ def system():
     ]
     queue = {r["status"]: r["n"] for r in g.db.all("SELECT status, COUNT(*) n FROM email_outbox GROUP BY status")}
     return render_template("admin/system.html", rows=rows, queue=queue)
+
+
+@bp.route("/inquiries", methods=["GET", "POST"])
+@require_perm("events.manage")
+def inquiries():
+    if request.method == "POST":
+        status = request.form.get("status")
+        if status in ("new", "in_progress", "closed"):
+            g.db.execute("UPDATE inquiries SET status=? WHERE id=?", (status, request.form.get("id", type=int)))
+        return redirect("/admin/inquiries")
+    return render_template("admin/inquiries.html", rows=g.db.all("SELECT * FROM inquiries ORDER BY status='closed', id DESC LIMIT 200"))

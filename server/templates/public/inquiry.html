@@ -1,0 +1,16 @@
+{% extends "public/base.html" %}
+{% block title %}Send an inquiry{% endblock %}
+{% block content %}<section class="tk-wrap tk-narrow">
+{% if sent %}<div class="glass tk-card tk-center" role="status"><h1 class="tk-h1">Inquiry received</h1><p>Thank you. Your message has been saved for our team.</p><p><a class="btn btn--primary" href="/contact">Back to Contact</a></p></div>
+{% else %}<h1 class="tk-h1">Send an inquiry</h1>
+{% if errors %}<p role="alert">Please correct the highlighted fields.</p>{% endif %}
+<form class="form glass" method="post" action="/inquiry"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+{% for k, label, type, mx, req in fields %}<label class="field"><span>{{ label }}{{ ' *' if req }}</span>
+{% if type == 'select' %}<select name="{{ k }}" required style="background:#080A09;color:#fff;padding:.8rem;border-radius:12px">{% for v, t in types.items() %}<option value="{{ v }}" {{ 'selected' if values.get(k) == v }}>{{ t }}</option>{% endfor %}</select>
+{% elif type == 'textarea' %}<textarea name="{{ k }}" rows="6" maxlength="{{ mx }}" required>{{ values.get(k, '') }}</textarea>
+{% else %}<input name="{{ k }}" type="{{ type }}" value="{{ values.get(k, '') }}" {% if type == 'number' %}min="1" max="9999999"{% else %}maxlength="{{ mx }}"{% endif %} {{ 'required' if req }}>{% endif %}
+{% if errors.get(k) %}<small role="alert" style="color:#ff9b9b">{{ errors[k] }}</small>{% endif %}</label>{% endfor %}
+<p class="tk-muted">We use these details to answer your inquiry. See our <a href="/privacy">privacy notice</a>.</p>
+<button class="btn btn--primary btn--lg" type="submit">Send inquiry</button></form>{% endif %}
+</section>{% endblock %}

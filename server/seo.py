@@ -37,7 +37,8 @@ PATH_VIEW = {v[0]: k for k, v in VIEWS.items()}
 # id -> public URL, used to turn in-page "#about" style links into real, crawlable URLs.
 ID_URL = {"home": "/", "about": "/about", "vision": "/about#vision", "who": "/about#who", "events": "/events", "featured": "/events#featured",
           "services": "/services", "how-it-works": "/services#how-it-works", "organizers": "/services#organizers",
-          "partners": "/services#partners", "contact": "/contact"}
+          "partners": "/services#partners", "contact": "/contact", "faq": "/contact#faq", "join": "/about#join", "process": "/services#process",
+          "gallery": "/events#gallery", "our-partners": "/services#our-partners"}
 
 TBA_RE = re.compile(r"\b(to be announced|to be confirmed|tba|tbc|tbd)\b", re.I)
 

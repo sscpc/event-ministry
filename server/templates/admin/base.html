@@ -28,6 +28,7 @@
 <nav aria-label="Admin">
   {{ nav('/admin/','home','Dashboard') }}
   {% if has_perm(g.user,'tickets.view') or has_perm(g.user,'events.manage') %}<p class="ad-navh">Events &amp; sales</p>
+  {{ nav('/admin/inquiries','cal','Inquiries','/admin/inquiries',None) if has_perm(g.user,'events.manage') }}
   {{ nav('/admin/events','cal','Events','/admin/events',None) if has_perm(g.user,'tickets.view') or has_perm(g.user,'events.manage') }}
   {{ nav('/admin/orders','ticket','Bookings','/admin/orders','orders.view') }}
   {{ nav('/admin/tickets','ticket','Issued tickets','/admin/tickets','tickets.view') }}
