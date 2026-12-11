@@ -42,3 +42,8 @@ class TestStage7(Base):
         for r in ("/admin/finance", "/admin/finance/transactions", "/admin/finance/events", "/admin/finance/reports", "/admin/finance/new/<kind>",
                   "/admin/finance/t/<txn>", "/admin/finance/doc/<int:did>"):
             self.assertIn(r, rules)
+
+
+def test_custom_inquiry_type_is_accepted():
+    from server.routes import public
+    assert "custom" in public.INQUIRY_TYPES

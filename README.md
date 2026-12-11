@@ -197,4 +197,4 @@ Read this section first when reviewing; the full report was delivered with this 
 
 **Housekeeping you may want to do:** `files/`, `server/server/`, `archive/` and `server/__pycache__/` are superseded or generated and are not used by the app; they were left untouched.
 
-Run: `python3 -m pytest -q` (195 tests), `python3 tools/seo_audit.py http://127.0.0.1:5000`.
+Run: `python3 -m pytest -q` (196 tests), `python3 tools/seo_audit.py http://127.0.0.1:5000`.

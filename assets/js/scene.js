@@ -629,7 +629,11 @@ void main(){
     });
     Promise.all([
       get(small ? 'assets/textures/planet-surface-1k.jpg' : 'assets/textures/planet-surface-2k.jpg'),
-      get(small ? 'assets/textures/earth-color-1k.jpg' : 'assets/textures/earth-color-2k.jpg')
+      // Optional colour map for the FALLBACK planet. Only requested when <html data-earth-map> is set, so sites that do not ship the file
+      // do not make a request that always ends in a 404 (and a console error) on every page view.
+      document.documentElement.hasAttribute('data-earth-map')
+        ? get(small ? 'assets/textures/earth-color-1k.jpg' : 'assets/textures/earth-color-2k.jpg')
+        : Promise.resolve(null)
     ]).then(([h, e]) => start(h, e));
   };
   resize(true);

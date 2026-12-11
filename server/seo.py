@@ -194,6 +194,12 @@ def render_site_page(cfg, view, db=None, draft=False):
     # title + description
     html = re.sub(r"<title>.*?</title>", f"<title>{escape(title)}</title>", html, count=1, flags=re.S)
     html = re.sub(r'<meta name="description"[^>]*>\n?', "", html, count=1)
+    # index.html carries STATIC canonical / Open Graph / Twitter tags so a backend-less static deploy still gets link previews. When served by
+    # this app they are replaced by the per-page tags built below (otherwise every page would have two canonicals, and /about would
+    # canonicalise to the static home URL).
+    html = re.sub(r"<!-- Link preview \(.*?-->\n?", "", html, count=1, flags=re.S)
+    html = re.sub(r'<link rel="canonical"[^>]*>\n?', "", html)
+    html = re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n?', "", html)
     ld = [organization(cfg, db, s), website(cfg)] if view == "home" else [breadcrumbs(cfg, [("Home", "/"), (VIEW_LABEL[view], path)])]
     block = head_tags(cfg, title=title, description=desc, path=path, jsonld=ld, db=db, s=s,
                       robots="noindex,nofollow" if draft else "index,follow,max-image-preview:large")

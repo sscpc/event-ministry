@@ -2,7 +2,8 @@
 {% block title %}Send an inquiry{% endblock %}
 {% block content %}<section class="tk-wrap tk-narrow">
 {% if sent %}<div class="glass tk-card tk-center" role="status"><h1 class="tk-h1">Inquiry received</h1><p>Thank you. Your message has been saved for our team.</p><p><a class="btn btn--primary" href="/contact">Back to Contact</a></p></div>
-{% else %}<h1 class="tk-h1">Send an inquiry</h1>
+{% else %}<h1 class="tk-h1">{{ 'Request a custom event' if values.get('kind') == 'custom' else 'Send an inquiry' }}</h1>
+{% if values.get('kind') == 'custom' %}<p class="tk-muted">Describe the event you have in mind: type, audience, date, venue and budget. The more detail you share, the better we can respond.</p>{% endif %}
 {% if errors %}<p role="alert">Please correct the highlighted fields.</p>{% endif %}
 <form class="form glass" method="post" action="/inquiry"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">

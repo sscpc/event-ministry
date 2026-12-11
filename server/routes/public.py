@@ -378,7 +378,8 @@ for _k, (_t, _p) in __import__("server.modules.legal", fromlist=["PAGES"]).PAGES
 
 
 INQUIRY_TYPES = {"general": "General Inquiries", "organize": "Event Organization Inquiries", "corporate": "Corporate Partnerships",
-                 "sponsor": "Sponsorship Opportunities", "media": "Media and Collaborations", "ticketing": "Ticketing Support"}
+                 "sponsor": "Sponsorship Opportunities", "media": "Media and Collaborations", "ticketing": "Ticketing Support",
+                 "custom": "Custom Event Request"}
 # name, label, input type, max length, required
 INQUIRY_FIELDS = [("name", "Full name", "text", 100, True), ("email", "Email address", "email", 200, True), ("phone", "Contact number", "tel", 30, True),
                   ("kind", "Inquiry type", "select", 20, True), ("event_type", "Event type", "text", 100, False),
