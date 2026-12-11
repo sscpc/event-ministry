@@ -353,6 +353,12 @@ void main(){
       atmoMat.uniforms.uCamLocal.value.copy(camera.position).sub(rig.position).divideScalar(Rw);
 
       renderer.render(scene, camera);
+
+      /* on-screen outline of the solid globe (CSS px), including the camera dolly and roll: scene.js uses it to hide text behind it */
+      camera.updateMatrixWorld();
+      const c = rig.position.clone().project(camera);
+      const dist = camera.position.distanceTo(rig.position);
+      api.disc = { x: (c.x + 1) / 2 * W, y: (1 - c.y) / 2 * H, r: Math.tan(Math.asin(Math.min(.99, Rw / dist))) * D };
       return true;
     }
 

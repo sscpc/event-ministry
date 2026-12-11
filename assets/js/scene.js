@@ -465,6 +465,39 @@ void main(){
     measure();
   };
 
+  /* ---------- Earth in front of the highlighted words ------------------ */
+  /* The part of a word that falls inside the globe's outline is masked out, so the planet reads as passing in front of it.
+     The text itself is never changed: once the globe has moved on, the mask is removed completely. */
+  const BEHIND = '.hero .t-gradient, #home-intro .hl';
+  const PAD = 32;                                            /* room for the glow around the letters */
+  const MASK_PROPS = ['image', 'size', 'position', 'repeat', 'clip'];
+  const setMask = (el, values) => {
+    const key = values ? values[0] : '';
+    if ((el._emMask || '') === key) return;
+    el._emMask = key;
+    MASK_PROPS.forEach((p, i) => ['-webkit-mask-', 'mask-'].forEach((pre) => {
+      if (values) el.style.setProperty(pre + p, values[i]); else el.style.removeProperty(pre + p);
+    }));
+  };
+  const occlude = (disc) => {
+    const els = document.querySelectorAll(BEHIND);
+    if (!els.length) return;
+    const view = canvas.getBoundingClientRect();             /* canvas can differ from innerHeight while a phone URL bar moves */
+    const sx = view.width / st.W, sy = view.height / st.H;
+    els.forEach((el) => {
+      const b = disc && el.getBoundingClientRect();
+      if (!b || !b.width) { setMask(el, null); return; }
+      const x = view.left + disc.x * sx, y = view.top + disc.y * sy, rx = disc.r * sx, ry = disc.r * sy;
+      const nx = Math.max(b.left - PAD, Math.min(x, b.right + PAD)), ny = Math.max(b.top - PAD, Math.min(y, b.bottom + PAD));
+      if (Math.hypot((nx - x) / rx, (ny - y) / ry) >= 1) { setMask(el, null); return; }
+      const soft = 100 / disc.r;                             /* 1px anti-aliased edge */
+      setMask(el, [
+        `radial-gradient(ellipse ${rx.toFixed(1)}px ${ry.toFixed(1)}px at ${(x - b.left + PAD).toFixed(1)}px ${(y - b.top + PAD).toFixed(1)}px, transparent ${(100 - soft).toFixed(2)}%, #000 ${(100 + soft).toFixed(2)}%)`,
+        `calc(100% + ${PAD * 2}px) calc(100% + ${PAD * 2}px)`, `-${PAD}px -${PAD}px`, 'no-repeat', 'no-clip'
+      ]);
+    });
+  };
+
   /* ---------- Frame --------------------------------------------------- */
   const sArr = new Float32Array(16), s2Arr = new Float32Array(16);
 
@@ -529,6 +562,7 @@ void main(){
     }
     gl.uniform1f(U.uMainOn, (E && E.ready && E.opaque) ? 0 : 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    occlude((E && E.ready && E.disc) || { x: cx / dpr, y: cyTop, r: R / dpr });
   };
 
   /* ---------- Loop ---------------------------------------------------- */
@@ -582,7 +616,7 @@ void main(){
   document.addEventListener('visibilitychange', () => { st.last = 0; request(); });
   addEventListener('em:earth', () => { st.last = 0; request(); });
   reduce.addEventListener?.('change', () => { st.last = 0; request(); });
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); st.ready = false; fail(); });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); st.ready = false; occlude(null); fail(); });
   /* layout can shift while images/fonts settle: re-measure anchors */
   if ('ResizeObserver' in window) new ResizeObserver(() => { if (st.W) { measure(); request(); } }).observe(document.body);
   addEventListener('load', () => { if (st.W) { measure(); request(); } });
