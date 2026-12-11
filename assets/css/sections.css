@@ -550,44 +550,11 @@
    ========================================================================== */
 .earth-band { position: relative; width: 100%; line-height: 0; pointer-events: none; overflow: hidden; }
 .earth-band img { display: block; width: 100%; height: auto; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 100%); mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 100%); }
+.earth-band--hero { position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; }
 .hero__foot { position: relative; z-index: 2; }
 .earth-band--foot { margin-top: var(--space-12, 4rem); margin-bottom: calc(-1 * clamp(2.5rem, 6vw, 5rem)); }
 .footer, .tk-foot { position: relative; z-index: 1; }
-@media (max-width: 700px) { .earth-band--foot img { width: 170%; max-width: none; margin-left: -35%; } }
+@media (max-width: 700px) { .earth-band--hero img { width: 170%; max-width: none; margin-left: -35%; } .earth-band--foot img { width: 170%; max-width: none; margin-left: -35%; } }
 @media print { .earth-band { display: none !important; } }
 .earth-band--foot img { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 20%, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 20%, #000 62%, transparent 100%); }
-
-/* ==========================================================================
-   Ticket: realistic 3D slab (thickness layers, foil, embossed type, moving glare)
-   and outline-only key words in headings.
-   ========================================================================== */
-.ticketfeat__art { position: relative; transform: none !important; filter: none; perspective: 1300px; animation: tfloat 7s ease-in-out infinite; }
-.ticketfeat__art:hover { transform: none; }
-@keyframes tfloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -10px; } }
-.t3d { position: relative; transform-style: preserve-3d; transform: rotateX(var(--rx, 9deg)) rotateY(var(--ry, -16deg)) rotateZ(-2.5deg); transition: transform .18s ease-out; will-change: transform; }
-.t3d .stub { filter: drop-shadow(0 26px 22px rgba(0,0,0,.55)) drop-shadow(0 0 28px rgba(18,166,106,.35)); }
-.t3d__shadow { position: absolute; left: 8%; right: 8%; bottom: -18px; height: 36px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.65), transparent); filter: blur(8px); }
-.stub__brand { font-size: 14px; font-weight: 800; letter-spacing: .3em; fill: #ffe29a; }
-.stub__title { font-size: 50px; font-weight: 800; letter-spacing: -.02em; }
-.stub__meta { font-size: 13px; font-weight: 500; fill: rgba(255,255,255,.92); }
-.stub__lab { font-size: 9px; font-weight: 700; letter-spacing: .16em; fill: #ffe29a; }
-.stub__val { font-size: 19px; font-weight: 800; fill: #fff; }
-.stub__chip { font-size: 12.5px; font-weight: 800; fill: #4a2d00; }
-.stub__scan { font-size: 8.5px; font-weight: 800; letter-spacing: .14em; fill: #ffe29a; }
-.stub__code { font-size: 10px; font-weight: 700; letter-spacing: .08em; fill: #fff; }
-.stub__sheen { transform: translateX(calc(var(--gx, .35) * 640px)); transition: transform .18s ease-out; }
-@media (prefers-reduced-motion: reduce) { .ticketfeat__art { animation: none; } .t3d, .stub__sheen { transition: none; } }
-
-/* Outline-only key words: stroke, no fill (inspired by the FOCUS outline type) */
-.hl, .glass .hl, .cta-card .hl { background: none !important; -webkit-background-clip: border-box; background-clip: border-box; color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.6px #8ff5c6; paint-order: stroke fill; filter: drop-shadow(0 0 10px rgba(143,245,198,.45)); text-shadow: none !important; }
-
-/* Ticket: cursor-reactive layers */
-.t3d.is-live { transition: none; transform: perspective(1300px) translateZ(calc(var(--lift, 0) * 28px)) rotateX(var(--rx, 9deg)) rotateY(var(--ry, -16deg)) rotateZ(-2.5deg) scale(calc(1 + var(--lift, 0) * .04)); cursor: pointer; touch-action: pan-y; }
-.t3d.is-live.is-down { transform: perspective(1300px) rotateX(var(--rx, 9deg)) rotateY(var(--ry, -16deg)) rotateZ(-2.5deg) scale(.975); }
-.t3d.is-live .stub { filter: drop-shadow(calc(var(--ry, -16) * -.9px) calc(26px + var(--rx, 9) * .6px) calc(22px + var(--lift, 0) * 10px) rgba(0,0,0,.55)) drop-shadow(0 0 calc(24px + var(--lift, 0) * 24px) rgba(18,166,106,.4)); }
-.p-title { transform: translate(calc(var(--px, 0) * 9px), calc(var(--py, 0) * 6px)); }
-.p-cols  { transform: translate(calc(var(--px, 0) * 5px), calc(var(--py, 0) * 4px)); }
-.p-chip  { transform: translate(calc(var(--px, 0) * 7px), calc(var(--py, 0) * 5px)); }
-.p-seal  { transform: translate(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 10px)); }
-.p-qr    { transform: translate(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 5px)); }
-.stub__spot { transform: translate(calc(var(--sx, .3) * 560px), calc(var(--sy, .2) * 262px)); mix-blend-mode: soft-light; }
+.earth-band--hero img { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 100%); mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 100%); }
