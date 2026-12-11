@@ -542,20 +542,8 @@
 .ticketfeat__copy .actions { justify-content: flex-start; margin: 0; padding: 0; }
 .cat { background: radial-gradient(circle at 100% 0%, var(--g) -10%, transparent 68%), linear-gradient(155deg, var(--a), var(--b)); }
 
-/* ==========================================================================
-   Wide Earth horizon: static image at the top of the home page (inside the hero)
-   and above the footer of every page. Rendered from the project's own NASA Earth
-   model; black background is removed with mix-blend-mode: screen, so the stars
-   and the page colours show through.
-   ========================================================================== */
-.earth-band { position: relative; width: 100%; line-height: 0; pointer-events: none; overflow: hidden; }
-.earth-band img { display: block; width: 100%; height: auto; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 100%); mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 100%); }
 .hero__foot { position: relative; z-index: 2; }
-.earth-band--foot { margin-top: var(--space-12, 4rem); margin-bottom: calc(-1 * clamp(2.5rem, 6vw, 5rem)); }
 .footer, .tk-foot { position: relative; z-index: 1; }
-@media (max-width: 700px) { .earth-band--foot img { width: 170%; max-width: none; margin-left: -35%; } }
-@media print { .earth-band { display: none !important; } }
-.earth-band--foot img { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 20%, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 20%, #000 62%, transparent 100%); }
 
 /* ==========================================================================
    Ticket: realistic 3D slab (thickness layers, foil, embossed type, moving glare)
@@ -579,7 +567,19 @@
 @media (prefers-reduced-motion: reduce) { .ticketfeat__art { animation: none; } .t3d, .stub__sheen { transition: none; } }
 
 /* Outline-only key words: stroke, no fill (inspired by the FOCUS outline type) */
-.hl, .glass .hl, .cta-card .hl { background: none !important; -webkit-background-clip: border-box; background-clip: border-box; color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.6px #8ff5c6; paint-order: stroke fill; filter: drop-shadow(0 0 10px rgba(143,245,198,.45)); text-shadow: none !important; }
+/* Outline key words: a clean 1.5px outline filled with the site's multicolour gradient (mint > cyan > gold > coral, the same hues as the
+   drifting ribbons). The outline is cut from the glyph SHAPE by the #em-outline SVG filter (injected by main.js): the shape minus the same
+   shape eroded by 1.5px. Unlike -webkit-text-stroke it takes a gradient and never draws the stray inner lines where a variable font's
+   contours overlap. */
+:root { --grad-key: linear-gradient(100deg, #8ff5c6 0%, #4fe0d6 28%, #ffd36b 62%, #ff9a86 100%); }
+.hl, .glass .hl, .cta-card .hl {
+  display: inline-block; padding: 0 .06em; margin: 0 -.06em;
+  background-image: var(--grad-key) !important; background-color: transparent !important; background-repeat: no-repeat; background-size: 100% 100%;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 0; paint-order: normal;
+  text-shadow: none !important;
+  filter: url(#em-outline) drop-shadow(0 0 9px rgba(79,224,214,.35));
+}
 
 /* Ticket: cursor-reactive layers */
 .t3d.is-live { transition: none; transform: perspective(1300px) translateZ(calc(var(--lift, 0) * 28px)) rotateX(var(--rx, 9deg)) rotateY(var(--ry, -16deg)) rotateZ(-2.5deg) scale(calc(1 + var(--lift, 0) * .04)); cursor: pointer; touch-action: pan-y; }

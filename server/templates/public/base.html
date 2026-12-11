@@ -28,7 +28,6 @@
   {% with msgs = get_flashed_messages() %}{% if msgs %}<div class="tk-wrap"><div class="tk-flash" role="status">{% for m in msgs %}<p>{{ m }}</p>{% endfor %}</div></div>{% endif %}{% endwith %}
   {% block content %}{% endblock %}
 </main>
-<div class="earth-band earth-band--foot" aria-hidden="true"><img src="/assets/img/earth-foot-1280.webp" srcset="/assets/img/earth-foot-1280.webp 1280w, /assets/img/earth-foot.webp 2560w" sizes="100vw" alt="" width="2560" height="720" decoding="async" loading="lazy"></div>
 <footer class="tk-foot"><p>© Event Ministry. Card payments are handled on the payment provider’s secure page. We never see or store your card details. <a href="/terms">Terms</a> · <a href="/refund-policy">Refunds</a> · <a href="/privacy">Privacy</a> · <a href="/cookies">Cookies</a></p></footer>
 <script src="{{ asset('/assets/js/main.min.js') }}" defer></script>
 <script src="{{ asset('/ticketing-static/ticketing.js') }}" defer></script>

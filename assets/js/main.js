@@ -63,6 +63,18 @@
     if (m[3] || m[4]) frag.append(document.createTextNode(m[3] + m[4]));
     last.replaceWith(frag);
   });
+  /* Outline filter used by .hl (see sections.css): keeps only the outer 1.5px edge of each glyph, so the gradient shows as a clean outline */
+  if (document.querySelector('.hl') && !document.getElementById('em-outline')) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    svg.innerHTML = '<defs><filter id="em-outline" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">'
+      + '<feMorphology in="SourceAlpha" operator="erode" radius="1.5" result="in"/>'
+      + '<feComposite in="SourceAlpha" in2="in" operator="out" result="edge"/>'
+      + '<feComposite in="SourceGraphic" in2="edge" operator="in"/></filter></defs>';
+    document.body.appendChild(svg);
+  }
 
   /* Numbers strip: count up once when scrolled into view (static values when motion is reduced) */
   const counters = document.querySelectorAll('[data-count]');
@@ -79,19 +91,52 @@
   }
 
 
-  /* Ticket 3D tilt: the ticket follows the pointer and the glare slides across it (static pose when motion is reduced or no pointer) */
+  /* Ticket: cursor-reactive 3D. The ticket tilts toward the pointer, a light spot follows it, the seal / QR / title
+     drift at different depths (parallax), it lifts on hover and presses in on click. Touch drag works too.
+     Reduced motion: static pose. */
   const tArt = document.querySelector('.ticketfeat__art .t3d');
-  if (tArt && !rm.matches && window.matchMedia('(hover: hover)').matches) {
-    const sec = tArt.closest('.ticketfeat');
-    sec.addEventListener('pointermove', (e) => {
-      const r = tArt.getBoundingClientRect();
-      const nx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
-      const ny = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)));
-      tArt.style.setProperty('--ry', (nx * 18).toFixed(1) + 'deg');
-      tArt.style.setProperty('--rx', (-ny * 12).toFixed(1) + 'deg');
-      tArt.style.setProperty('--gx', (.5 + nx * .5).toFixed(2));
-    });
-    sec.addEventListener('pointerleave', () => { ['--rx', '--ry', '--gx'].forEach((k) => tArt.style.removeProperty(k)); });
+  if (tArt && !rm.matches) {
+    const sec = tArt.closest('.ticketfeat'), svg = tArt.querySelector('svg');
+    const cur = { rx: 9, ry: -16, px: 0, py: 0, sx: .3, sy: .2, gx: .35, lift: 0 };
+    const tgt = { ...cur };
+    let raf = 0, hover = false, down = false;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const apply = () => {
+      tArt.style.setProperty('--rx', cur.rx.toFixed(2) + 'deg');
+      tArt.style.setProperty('--ry', cur.ry.toFixed(2) + 'deg');
+      tArt.style.setProperty('--px', cur.px.toFixed(3));
+      tArt.style.setProperty('--py', cur.py.toFixed(3));
+      tArt.style.setProperty('--sx', cur.sx.toFixed(3));
+      tArt.style.setProperty('--sy', cur.sy.toFixed(3));
+      tArt.style.setProperty('--gx', cur.gx.toFixed(3));
+      tArt.style.setProperty('--lift', cur.lift.toFixed(3));
+    };
+    const loop = () => {
+      let moving = false;
+      for (const k in cur) { const d = tgt[k] - cur[k]; if (Math.abs(d) > .002) { cur[k] += d * .14; moving = true; } else cur[k] = tgt[k]; }
+      apply();
+      raf = moving ? requestAnimationFrame(loop) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    const aim = (e) => {
+      const r = svg.getBoundingClientRect();
+      const nx = clamp((e.clientX - (r.left + r.width / 2)) / (r.width * .75), -1, 1);
+      const ny = clamp((e.clientY - (r.top + r.height / 2)) / (r.height * 1.1), -1, 1);
+      tgt.ry = nx * 24; tgt.rx = -ny * 16;
+      tgt.px = nx; tgt.py = ny;
+      tgt.sx = clamp((e.clientX - r.left) / r.width, -.2, 1.2);
+      tgt.sy = clamp((e.clientY - r.top) / r.height, -.2, 1.2);
+      tgt.gx = .5 + nx * .5;
+      kick();
+    };
+    const rest = () => { Object.assign(tgt, { rx: 9, ry: -16, px: 0, py: 0, sx: .3, sy: .2, gx: .35, lift: 0 }); kick(); };
+    sec.addEventListener('pointermove', (e) => { hover = true; aim(e); });
+    sec.addEventListener('pointerleave', () => { hover = false; down = false; tArt.classList.remove('is-down'); rest(); });
+    svg.addEventListener('pointerenter', () => { tgt.lift = 1; kick(); });
+    svg.addEventListener('pointerleave', () => { tgt.lift = 0; kick(); });
+    svg.addEventListener('pointerdown', () => { down = true; tArt.classList.add('is-down'); });
+    addEventListener('pointerup', () => { down = false; tArt.classList.remove('is-down'); if (!hover) rest(); });
+    tArt.classList.add('is-live');
   }
 
   /* Header: glass appears once the page scrolls */
