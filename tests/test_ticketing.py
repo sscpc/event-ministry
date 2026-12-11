@@ -433,7 +433,7 @@ class TestStage09SEO(Base):
             self.assertIn(f'<link rel="canonical" href="http://localhost:5000{path}">', h)
             self.assertIn('property="og:image" content="http://localhost:5000/assets/img/og-default.jpg"', h)
             self.assertEqual(len(re.findall(r"<h1[ >]", h)), 1, path)
-            self.assertEqual(len(re.findall(r'<section\b[^>]*\bhidden\b[^>]*data-view="home"', h)), 0 if path == "/" else 5)  # hero + 4 homepage sections
+            self.assertEqual(len(re.findall(r'<section\b[^>]*\bhidden\b[^>]*data-view="home"', h)), 0 if path == "/" else 8)  # hero + 7 homepage sections (incl. numbers, categories, ticket feature)
             self.assertNotRegex(h, r'href="#(?!main|i-)')
         self.assertEqual(c.get("/index.html").status_code, 301)
         self.assertEqual(c.get("/about/").status_code, 301)
