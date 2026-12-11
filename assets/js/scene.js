@@ -419,16 +419,21 @@ void main(){
     st.anchors.forEach((a, i) => { st.planetAnchor[a.id] = vis[i] || !vis.some(Boolean) ? a.y : 1e7; });   /* planets of hidden tabs stay off-screen */
   };
 
-  /* Hero: the wide Earth horizon is a static image now (bottom of the hero), so the travelling planet waits at the right */
+  /* Hero: the REAL 3D Earth rises as a big dome from the bottom edge (like a planet seen from orbit), centred under the headline.
+     HERO_R is its radius; set it equal to GLOBE_R below if you want the globe to be exactly one size from the first pixel. */
+  const HERO_R = .78;
   const heroPose = () => {
-    const narrow = st.W <= NARROW;
-    return { x: narrow ? 1.04 : .90, y: narrow ? .30 : .34, rot: .6, lx: -.62 };
+    const { W, H } = st;
+    const narrow = W <= NARROW;
+    const sCap = (narrow ? .15 : .36) * H;                    /* how much of the globe shows above the bottom edge */
+    const R = narrow ? Math.max(.50 * W, (W * W / 4 + sCap * sCap) / (2 * sCap) * .62) : HERO_R * H;
+    return { x: .5, y: (H - sCap + R) / H, r: R / H, rot: .6, lx: 0, raw: true };
   };
 
-  /* ONE size for the travelling planet on every section (fraction of the viewport height). It never grows or shrinks
-     while scrolling; it is a little larger than the old average (about .36 / .16). */
-  const GLOBE_R = .42, GLOBE_R_NARROW = .20;
-  const scaleKey = (k) => ({ ...k, r: st.W <= NARROW ? GLOBE_R_NARROW : GLOBE_R });
+  /* After the hero, the travelling globe keeps ONE size on every section (fraction of the viewport height) and only
+     glides left / right and spins, as in the reference video. It never grows or shrinks while you scroll through the page. */
+  const GLOBE_R = .46, GLOBE_R_NARROW = .21;
+  const scaleKey = (k) => k.raw ? k : ({ ...k, r: st.W <= NARROW ? GLOBE_R_NARROW : GLOBE_R });
   /* quintic ease: gentler start and stop than smoothstep, which is what makes a camera move read as "cinematic" */
   const ease5 = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
