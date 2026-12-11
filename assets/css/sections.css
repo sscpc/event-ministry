@@ -541,3 +541,20 @@
 .num__val { min-height: 1.1em; align-items: flex-end; }
 .ticketfeat__copy .actions { justify-content: flex-start; margin: 0; padding: 0; }
 .cat { background: radial-gradient(circle at 100% 0%, var(--g) -10%, transparent 68%), linear-gradient(155deg, var(--a), var(--b)); }
+
+/* ==========================================================================
+   Wide Earth horizon: static image at the top of the home page (inside the hero)
+   and above the footer of every page. Rendered from the project's own NASA Earth
+   model; black background is removed with mix-blend-mode: screen, so the stars
+   and the page colours show through.
+   ========================================================================== */
+.earth-band { position: relative; width: 100%; line-height: 0; pointer-events: none; overflow: hidden; }
+.earth-band img { display: block; width: 100%; height: auto; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 100%); mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 100%); }
+.earth-band--hero { position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; }
+.hero__foot { position: relative; z-index: 2; }
+.earth-band--foot { margin-top: var(--space-12, 4rem); margin-bottom: calc(-1 * clamp(2.5rem, 6vw, 5rem)); }
+.footer, .tk-foot { position: relative; z-index: 1; }
+@media (max-width: 700px) { .earth-band--hero img { width: 170%; max-width: none; margin-left: -35%; } .earth-band--foot img { width: 170%; max-width: none; margin-left: -35%; } }
+@media print { .earth-band { display: none !important; } }
+.earth-band--foot img { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 20%, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 20%, #000 62%, transparent 100%); }
+.earth-band--hero img { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 100%); mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 100%); }

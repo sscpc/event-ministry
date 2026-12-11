@@ -335,38 +335,40 @@ void main(){
      rot = planet spin, lx = light from left(-)/right(+): the lit side always
      faces the page so the planet never turns its dark side to the content. */
   const SECTIONS = ['home', 'home-intro', 'home-events', 'home-steps', 'home-cta', 'about', 'vision', 'events', 'services', 'how-it-works', 'organizers', 'partners', 'featured', 'contact'];
+  /* The travelling planet keeps ONE size on every page position (see GLOBE_R below); keys only choose where it sits.
+     Wide horizons are now static images at the top of the home page and in every footer (assets/img/earth-*.webp). */
   const KEYS_WIDE = [
-    null,                                                            /* home: computed horizon */
-    { x: .985, y: .50,  r: .50, rot: .6,  lx: -.62 },                /* home-intro */
-    { x: .02,  y: .58,  r: .54, rot: .9,  lx:  .62 },                /* home-events */
-    { x: .985, y: .70,  r: .60, rot: 1.1, lx: -.62 },                /* home-steps */
-    { x: .50,  y: 1.40, r: .90, rot: 1.3, lx:  .10 },                /* home-cta */
-    { x: .985, y: .52,  r: .50, rot: 1.5, lx: -.62 },                /* about */
-    { x: .02,  y: .56,  r: .54, rot: 2.3, lx:  .62 },                /* vision */
-    { x: .985, y: .36,  r: .60, rot: 3.1, lx: -.62 },                /* events */
-    { x: .015, y: .62,  r: .52, rot: 3.9, lx:  .62 },                /* services */
-    { x: .975, y: .82,  r: .70, rot: 4.7, lx: -.62 },                /* how-it-works */
-    { x: .02,  y: .40,  r: .55, rot: 5.4, lx:  .62 },                /* organizers */
-    { x: .985, y: .60,  r: .60, rot: 6.1, lx: -.62 },                /* partners */
-    { x: .50,  y: 1.40, r: .90, rot: 6.8, lx:  .10 },                /* featured */
-    { x: .50,  y: 1.58, r: 1.02, rot: 7.5, lx: .00 }                 /* contact */
+    null,                                                            /* home: hero pose (computed) */
+    { x: .985, y: .50,  rot: .6,  lx: -.62 },                        /* home-intro */
+    { x: .02,  y: .58,  rot: .9,  lx:  .62 },                        /* home-events */
+    { x: .985, y: .70,  rot: 1.1, lx: -.62 },                        /* home-steps */
+    { x: .02,  y: .50,  rot: 1.3, lx:  .62 },                        /* home-cta */
+    { x: .985, y: .52,  rot: 1.5, lx: -.62 },                        /* about */
+    { x: .02,  y: .56,  rot: 2.3, lx:  .62 },                        /* vision */
+    { x: .985, y: .36,  rot: 3.1, lx: -.62 },                        /* events */
+    { x: .015, y: .62,  rot: 3.9, lx:  .62 },                        /* services */
+    { x: .975, y: .72,  rot: 4.7, lx: -.62 },                        /* how-it-works */
+    { x: .02,  y: .40,  rot: 5.4, lx:  .62 },                        /* organizers */
+    { x: .985, y: .60,  rot: 6.1, lx: -.62 },                        /* partners */
+    { x: .02,  y: .50,  rot: 6.8, lx:  .62 },                        /* featured */
+    { x: .985, y: .46,  rot: 7.5, lx: -.62 }                         /* contact */
   ];
   /* Mobile: the large planet is noticeably smaller than before (about 60 % of the old radius) */
   const KEYS_NARROW = [
     null,
-    { x: 1.04, y: .52,  r: .27, rot: .6,  lx: -.62 },
-    { x: -.04, y: .60,  r: .26, rot: .9,  lx:  .62 },
-    { x: 1.04, y: .70,  r: .28, rot: 1.1, lx: -.62 },
-    { x: .50,  y: 1.32, r: .38, rot: 1.3, lx:  .10 },
-    { x: 1.04, y: .56,  r: .27, rot: 1.5, lx: -.62 },
-    { x: -.04, y: .60,  r: .26, rot: 2.3, lx:  .62 },
-    { x: 1.04, y: .42,  r: .28, rot: 3.1, lx: -.62 },
-    { x: -.04, y: .66,  r: .26, rot: 3.9, lx:  .62 },
-    { x: 1.04, y: .80,  r: .30, rot: 4.7, lx: -.62 },
-    { x: -.04, y: .44,  r: .27, rot: 5.4, lx:  .62 },
-    { x: 1.04, y: .64,  r: .28, rot: 6.1, lx: -.62 },
-    { x: .50,  y: 1.32, r: .38, rot: 6.8, lx:  .10 },
-    { x: .50,  y: 1.40, r: .46, rot: 7.5, lx:  .00 }
+    { x: 1.04, y: .52,  rot: .6,  lx: -.62 },
+    { x: -.04, y: .60,  rot: .9,  lx:  .62 },
+    { x: 1.04, y: .70,  rot: 1.1, lx: -.62 },
+    { x: -.04, y: .52,  rot: 1.3, lx:  .62 },
+    { x: 1.04, y: .56,  rot: 1.5, lx: -.62 },
+    { x: -.04, y: .60,  rot: 2.3, lx:  .62 },
+    { x: 1.04, y: .42,  rot: 3.1, lx: -.62 },
+    { x: -.04, y: .66,  rot: 3.9, lx:  .62 },
+    { x: 1.04, y: .76,  rot: 4.7, lx: -.62 },
+    { x: -.04, y: .44,  rot: 5.4, lx:  .62 },
+    { x: 1.04, y: .64,  rot: 6.1, lx: -.62 },
+    { x: -.04, y: .52,  rot: 6.8, lx:  .62 },
+    { x: 1.04, y: .48,  rot: 7.5, lx: -.62 }
   ];
 
   /* Smaller planets: placed relative to a section, drifting at their own pace (f). */
@@ -417,23 +419,16 @@ void main(){
     st.anchors.forEach((a, i) => { st.planetAnchor[a.id] = vis[i] || !vis.some(Boolean) ? a.y : 1e7; });   /* planets of hidden tabs stay off-screen */
   };
 
-  /* Hero: a smaller planet rising like a dome (about 60 % of the old radius) instead of a huge edge-to-edge horizon */
+  /* Hero: the wide Earth horizon is a static image now (bottom of the hero), so the travelling planet waits at the right */
   const heroPose = () => {
-    const { W, H } = st;
-    const narrow = W <= NARROW;
-    const s = (narrow ? .15 : .30) * H;                       /* how much of the globe shows above the bottom edge */
-    const R = narrow ? Math.max(.50 * W, (W * W / 4 + s * s) / (2 * s) * .62) : .78 * H;
-    return { x: .5, y: (H - s + R) / H, r: R / H, rot: .6, lx: 0, raw: true };
+    const narrow = st.W <= NARROW;
+    return { x: narrow ? 1.04 : .90, y: narrow ? .30 : .34, rot: .6, lx: -.62 };
   };
 
-  /* Global size of the scroll-travelling planet. Side planets keep their centre; horizon poses (centre below the fold)
-     keep their top edge, so the arc still rises from the bottom, only smaller. */
-  const GLOBE_SCALE = .60;
-  const scaleKey = (k) => {
-    if (k.raw) return k;
-    const r = k.r * GLOBE_SCALE;
-    return { ...k, r, y: k.y > 1 ? k.y - k.r + r : k.y };
-  };
+  /* ONE size for the travelling planet on every section (fraction of the viewport height). It never grows or shrinks
+     while scrolling; it is a little larger than the old average (about .36 / .16). */
+  const GLOBE_R = .42, GLOBE_R_NARROW = .20;
+  const scaleKey = (k) => ({ ...k, r: st.W <= NARROW ? GLOBE_R_NARROW : GLOBE_R });
   /* quintic ease: gentler start and stop than smoothstep, which is what makes a camera move read as "cinematic" */
   const ease5 = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
@@ -476,7 +471,7 @@ void main(){
     const T = st.time;
     const driftX = (Math.sin(T * .071) + .5 * Math.sin(T * .043 + 1.3)) * .0032 * W;
     const driftY = (Math.cos(T * .057) + .5 * Math.sin(T * .031 + .7)) * .0045 * H;
-    const breathe = 1 + .008 * Math.sin(T * .09) + (1 - intro) * -.06;
+    const breathe = 1 + (1 - intro) * -.06;   /* constant size: only the one-off rise-in at load */
     const R = pose.r * H * dpr * breathe;
     const cx = (pose.x * W + driftX + st.ptrNX * -22) * dpr;
     const cyTop = (pose.y + (1 - intro) * .30) * H + driftY + st.ptrNY * -12;

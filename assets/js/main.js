@@ -78,6 +78,22 @@
     counters.forEach((el) => co.observe(el));
   }
 
+
+  /* Ticket 3D tilt: the ticket follows the pointer and the glare slides across it (static pose when motion is reduced or no pointer) */
+  const tArt = document.querySelector('.ticketfeat__art .t3d');
+  if (tArt && !rm.matches && window.matchMedia('(hover: hover)').matches) {
+    const sec = tArt.closest('.ticketfeat');
+    sec.addEventListener('pointermove', (e) => {
+      const r = tArt.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
+      const ny = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)));
+      tArt.style.setProperty('--ry', (nx * 18).toFixed(1) + 'deg');
+      tArt.style.setProperty('--rx', (-ny * 12).toFixed(1) + 'deg');
+      tArt.style.setProperty('--gx', (.5 + nx * .5).toFixed(2));
+    });
+    sec.addEventListener('pointerleave', () => { ['--rx', '--ry', '--gx'].forEach((k) => tArt.style.removeProperty(k)); });
+  }
+
   /* Header: glass appears once the page scrolls */
   const header = document.querySelector('.site-header');
   const setHeader = () => { if (header) header.classList.toggle('is-scrolled', window.scrollY > 16); };
