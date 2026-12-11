@@ -97,11 +97,11 @@ main { overflow-x: clip; }
 
 /* Stage 7 QA: contrast on the mint gradient cards (supplied card redesign). The cards are light, but a few inner parts kept their dark-theme
    light colours: the Services dashboard preview (white title, grey labels and note, green-on-green badge) and the numbered steps were
-   between 1.0:1 and 2.7:1; card links were 4.3:1. Everything below is now at least 4.5:1 against the darkest part of the gradient. */
-:root { --card-link: #034126; }
+   between 1.0:1 and 2.7:1; card links were 4.3:1. Everything below is now at least 4.5:1 against the darkest part of the gradient.
+   Accents merge: cards are dark emerald-teal again, so the darker --card-link and the light badge background were dropped here
+   (they made mint-on-white and dark-on-dark); the remaining rules resolve to white/mint on the dark card. */
 .dashboard__top, .dashboard__top > span:first-child { color: var(--card-ink); }
 .dashboard .metric span, .dashboard .dashboard__note { color: var(--card-ink-2); }
-.dashboard .badge-live { color: var(--card-link); background: rgba(255,255,255,.6); border-color: rgba(4,83,47,.35); }
 .dashboard .badge-live::before { background: var(--card-link); box-shadow: none; }
 .step .step__num { color: var(--card-link); }
 

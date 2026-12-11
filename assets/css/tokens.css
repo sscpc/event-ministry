@@ -114,11 +114,11 @@
   --glass-saturate: 140%;                /* glass reference               */
 
   /* ---------- 9. GRADIENTS -------------------------------------------- */
-  /* Card surface (supplied gradient.css): mint at the top fading to emerald at the bottom */
-  --grad-card:       linear-gradient(0deg, hsla(138, 51%, 56%, 1) 40%, hsla(112, 100%, 94%, 1) 100%);
-  --card-ink:        #062a19;    /* headings on the mint card   (>= 7:1 on #55C878) */
-  --card-ink-2:      #0b3d27;    /* body copy on the mint card  (>= 5.5:1)          */
-  --card-link:       #04532f;    /* links / icons on the mint card                  */
+  /* Card surface (accents pass): dark emerald-teal, white text. Replaces the earlier mint gradient (see sections.css, readability pass) */
+  --grad-card:       linear-gradient(145deg, #0e7a52 0%, #0a5a4c 52%, #0c3f56 100%);
+  --card-ink:        #ffffff;                 /* headings on the card  */
+  --card-ink-2:      rgba(255,255,255,.92);   /* body copy on the card */
+  --card-link:       #8ff5c6;                 /* links / icons on the card */
   --grad-brand:      linear-gradient(180deg, #0b9059 0%, var(--em-emerald) 100%);   /* white text stays AA */
   --grad-brand-flat: linear-gradient(135deg, #0b9059, var(--em-emerald));
   --grad-text:       linear-gradient(180deg, #c4ecd9 0%, #4fd69c 48%, #12a66a 100%);

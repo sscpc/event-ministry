@@ -45,6 +45,39 @@
     });
   };
 
+
+  /* Gradient key word: the last word of each section heading gets a mint-to-gold gradient (done in JS so CMS-edited text is covered too) */
+  document.querySelectorAll('.section-head h2, .split__copy h2, .contact__copy h2, .ticketfeat__copy h2, .panel__head h2').forEach((h) => {
+    if (h.querySelector('.hl')) return;
+    const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    let last = null, n;
+    while ((n = walker.nextNode())) if (n.nodeValue.trim()) last = n;
+    if (!last) return;
+    const m = last.nodeValue.match(/^([\s\S]*?)(\S+?)([.!?,]*)(\s*)$/);
+    if (!m) return;
+    const span = document.createElement('span');
+    span.className = 'hl'; span.textContent = m[2];
+    const frag = document.createDocumentFragment();
+    if (m[1]) frag.append(document.createTextNode(m[1]));
+    frag.append(span);
+    if (m[3] || m[4]) frag.append(document.createTextNode(m[3] + m[4]));
+    last.replaceWith(frag);
+  });
+
+  /* Numbers strip: count up once when scrolled into view (static values when motion is reduced) */
+  const counters = document.querySelectorAll('[data-count]');
+  const runCount = (el) => {
+    const to = parseInt(el.getAttribute('data-count'), 10) || 0;
+    if (rm.matches || !('requestAnimationFrame' in window)) { el.textContent = to; return; }
+    const t0 = performance.now(), dur = 1400;
+    const tick = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+  if ('IntersectionObserver' in window) {
+    const co = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { runCount(e.target); co.unobserve(e.target); } }), { threshold: .6 });
+    counters.forEach((el) => co.observe(el));
+  }
+
   /* Header: glass appears once the page scrolls */
   const header = document.querySelector('.site-header');
   const setHeader = () => { if (header) header.classList.toggle('is-scrolled', window.scrollY > 16); };
