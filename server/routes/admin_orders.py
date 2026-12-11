@@ -5,7 +5,7 @@ import io
 from flask import Response, abort, flash, g, redirect, render_template, request, url_for
 
 from ..db import utcnow
-from ..modules import notify, orders as orders_mod
+from ..modules import finance, notify, orders as orders_mod
 from ..modules import stats
 from ..security import audit, clean_text, csv_safe, has_perm, require_perm, valid_email
 from ..util import fmt_money
@@ -76,6 +76,7 @@ def order_refund(oid):
             g.db.execute("UPDATE tickets SET status='void' WHERE order_id=? AND status='valid'", (oid,))
         audit("order.refunded" if kind == "full" else "order.partial_refund", "order", o["public_id"], {"amount_minor": amount, "reason": reason, "reference": ref})
         notify.add(g.db, "refund", f"Refund recorded: {o['public_id']}", f"{fmt_money(amount, o['currency'])} ({kind}) by {g.user['email']}", f"/admin/orders/{oid}")
+    finance.safe_sync_order(g.db, oid)           # Stage 12: the refund appears in the finance ledger straight away (errors are logged, never raised)
     flash("Refund recorded" + (" and the unused tickets were voided." if kind == "full" else ". The tickets stay valid.") +
           " Remember the money itself is returned in the payment provider's dashboard.")
     return back

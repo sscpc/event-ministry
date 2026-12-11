@@ -84,6 +84,10 @@ def render_event_page(e, preview=False):
     slug = e["slug"]
     cats = visible_categories(g.db, e)
     title = f"{e['name']} Tickets — {nice_date(e['event_date'])} | Event Ministry"
+    if len(title) > 70:                                   # keep search-result titles from being cut off: drop the date, then shorten the name
+        title = f"{e['name']} Tickets | Event Ministry"
+        if len(title) > 70:
+            title = f"{e['name'][:70 - len(' Tickets | Event Ministry') - 1].rstrip()}… Tickets | Event Ministry"
     desc = seo.event_description(e, nice_date)
     indexable = seo.event_indexable(e) and not preview
     ld = []
@@ -101,7 +105,7 @@ def render_event_page(e, preview=False):
                    "SELECT m.* FROM event_gallery g JOIN media m ON m.id=g.media_id WHERE g.event_id=? ORDER BY g.sort_order, g.id", (e["id"],))]
     category = g.db.scalar("SELECT name FROM event_categories WHERE id=?", (e["category_id"],)) if e["category_id"] else None
     return render_template("public/select.html", event=e, cats=cats, STATE_LABELS=STATE_LABELS, errors=[], preset=session.get("cart", {}).get(slug, {}),
-                           seo_head=head, cover_html=cover_html, gallery=gallery, category=category, preview=preview,
+                           seo_head=head, page_title=title, cover_html=cover_html, gallery=gallery, category=category, preview=preview,
                            past=seo.event_is_past(g.cfg, e))
 
 

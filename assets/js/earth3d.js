@@ -28,8 +28,8 @@
   const CFG = {
     models: { high: 'assets/models/earth-high.glb', mobile: 'assets/models/earth-mobile.glb' },
     CLOUD_MAP: null,            /* path to a real equirectangular cloud map, or null */
-    SPIN: 0.040,                /* rad/s idle spin of the surface  (~157 s per turn)    */
-    CLOUD_SPIN: 0.052,          /* clouds drift slightly faster than the surface        */
+    SPIN: 0.026,                /* rad/s idle spin of the surface  (~240 s per turn): slow, majestic */
+    CLOUD_SPIN: 0.034,          /* clouds drift slightly faster than the surface        */
     LON_OFFSET: -3.56,          /* which longitude faces the viewer in the hero (~80°E, Sri Lanka) */
     TILT_Z: -0.34,              /* axis lean (23.4° is real; a little more reads well)  */
     TILT_X: 0.30,               /* pitch toward camera: shows the northern hemisphere   */
@@ -331,11 +331,12 @@ void main(){
       }
       const D = H * D_FACTOR;
       const scrollU = f.scroll / Math.max(1, H);
-      /* subtle camera: a slow push-in/pull-out and a few tenths of a degree of roll as you scroll */
-      const dolly = 1 - 0.028 * Math.sin(scrollU * 0.7);
+      /* cinematic camera: a slow push-in/pull-out with scroll, a long breathing dolly, and a few tenths of a degree of
+         roll and yaw that follow the scroll and the pointer, like a handheld-free crane shot */
+      const dolly = 1 - 0.028 * Math.sin(scrollU * 0.7) - 0.010 * Math.sin(f.time * 0.07);
       camera.fov = 2 * Math.atan(H / 2 / D) * 180 / Math.PI;
       camera.position.set(0, 0, D * dolly);
-      camera.rotation.set(0, 0, 0.010 * Math.sin(scrollU * 0.45));
+      camera.rotation.set(0, 0, 0.010 * Math.sin(scrollU * 0.45) + 0.004 * Math.sin(f.time * 0.05) - (f.ptrX || 0) * 0.004);
       camera.far = D * 2 + f.R * 4;
       camera.updateProjectionMatrix();
 

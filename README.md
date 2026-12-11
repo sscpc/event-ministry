@@ -178,3 +178,23 @@ Admin > Finance: revenue, expenses, refunds, transactions, event-wise statements
 ## Still needed from you at the end
 Payment gateway keys, SMTP, https domain, real events/photos (see "Before launch").
 Also before launch: a lawyer's review of the legal pages and your legal entity details; `EM_BACKUP_PASSPHRASE`, an off-site backup copy and a restore drill; `EM_ALLOWED_HOSTS`, `EM_REQUIRE_2FA=1`; `pip-audit` on the dependencies.
+
+
+---
+
+## Stage 7 - final QA (SEO, performance, responsiveness, functional)
+
+Read this section first when reviewing; the full report was delivered with this stage.
+
+**Changed in this pass**
+* `server/routes/admin_finance.py` was **missing from the delivered archive** (admin.py imports it, so the app could not start). It has been **rebuilt** from the finance templates, `modules/finance*.py`, `docs/FINANCE.md` and `tests/test_finance.py` (all 33 finance tests pass). If you have the original file in your repository, keep the original and discard this one.
+* `server/routes/admin_orders.py`: recording an order refund now syncs the finance ledger immediately (`docs/FINANCE.md` already said it should).
+* Event pages: very long event names no longer produce a title over 70 characters (`<title>` and `og:title` stay in step).
+* `assets/css/responsive.css`: soft text halos no longer push the page 26-66 px wider than the screen on phones/tablets (mobile browsers were zooming out).
+* `assets/js/main.js`: Home keeps a level-1 heading after switching tabs from a deep link. `assets/js/scene.js`: the optional Earth colour map is requested only when `<html data-earth-map>` is set (it was a 404 on every page view). Bundles rebuilt with `python3 tools/build_assets.py`.
+* `server/static/ticketing.css`: 16 px form controls on phones (no iOS zoom), larger footer tap targets.
+* `pytest.ini` added (the archive contains superseded copies under `files/` and `server/server/` that broke plain `pytest`); `tests/test_stage7_qa.py` added.
+
+**Housekeeping you may want to do:** `files/`, `server/server/`, `archive/` and `server/__pycache__/` are superseded or generated and are not used by the app; they were left untouched.
+
+Run: `python3 -m pytest -q` (195 tests), `python3 tools/seo_audit.py http://127.0.0.1:5000`.

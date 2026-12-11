@@ -1,5 +1,5 @@
 {% extends "public/base.html" %}{% block title %}{{ event.name }}{% endblock %}
-{% block fulltitle %}{{ event.name }} Tickets — {{ nice_date(event.event_date) }} | Event Ministry{% endblock %}
+{% block fulltitle %}{{ page_title or (event.name ~ ' Tickets — ' ~ nice_date(event.event_date) ~ ' | Event Ministry') }}{% endblock %}
 {% block seo %}{{ seo_head|safe }}{% endblock %}
 {% block content %}
 <section class="tk-wrap">

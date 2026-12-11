@@ -260,3 +260,135 @@
     if (b) b.addEventListener('click', () => { el.classList.add('is-hidden'); try { sessionStorage.setItem(key, '1'); } catch (e) {} });
   });
 })();
+
+/* ==========================================================================
+   CURSOR EFFECTS (desktop mouse only)
+   1. Cursor glow: a soft emerald light follows the pointer across the page.
+   2. Card spotlight: a highlight follows the pointer inside each mint card (--mx/--my, see sections.css).
+   3. Mega menu: hovering "Our Events" or "What We Do" opens a rich panel (categories, popular events, featured),
+      built from the content already on the page. Keyboard: focus opens it, Escape closes it.
+   Everything is skipped on touch devices and for reduced-motion users (the mega menu still works, without animation).
+   ========================================================================== */
+(() => {
+  'use strict';
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!fine.matches) return;
+  const doc = document.documentElement;
+
+  /* 1 + 2: pointer light and card spotlight, one rAF-throttled listener */
+  const glow = document.createElement('div');
+  glow.className = 'cursor-glow'; glow.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(glow);
+  const CARD = '.card, .event-card, .project, .format, .step, .stat';
+  let px = -999, py = -999, raf = 0, card = null;
+  const paint = () => {
+    raf = 0;
+    glow.style.transform = 'translate3d(' + (px - 260) + 'px,' + (py - 260) + 'px,0)';
+    if (card) {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (px - r.left) + 'px');
+      card.style.setProperty('--my', (py - r.top) + 'px');
+    }
+  };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    px = e.clientX; py = e.clientY;
+    card = e.target.closest ? e.target.closest(CARD) : null;
+    doc.classList.add('has-cursor');
+    if (!raf) raf = requestAnimationFrame(paint);
+  }, { passive: true });
+  doc.addEventListener('mouseleave', () => doc.classList.remove('has-cursor'));
+
+  /* 3: mega menu */
+  const nav = document.querySelector('.site-header .nav');
+  if (!nav) return;
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const icon = (n) => '<svg class="icon" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
+  const txt = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+
+  const eventsMenu = () => {
+    const cats = [...document.querySelectorAll('.filter')].map((b) => b.dataset.filter).filter((c) => c && c !== 'All');
+    const evs = [...document.querySelectorAll('#events-grid .event-card, .events-grid--home .event-card')];
+    const seen = new Set(), list = [];
+    evs.forEach((c) => {
+      const title = txt(c.querySelector('h3'));
+      if (!title || seen.has(title)) return; seen.add(title);
+      const img = c.querySelector('.media img');
+      list.push({ title, meta: txt(c.querySelector('.event-card__facts dd')) || txt(c.querySelector('.tag')), href: (c.querySelector('a[href]') || {}).getAttribute ? c.querySelector('a[href]').getAttribute('href') : '#events', img: img && img.getAttribute('src') });
+    });
+    const items = list.slice(0, 8).map((e) => '<a class="mega__ev" href="' + esc(e.href) + '">' +
+      (e.img ? '<img src="' + esc(e.img) + '" alt="" loading="lazy" decoding="async">' : '<span class="mega__ev-ico">' + icon('ticket') + '</span>') +
+      '<span><b>' + esc(e.title) + '</b><small>' + esc(e.meta) + '</small></span></a>').join('');
+    const feat = list[0];
+    return '<div class="mega__col"><h4>Browse by category</h4><ul class="mega__list">' +
+        '<li><a class="is-top" href="#events" data-filter="All">Top events' + icon('arrow') + '</a></li>' +
+        cats.map((c) => '<li><a href="#events" data-filter="' + esc(c) + '">' + esc(c) + '</a></li>').join('') +
+        '<li><a href="/tickets">All tickets' + icon('arrow') + '</a></li></ul></div>' +
+      '<div class="mega__col mega__col--wide"><h4>Most popular events</h4>' +
+        (items ? '<div class="mega__evs">' + items + '</div>' :
+          '<p class="mega__empty">New events are on the way. Tell us what you like and we will let you know when tickets open.</p><a class="btn btn--primary btn--sm" href="#contact" data-topic="attend">Get notified' + icon('arrow') + '</a>') + '</div>' +
+      '<aside class="mega__feat"><h4>Featured</h4>' +
+        (feat ? '<a class="mega__feat-card" href="' + esc(feat.href) + '">' + (feat.img ? '<img src="' + esc(feat.img) + '" alt="" loading="lazy" decoding="async">' : '') + '<b>' + esc(feat.title) + '</b><small>' + esc(feat.meta) + '</small><span class="btn btn--primary btn--sm">View event</span></a>'
+              : '<a class="mega__feat-card mega__feat-card--empty" href="/tickets"><span class="mega__ev-ico">' + icon('ticket') + '</span><b>Check ticket availability</b><small>Secure checkout, digital pass with its own QR code.</small><span class="btn btn--primary btn--sm">Buy tickets</span></a>') + '</aside>';
+  };
+  const servicesMenu = () => {
+    const svcs = [...document.querySelectorAll('.svc')].map((a) => ({ id: a.id, title: txt(a.querySelector('h3')), lead: txt(a.querySelector('.t-lead')) })).filter((x) => x.title);
+    return '<div class="mega__col"><h4>What we do</h4><ul class="mega__list">' +
+        svcs.map((x) => '<li><a href="#' + esc(x.id) + '">' + esc(x.title) + '</a></li>').join('') + '</ul></div>' +
+      '<div class="mega__col mega__col--wide"><h4>How it works</h4><div class="mega__evs">' +
+        [['Discover', 'Find your event', 'search'], ['Book', 'Choose your tickets', 'ticket'], ['Receive', 'Get your digital pass', 'qr'], ['Experience', 'Enjoy the moment', 'star']]
+          .map((x) => '<a class="mega__ev" href="#how-it-works"><span class="mega__ev-ico">' + icon(x[2]) + '</span><span><b>' + x[0] + '</b><small>' + x[1] + '</small></span></a>').join('') + '</div></div>' +
+      '<aside class="mega__feat"><h4>For organizers</h4><a class="mega__feat-card mega__feat-card--empty" href="#organizers"><span class="mega__ev-ico">' + icon('sliders') + '</span><b>One command center</b><small>Publish events, sell tickets, verify entry at the gate and follow your results.</small><span class="btn btn--primary btn--sm">See organizer tools</span></a></aside>';
+  };
+
+  const MENUS = { events: eventsMenu, services: servicesMenu };
+  const mega = document.createElement('div');
+  mega.className = 'mega'; mega.id = 'mega-menu'; mega.hidden = true;
+  nav.appendChild(mega);
+  let openKey = null, closeT = 0, trigger = null;
+  const open = (key, link) => {
+    clearTimeout(closeT);
+    if (openKey !== key) {
+      mega.innerHTML = '<div class="mega__inner">' + MENUS[key]() + '</div>';
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      trigger = link; link.setAttribute('aria-expanded', 'true');
+      openKey = key;
+    }
+    mega.hidden = false;
+    requestAnimationFrame(() => mega.classList.add('is-open'));
+    doc.classList.add('mega-open');
+  };
+  const close = () => {
+    clearTimeout(closeT);
+    mega.classList.remove('is-open'); doc.classList.remove('mega-open');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    closeT = setTimeout(() => { if (!mega.classList.contains('is-open')) { mega.hidden = true; openKey = null; trigger = null; } }, reduce.matches ? 0 : 220);
+  };
+  const later = () => { clearTimeout(closeT); closeT = setTimeout(close, 160); };
+
+  nav.querySelectorAll('.nav__link[data-tab]').forEach((a) => {
+    const key = a.dataset.tab;
+    if (!MENUS[key]) return;
+    a.setAttribute('aria-haspopup', 'true'); a.setAttribute('aria-expanded', 'false'); a.setAttribute('aria-controls', 'mega-menu');
+    a.classList.add('has-mega');
+    const li = a.closest('li');
+    li.addEventListener('mouseenter', () => { if (innerWidth > 720) open(key, a); });
+    li.addEventListener('mouseleave', later);
+    a.addEventListener('focus', () => { if (innerWidth > 720) open(key, a); });
+  });
+  /* other nav links close the menu as soon as the pointer reaches them */
+  nav.querySelectorAll('.nav__link:not(.has-mega), .nav__cta a, .brand').forEach((a) => a.addEventListener('mouseenter', close));
+  mega.addEventListener('mouseenter', () => clearTimeout(closeT));
+  mega.addEventListener('mouseleave', later);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && openKey) { const t = trigger; close(); if (t) t.focus({ preventScroll: true }); } });
+  addEventListener('scroll', () => { if (openKey) close(); }, { passive: true });
+  addEventListener('resize', () => { if (innerWidth <= 720) close(); });
+  document.addEventListener('focusin', (e) => { if (openKey && !e.target.closest('.nav')) close(); });
+  mega.addEventListener('click', (e) => {
+    const a = e.target.closest('a'); if (!a) return;
+    const f = a.dataset.filter;
+    close();
+    if (f) setTimeout(() => { const b = document.querySelector('.filter[data-filter="' + f.replace(/"/g, '') + '"]'); if (b) b.click(); }, 160);
+  });
+})();

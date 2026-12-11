@@ -388,7 +388,7 @@ void main(){
   const st = {
     W: 0, H: 0, dpr: 1, dprCap: null, minDpr: .7,
     anchors: [], planetAnchor: {},
-    scroll: 0, sNow: 0, ptrX: 0, ptrY: 0, ptrNX: 0, ptrNY: 0,
+    scroll: 0, sNow: 0, sCine: 0, vel: 0, ptrX: 0, ptrY: 0, ptrNX: 0, ptrNY: 0,
     t0: performance.now(), time: 0, last: 0, intro: reduce.matches ? 1 : 0,
     frames: 0, slow: 0, ready: false, running: false, lastScrollT: 0
   };
@@ -417,25 +417,36 @@ void main(){
     st.anchors.forEach((a, i) => { st.planetAnchor[a.id] = vis[i] || !vis.some(Boolean) ? a.y : 1e7; });   /* planets of hidden tabs stay off-screen */
   };
 
+  /* Hero: a smaller planet rising like a dome (about 60 % of the old radius) instead of a huge edge-to-edge horizon */
   const heroPose = () => {
     const { W, H } = st;
     const narrow = W <= NARROW;
-    const s = (narrow ? .19 : .34) * H;                       /* how much of the globe shows */
-    let R = (W * W / 4 + s * s) / (2 * s);
-    R = Math.max(R, narrow ? .72 * W : .95 * H);
-    return { x: .5, y: (H - s + R) / H, r: R / H, rot: .6, lx: 0 };
+    const s = (narrow ? .15 : .30) * H;                       /* how much of the globe shows above the bottom edge */
+    const R = narrow ? Math.max(.50 * W, (W * W / 4 + s * s) / (2 * s) * .62) : .78 * H;
+    return { x: .5, y: (H - s + R) / H, r: R / H, rot: .6, lx: 0, raw: true };
   };
+
+  /* Global size of the scroll-travelling planet. Side planets keep their centre; horizon poses (centre below the fold)
+     keep their top edge, so the arc still rises from the bottom, only smaller. */
+  const GLOBE_SCALE = .60;
+  const scaleKey = (k) => {
+    if (k.raw) return k;
+    const r = k.r * GLOBE_SCALE;
+    return { ...k, r, y: k.y > 1 ? k.y - k.r + r : k.y };
+  };
+  /* quintic ease: gentler start and stop than smoothstep, which is what makes a camera move read as "cinematic" */
+  const ease5 = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
   const poseAt = (scrollY_) => {
     const all = (st.W <= NARROW ? KEYS_NARROW : KEYS_WIDE).slice();
     all[0] = heroPose();
     const idx = st.idx && st.idx.length ? st.idx : all.map((_, i) => i);
-    const keys = idx.map((i) => all[i]), A = idx.map((i) => st.anchors[i]);
+    const keys = idx.map((i) => scaleKey(all[i])), A = idx.map((i) => st.anchors[i]);
     if (keys.length === 1) return keys[0];
     let i = 0;
     while (i < A.length - 1 && scrollY_ >= A[i + 1].y) i++;
     if (i >= A.length - 1) return keys[keys.length - 1];
-    const t = sm(Math.min(1, Math.max(0, (scrollY_ - A[i].y) / Math.max(1, A[i + 1].y - A[i].y))));
+    const t = ease5(Math.min(1, Math.max(0, (scrollY_ - A[i].y) / Math.max(1, A[i + 1].y - A[i].y))));
     const a = keys[i], b = keys[i + 1];
     return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), r: lerp(a.r, b.r, t), rot: lerp(a.rot, b.rot, t), lx: lerp(a.lx, b.lx, t) };
   };
@@ -459,16 +470,21 @@ void main(){
 
   const draw = () => {
     const { W, H, dpr } = st;
-    const pose = poseAt(st.sNow);
-    const intro = st.intro < 1 ? 1 - Math.pow(1 - st.intro, 3) : 1;
-    const R = pose.r * H * dpr;
-    const cx = (pose.x * W + st.ptrNX * -10) * dpr;
-    const cyTop = (pose.y + (1 - intro) * .22) * H + st.ptrNY * -6;
+    const pose = poseAt(st.sCine);
+    const intro = st.intro < 1 ? 1 - Math.pow(1 - st.intro, 5) : 1;   /* long ease-out: the planet rises slowly into frame */
+    /* ambient 'camera operator' motion: a slow float and a barely-there breathing, never repeating exactly */
+    const T = st.time;
+    const driftX = (Math.sin(T * .071) + .5 * Math.sin(T * .043 + 1.3)) * .0032 * W;
+    const driftY = (Math.cos(T * .057) + .5 * Math.sin(T * .031 + .7)) * .0045 * H;
+    const breathe = 1 + .008 * Math.sin(T * .09) + (1 - intro) * -.06;
+    const R = pose.r * H * dpr * breathe;
+    const cx = (pose.x * W + driftX + st.ptrNX * -22) * dpr;
+    const cyTop = (pose.y + (1 - intro) * .30) * H + driftY + st.ptrNY * -12;
     const cy = (H - cyTop) * dpr;
 
     gl.uniform2f(U.uRes, canvas.width, canvas.height);
     gl.uniform1f(U.uTime, st.time);
-    gl.uniform1f(U.uScroll, st.sNow);
+    gl.uniform1f(U.uScroll, st.sCine);
     gl.uniform1f(U.uIntro, intro);
     gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uQ, W <= NARROW ? 0 : 1);
@@ -483,7 +499,7 @@ void main(){
     for (const p of PLANETS) {
       const anchor = st.planetAnchor[p.sec] || 0;
       const o = (W <= NARROW && p.n) || p;
-      const sy = o.sy * H + (anchor - st.sNow) * p.f;
+      const sy = o.sy * H + (anchor - st.sCine) * p.f;
       const sx = o.x * W + st.ptrNX * 12 * p.f;
       const pr = p.r * H * (W <= NARROW ? .38 : 1);   /* phones: other planets are tiny */
       if (sy < -pr * 3 || sy > H + pr * 3) continue;
@@ -504,9 +520,9 @@ void main(){
     if (E && E.ready) {
       try {
         E.render({
-          W, H, dpr, time: st.time, scroll: st.sNow,
+          W, H, dpr, time: st.time, scroll: st.sCine, vel: st.vel,
           cx: cx / dpr, cy: cyTop, R: R / dpr,
-          rot: pose.rot, tilt: st.ptrNY * .05,
+          rot: pose.rot, tilt: st.ptrNY * .06 - Math.max(-.05, Math.min(.05, st.vel / 9000)), ptrX: st.ptrNX,
           light: [pose.lx === 0 ? L_BASE[0] : l[0], l[1], l[2]]
         });
       } catch (err) { console.warn('[scene] 3D Earth render failed, using built-in planet', err); E.ready = false; E.opaque = false; root.classList.remove('earth-ok'); }
@@ -522,20 +538,25 @@ void main(){
     if (!st.ready || document.hidden) return;
     const dt = Math.min(.05, (now - (st.last || now)) / 1000);
     const still = reduce.matches;
-    const moving = now - st.lastScrollT < 400 || Math.abs(st.scroll - st.sNow) > .5;
+    const moving = now - st.lastScrollT < 900 || Math.abs(st.scroll - st.sCine) > .5;
 
     /* idle: 30 fps is plenty for twinkle and spin; scrolling gets every frame */
     if (!still && !moving && dt < .031) { st.running = true; requestAnimationFrame(tick); return; }
     st.last = now;
 
-    if (still) { st.sNow = st.scroll; st.time = 2.0; }
+    if (still) { st.sNow = st.sCine = st.scroll; st.time = 2.0; }
     else {
       st.time += dt;
-      st.sNow += (st.scroll - st.sNow) * (1 - Math.pow(.0008, dt));
-      if (st.intro < 1) st.intro = Math.min(1, st.intro + dt / 2.6);
+      /* two chained easings (a slow follow, then a slower follow of that) give the glide an ease-in AND an ease-out,
+         like a dolly on a rail, instead of snapping to the scroll position */
+      st.sNow  += (st.scroll - st.sNow)  * (1 - Math.exp(-dt * 2.6));
+      const before = st.sCine;
+      st.sCine += (st.sNow - st.sCine) * (1 - Math.exp(-dt * 3.2));
+      st.vel += ((st.sCine - before) / Math.max(dt, .001) - st.vel) * (1 - Math.exp(-dt * 4));
+      if (st.intro < 1) st.intro = Math.min(1, st.intro + dt / 4.2);
     }
-    st.ptrNX += (st.ptrX - st.ptrNX) * (1 - Math.pow(.002, dt));
-    st.ptrNY += (st.ptrY - st.ptrNY) * (1 - Math.pow(.002, dt));
+    st.ptrNX += (st.ptrX - st.ptrNX) * (1 - Math.exp(-dt * 1.6));
+    st.ptrNY += (st.ptrY - st.ptrNY) * (1 - Math.exp(-dt * 1.6));
 
     draw();
 
@@ -548,7 +569,7 @@ void main(){
         }
       }
       request();
-    } else if (Math.abs(st.scroll - st.sNow) > .5) request();
+    } else if (Math.abs(st.scroll - st.sCine) > .5) request();
   };
 
   /* ---------- Events -------------------------------------------------- */
@@ -565,7 +586,7 @@ void main(){
   /* layout can shift while images/fonts settle: re-measure anchors */
   if ('ResizeObserver' in window) new ResizeObserver(() => { if (st.W) { measure(); request(); } }).observe(document.body);
   addEventListener('load', () => { if (st.W) { measure(); request(); } });
-  document.addEventListener('em:viewchange', () => { if (st.W) { st.scroll = st.sNow = scrollY; measure(); request(); } });
+  document.addEventListener('em:viewchange', () => { if (st.W) { st.scroll = st.sNow = st.sCine = scrollY; measure(); request(); } });
 
   /* ---------- Texture (requested after first paint) ------------------- */
   const start = (img, earthImg) => {
@@ -594,7 +615,7 @@ void main(){
     gl.uniform1f(U.uHasEarth, earthImg ? 1 : 0);
     gl.activeTexture(gl.TEXTURE0);
     resize(true);
-    st.scroll = st.sNow = scrollY;
+    st.scroll = st.sNow = st.sCine = scrollY;
     st.ready = true;
     draw();
     requestAnimationFrame(() => { root.classList.add('scene-ok', 'scene-ready'); request(); });

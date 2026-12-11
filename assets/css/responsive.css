@@ -90,3 +90,7 @@ html:not(.js) .nav__links li { opacity: 1; transform: none; }
 
 /* Stage 09: tabs are rendered server-side with `hidden`; make that work before/without JavaScript */
 main > [data-view][hidden] { display: none; }
+
+/* Stage 7 QA: the soft text halos (::before, inset -8%) used to poke 26-66px past the screen edge on phones and tablets, which made
+   mobile browsers zoom the page out and allowed a sideways drag. Clip them at the edge of <main>; vertical overflow is untouched. */
+main { overflow-x: clip; }
