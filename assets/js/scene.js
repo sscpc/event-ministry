@@ -465,38 +465,131 @@ void main(){
     measure();
   };
 
-  /* ---------- Earth in front of the highlighted words ------------------ */
-  /* The part of a word that falls inside the globe's outline is masked out, so the planet reads as passing in front of it.
-     The text itself is never changed: once the globe has moved on, the mask is removed completely. */
-  const BEHIND = '.hero .t-gradient, #home-intro .hl';
-  const PAD = 32;                                            /* room for the glow around the letters */
-  const MASK_PROPS = ['image', 'size', 'position', 'repeat', 'clip'];
-  const setMask = (el, values) => {
-    const key = values ? values[0] : '';
-    if ((el._emMask || '') === key) return;
-    el._emMask = key;
-    MASK_PROPS.forEach((p, i) => ['-webkit-mask-', 'mask-'].forEach((pre) => {
-      if (values) el.style.setProperty(pre + p, values[i]); else el.style.removeProperty(pre + p);
-    }));
-  };
-  const occlude = (disc) => {
-    const els = document.querySelectorAll(BEHIND);
-    if (!els.length) return;
-    const view = canvas.getBoundingClientRect();             /* canvas can differ from innerHeight while a phone URL bar moves */
-    const sx = view.width / st.W, sy = view.height / st.H;
-    els.forEach((el) => {
-      const b = disc && el.getBoundingClientRect();
-      if (!b || !b.width) { setMask(el, null); return; }
-      const x = view.left + disc.x * sx, y = view.top + disc.y * sy, rx = disc.r * sx, ry = disc.r * sy;
-      const nx = Math.max(b.left - PAD, Math.min(x, b.right + PAD)), ny = Math.max(b.top - PAD, Math.min(y, b.bottom + PAD));
-      if (Math.hypot((nx - x) / rx, (ny - y) / ry) >= 1) { setMask(el, null); return; }
-      const soft = 100 / disc.r;                             /* 1px anti-aliased edge */
-      setMask(el, [
-        `radial-gradient(ellipse ${rx.toFixed(1)}px ${ry.toFixed(1)}px at ${(x - b.left + PAD).toFixed(1)}px ${(y - b.top + PAD).toFixed(1)}px, transparent ${(100 - soft).toFixed(2)}%, #000 ${(100 + soft).toFixed(2)}%)`,
-        `calc(100% + ${PAD * 2}px) calc(100% + ${PAD * 2}px)`, `-${PAD}px -${PAD}px`, 'no-repeat', 'no-clip'
-      ]);
-    });
-  };
+  /* ---------- Earth in front of every highlighted word ------------------ */
+  /* One reusable system. It finds, by computed style, every piece of specially styled text on the page (gradient-filled text,
+     text with a transparent fill, outlined / stroked text, and the .hl outline words) and, every frame, cuts the part of each
+     word that lies inside the Earth's on-screen silhouette out of that word with a CSS mask. The planet therefore reads as a
+     solid object passing in front of the lettering, while ordinary solid-colour text (white copy, buttons, chips...) is never
+     touched. Nothing is hard-coded: no selectors, letters, coordinates or word lists. The text itself is never edited; once
+     the globe has moved on the mask is removed completely and the original word is back, untouched.
+       opt out of one element:  data-earth-ignore         force one element in:  data-earth-behind
+       debugging / reuse:       window.EMOcclude.{refresh(), update(disc|null), list()}                                      */
+  const Occlude = (() => {
+    const PAD = 32;                                          /* room for the glow / drop-shadow around the letters (px) */
+    const EDGE = 1.5;                                        /* px: text is fully hidden at the silhouette and back to full strength 1.5px outside it */
+    const MASK_PROPS = ['image', 'size', 'position', 'repeat', 'clip'];
+    const canMask = !!(window.CSS && CSS.supports && (CSS.supports('mask-image', 'linear-gradient(#000,#000)') || CSS.supports('-webkit-mask-image', 'linear-gradient(#000,#000)')));
+    const scope = () => document.querySelector('main') || document.body;
+    let tracked = [];                                        /* highlighted elements, outermost only */
+    let timer = 0, observer = null;
+
+    const clear = (el) => {
+      if (!el._emMask) return;
+      el._emMask = '';
+      MASK_PROPS.forEach((p) => ['-webkit-mask-', 'mask-'].forEach((pre) => el.style.removeProperty(pre + p)));
+    };
+    const apply = (el, v) => {
+      const key = v.join('\u0001');
+      if (el._emMask === key) return;
+      el._emMask = key;
+      MASK_PROPS.forEach((p, i) => ['-webkit-mask-', 'mask-'].forEach((pre) => el.style.setProperty(pre + p, v[i])));
+    };
+
+    /* ---- detection: which elements carry highlighted typography? ---- */
+    const clearFill = (c) => !c || c === 'transparent' || /^rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*0(\.0+)?\s*\)$/.test(c) || /^rgba?\([^)]*\/\s*0(\.0+)?%?\s*\)$/.test(c);
+    const highlighted = (el, cs) => {
+      if (el.hasAttribute('data-earth-ignore')) return false;
+      if (el.hasAttribute('data-earth-behind')) return true;
+      if (/(^|\s)text(\s|$)/.test(cs.webkitBackgroundClip || cs.backgroundClip || '')) return true;   /* gradient / image filled text */
+      if (parseFloat(cs.webkitTextStrokeWidth) > 0) return true;                                      /* outlined / stroked text */
+      if (clearFill(cs.webkitTextFillColor)) return true;                                             /* see-through fill (outline words, gradient from a filter) */
+      return false;
+    };
+    const scan = () => {
+      timer = 0;
+      const root0 = scope(), found = new Set(), memo = new Map();
+      const test = (el) => { if (!memo.has(el)) memo.set(el, highlighted(el, getComputedStyle(el))); return memo.get(el); };
+      const walker = document.createTreeWalker(root0, NodeFilter.SHOW_TEXT, {
+        acceptNode: (n) => {
+          if (!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          const p = n.parentElement;
+          return !p || p.closest('svg, script, style, noscript, template') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      let n;
+      while ((n = walker.nextNode())) {
+        let el = n.parentElement, top = null;
+        for (; el && el !== root0.parentElement; el = el.parentElement) { if (test(el)) top = el; else if (top) break; }
+        if (top) found.add(top);
+      }
+      /* an element never needs its own mask when an ancestor already carries one */
+      tracked = [...found].filter((e) => { for (let a = e.parentElement; a; a = a.parentElement) if (found.has(a)) return false; return true; });
+      for (const e of found) if (!tracked.includes(e)) clear(e);
+      if (last) update(last);
+    };
+    const refresh = () => { if (!timer) timer = setTimeout(scan, 120); };
+
+    /* ---- per frame: cut the globe's silhouette out of every highlighted word ---- */
+    let last = null;                                         /* last disc, so a rescan can repaint at once */
+    const update = (disc) => {
+      last = disc || null;
+      if (!canMask || !tracked.length) return;
+      const view = canvas.getBoundingClientRect();           /* canvas can differ from innerHeight while a phone URL bar moves */
+      const kx = view.width / (st.W || 1), ky = view.height / (st.H || 1);
+      const cx = disc ? view.left + disc.x * kx : 0, cy = disc ? view.top + disc.y * ky : 0, cr = disc ? disc.r * Math.min(kx, ky) : 0;
+
+      /* 1 - read every box first (no writes in between), 2 - then write the masks */
+      const jobs = [];
+      for (const el of tracked) {
+        if (!disc || !el.isConnected) { jobs.push([el, null]); continue; }
+        const b = el.getBoundingClientRect();
+        if (!b.width || !b.height) { jobs.push([el, null]); continue; }
+        const nx = Math.max(b.left - PAD, Math.min(cx, b.right + PAD)), ny = Math.max(b.top - PAD, Math.min(cy, b.bottom + PAD));
+        if (Math.hypot(nx - cx, ny - cy) >= cr) { jobs.push([el, null]); continue; }   /* globe nowhere near this word: leave it alone */
+        const frags = [...el.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+        jobs.push([el, frags.length ? frags : null, b]);
+      }
+      for (const [el, frags, b] of jobs) {
+        if (!frags) { clear(el); continue; }
+        /* ancestors may scale the word (entrance animations): convert screen px into the element's own px */
+        const ox = el.offsetWidth, oy = el.offsetHeight;
+        const sx = frags.length === 1 && ox > 0 ? b.width / ox : 1, sy = frags.length === 1 && oy > 0 ? b.height / oy : 1;
+        const rx = cr / sx, ry = cr / sy, e0 = EDGE / sx;
+        const pct = (rx / (rx + e0) * 100).toFixed(3);   /* fully hidden up to the silhouette, full strength EDGE px outside it */
+        const img = [], size = [], pos = [];
+        let shift = 0;                                       /* wrapped words: the browser lays the line fragments end to end */
+        frags.forEach((r, i) => {
+          const padL = i === 0 ? PAD : 0, padR = i === frags.length - 1 ? PAD : 0;
+          const w = r.width / sx, h = r.height / sy;
+          const gx = (cx - r.left) / sx + padL, gy = (cy - r.top) / sy + PAD;
+          img.push(`radial-gradient(ellipse ${(rx + e0).toFixed(2)}px ${(ry + EDGE / sy).toFixed(2)}px at ${gx.toFixed(2)}px ${gy.toFixed(2)}px, transparent ${pct}%, #000 100%)`);
+          size.push(`${(w + padL + padR).toFixed(2)}px ${(h + PAD * 2).toFixed(2)}px`);
+          pos.push(`${(shift - padL).toFixed(2)}px -${PAD}px`);
+          shift += w;
+        });
+        apply(el, [img.join(','), size.join(','), pos.join(','), 'no-repeat', 'no-clip']);
+      }
+    };
+
+    /* ---- keep the list current: DOM edits (CMS text, tab switches), fonts, breakpoints ---- */
+    const init = () => {
+      scan();
+      if ('MutationObserver' in window) {
+        observer = new MutationObserver(refresh);
+        observer.observe(scope(), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-earth-behind', 'data-earth-ignore'] });
+      }
+      addEventListener('resize', refresh);
+      addEventListener('load', refresh);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+      document.addEventListener('em:viewchange', refresh);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
+
+    const api = { refresh, update, list: () => tracked.slice() };
+    window.EMOcclude = api;
+    return api;
+  })();
+  const occlude = (disc) => Occlude.update(disc);
 
   /* ---------- Frame --------------------------------------------------- */
   const sArr = new Float32Array(16), s2Arr = new Float32Array(16);

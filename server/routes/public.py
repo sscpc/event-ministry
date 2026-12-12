@@ -151,7 +151,11 @@ def checkout(slug):
         for m in err.errors:
             flash(m)
         return redirect(url_for("public.event_tickets", slug=slug))
-    return _render_checkout(e, quote)
+    form = {}
+    if g.customer:                                                      # signed-in visitors: details pre-filled, still editable
+        c = g.customer
+        form = {"buyer_name": c["name"], "buyer_email": c["email"], "buyer_email2": c["email"], "buyer_phone": c["phone"]}
+    return _render_checkout(e, quote, form=form)
 
 
 def _collect_buyer_and_attendees(quote, form):
@@ -210,6 +214,10 @@ def checkout_post(slug):
     if errors:
         return _render_checkout(e, quote, errors, request.form, 422)
     idem = _idem(slug)
+    if g.customer:
+        buyer["customer_id"] = g.customer["id"]
+        if not g.customer["phone"]:
+            g.db.execute("UPDATE customers SET phone=? WHERE id=?", (buyer["phone"], g.customer["id"]))   # remember it for next time
     try:
         order, created = orders_mod.create_order(g.db, g.cfg, e, quote, buyer, att, idem, request.remote_addr)
     except OrderError as err:
@@ -250,6 +258,8 @@ def _authorised_order(public_id):
         _grant(order)
         return order
     if public_id in session.get("orders", []):
+        return order
+    if g.get("customer") and order["customer_id"] == g.customer["id"]:      # signed-in owner
         return order
     abort(404)                                                       # do not reveal whether the order exists
 

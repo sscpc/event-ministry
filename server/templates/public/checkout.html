@@ -8,6 +8,8 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       {% if errors %}<div class="tk-error" role="alert"><b>Please fix the following:</b>{% for m in errors %}<p>{{ m }}</p>{% endfor %}</div>{% endif %}
       {% if not payments_enabled %}<div class="tk-error" role="alert"><b>Online payment is not switched on yet.</b> You can review your selection, but an order cannot be placed until the payment provider is connected.</div>{% endif %}
+      {% if g.customer %}<p class="tk-small tk-muted">Signed in as <b>{{ g.customer.email }}</b>. This order will appear under <a href="/account">My account</a>.</p>
+      {% else %}<p class="tk-small tk-muted"><a href="/account/login?next={{ request.path|urlencode }}">Sign in</a> or <a href="/account/signup?next={{ request.path|urlencode }}">create an account</a> to fill this in for you and keep your tickets in one place, or just continue as a guest.</p>{% endif %}
       <h2 class="tk-h2">Your details</h2>
       <div class="form__row"><label class="field"><span>Full name</span><input name="buyer_name" value="{{ form.get('buyer_name','') }}" autocomplete="name" required maxlength="100"></label>
       <label class="field"><span>Phone</span><input name="buyer_phone" type="tel" value="{{ form.get('buyer_phone','') }}" autocomplete="tel" required></label></div>

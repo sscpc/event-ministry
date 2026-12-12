@@ -193,10 +193,10 @@ COMMON_PASSWORDS = {w for w in """password passw0rd p@ssw0rd welcome qwerty letm
 abc123 123456 12345678 123456789 1234567890 qwertyuiop eventministry eventministry1 changeme trustno1 sunshine princess""".split()}
 
 
-def password_problem(pw: str, email: str = ""):
+def password_problem(pw: str, email: str = "", min_len: int = 12):
     """Length matters more than complexity (NIST SP 800-63B): 12+ characters, not a well-known password, not the email."""
-    if len(pw) < 12:
-        return "Use at least 12 characters."
+    if len(pw) < min_len:
+        return f"Use at least {min_len} characters."
     if len(pw) > 128:
         return "Use at most 128 characters."
     if pw.lower() == pw or pw.upper() == pw or not re.search(r"\d", pw):
@@ -304,8 +304,8 @@ def csv_safe(v):
 # ---------------------------------------------------------------- headers
 # Never to be indexed (also Disallowed in robots.txt). /tickets and /tickets/<slug> are public and indexable;
 # only the cart/checkout steps below them are private.
-PRIVATE_RE = re.compile(r"^/(admin|orders|v/|webhooks|tickets/[^/]+/(select|checkout))")
-SENSITIVE_PREFIXES = ("/tickets", "/orders", "/admin", "/v/", "/webhooks")       # never cached: carry carts, order links, staff data
+PRIVATE_RE = re.compile(r"^/(admin|account|orders|v/|webhooks|tickets/[^/]+/(select|checkout))")
+SENSITIVE_PREFIXES = ("/tickets", "/orders", "/account", "/admin", "/v/", "/webhooks")       # never cached: carry carts, order links, staff data
 STRICT_CSP_PREFIXES = SENSITIVE_PREFIXES + ("/privacy", "/terms", "/refund-policy", "/cookies")   # pages built from our own templates: no inline script at all
 PERMISSIONS_POLICY = "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"   # camera: the gate scanner
 

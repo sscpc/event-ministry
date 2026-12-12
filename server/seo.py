@@ -313,7 +313,7 @@ def robots_txt(cfg):
     return "\n".join([
         "# Event Ministry - public pages are crawlable; private areas are not.",
         "User-agent: *", "Allow: /", "Allow: /assets/", "Allow: /media/posters/",
-        "Disallow: /admin", "Disallow: /orders", "Disallow: /v/", "Disallow: /webhooks/",
+        "Disallow: /admin", "Disallow: /account", "Disallow: /orders", "Disallow: /v/", "Disallow: /webhooks/",
         "Disallow: /tickets/*/select", "Disallow: /tickets/*/checkout", "",
         f"Sitemap: {cfg.base_url}/sitemap.xml", ""])
 

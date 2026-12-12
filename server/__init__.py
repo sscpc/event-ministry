@@ -10,7 +10,9 @@ import secrets
 from datetime import timedelta
 from pathlib import Path
 
+from datetime import datetime, timezone
 from flask import Flask, Response, abort, g, make_response, redirect, render_template, request, send_from_directory
+from flask.sessions import SecureCookieSessionInterface
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -21,6 +23,7 @@ from .payments import active_gateway
 from .util import fmt_money, nice_date, utc_to_local_text
 from . import delivery, seo
 from .modules.ticket_config import public_events
+from .modules import customers as customers_mod
 
 SITE_FILES = {"events.html", "design-system.html"}
 
@@ -42,6 +45,14 @@ def _lock_down_files(cfg):
                 pass
 
 
+class _Sessions(SecureCookieSessionInterface):
+    """Visitors who tick "Keep me signed in" get a 30-day cookie; everyone else keeps the normal short one."""
+    def get_expiration_time(self, app, session):
+        if session.permanent and session.get("crem"):
+            return datetime.now(timezone.utc) + timedelta(days=30)
+        return super().get_expiration_time(app, session)
+
+
 def create_app(overrides: dict = None):
     cfg = Config()
     for k, v in (overrides or {}).items():
@@ -59,6 +70,7 @@ def create_app(overrides: dict = None):
                       MAX_CONTENT_LENGTH=cfg.max_poster_bytes + 512 * 1024, TEMPLATES_AUTO_RELOAD=False)
     if cfg.trust_proxy:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+    app.session_interface = _Sessions()
     app.extensions["em_cfg"] = cfg
 
     init = DB(cfg.db_path)
@@ -74,8 +86,10 @@ def create_app(overrides: dict = None):
         g.db = DB(cfg.db_path)
         if (request.endpoint or "").startswith("site_") or request.endpoint in ("robots", "sitemap"):
             g.user = None                      # marketing pages, sitemap, robots: no cookie, no "Vary: Cookie" -> CDN/browser cacheable
+            g.customer = None
         else:
             security.load_user()
+            customers_mod.load()
             session_permanent()
         if request.path.startswith("/admin/finance"):
             request.max_content_length = 10 * 1024 * 1024         # receipts and invoices (8 MB per file)
@@ -113,7 +127,7 @@ def create_app(overrides: dict = None):
             return redirect("/admin/account/2fa")
         return None
 
-    MAINT_OPEN = ("/admin", "/webhooks", "/orders", "/v/", "/assets/", "/ticketing-static/", "/media/", "/robots.txt")
+    MAINT_OPEN = ("/admin", "/webhooks", "/orders", "/account", "/v/", "/assets/", "/ticketing-static/", "/media/", "/robots.txt")
 
     def _maintenance():
         """Maintenance mode: visitors get a 503 'back soon' page. Admin, payment webhooks, existing orders, ticket checks and files stay up."""
@@ -206,8 +220,9 @@ def create_app(overrides: dict = None):
     def site_assets(p):
         return send_from_directory(cfg.root / "assets", p)
 
-    from .routes import admin, public, webhooks
+    from .routes import admin, customer, public, webhooks
     app.register_blueprint(public.bp)
+    app.register_blueprint(customer.bp)
     app.register_blueprint(webhooks.bp)
     app.register_blueprint(admin.bp, url_prefix="/admin")
 

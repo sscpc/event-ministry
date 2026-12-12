@@ -301,7 +301,25 @@ def _v8(db):
       budget TEXT NOT NULL DEFAULT '', message TEXT NOT NULL)""")
 
 
-MIGRATIONS = [(1, SCHEMA_V1), (2, SCHEMA_V2), (3, _v3), (4, _v4), (5, _v5), (6, SCHEMA_V6), (7, _v7), (8, _v8)]
+SCHEMA_V9 = """
+-- Visitor (ticket buyer) accounts. Kept completely separate from staff `users`: a customer can never reach /admin.
+CREATE TABLE customers (
+  id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '',
+  password_hash TEXT NOT NULL, email_verified_at TEXT, active INTEGER NOT NULL DEFAULT 1,
+  failed_logins INTEGER NOT NULL DEFAULT 0, locked_until TEXT,
+  consent_at TEXT, consent_version TEXT, created_at TEXT NOT NULL, last_login_at TEXT
+);
+-- one-time links for email verification and password reset; only a hash of the token is stored
+CREATE TABLE customer_tokens (
+  id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+  purpose TEXT NOT NULL CHECK (purpose IN ('verify','reset')), token_hash TEXT NOT NULL UNIQUE,
+  expires_at TEXT NOT NULL, used_at TEXT, created_at TEXT NOT NULL
+);
+ALTER TABLE orders ADD COLUMN customer_id INTEGER REFERENCES customers(id) ON DELETE SET NULL;
+CREATE INDEX idx_orders_customer ON orders(customer_id);
+"""
+
+MIGRATIONS = [(1, SCHEMA_V1), (2, SCHEMA_V2), (3, _v3), (4, _v4), (5, _v5), (6, SCHEMA_V6), (7, _v7), (8, _v8), (9, SCHEMA_V9)]
 
 
 def utcnow() -> str:

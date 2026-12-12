@@ -56,7 +56,7 @@
     const m = last.nodeValue.match(/^([\s\S]*?)(\S+?)([.!?,]*)(\s*)$/);
     if (!m) return;
     const span = document.createElement('span');
-    span.className = 'hl'; span.textContent = m[2];
+    span.className = 'hl'; span.setAttribute('data-earth-behind', ''); span.textContent = m[2];
     const frag = document.createDocumentFragment();
     if (m[1]) frag.append(document.createTextNode(m[1]));
     frag.append(span);

@@ -39,6 +39,8 @@ def export_subject(db, email):
                          "status": t["status"], "checked_in_at": t["redeemed_at"]} for t in db.all("SELECT * FROM tickets WHERE order_id=? ORDER BY id", (o["id"],))]})
     for r in db.all("SELECT kind,subject,status,created_at,sent_at FROM email_outbox WHERE lower(to_email)=? ORDER BY id", (email,)):
         out["queued_emails"].append(dict(r))
+    acct = db.one("SELECT name,email,phone,email_verified_at,consent_at,consent_version,created_at,last_login_at FROM customers WHERE lower(email)=?", (email,))
+    out["customer_account"] = dict(acct) if acct else None
     out["inquiries"] = [dict(r) for r in db.all("SELECT * FROM inquiries WHERE lower(email)=? ORDER BY id", (email,))]
     return out
 
@@ -64,6 +66,7 @@ def erase_subject(db, email, by="system"):
     done, skipped, tickets = [], [], 0
     with db.tx():
         db.execute("DELETE FROM inquiries WHERE lower(email)=?", (email,))
+        db.execute("DELETE FROM customers WHERE lower(email)=?", (email,))           # visitor account (orders keep only the anonymised record)
         for o in find_orders(db, email):
             if o["anonymised_at"]:
                 continue

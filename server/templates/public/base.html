@@ -21,6 +21,7 @@
     <li><a class="nav__link" href="/">Home</a></li>
     <li><a class="nav__link" href="/tickets" {% if request.path.startswith('/tickets') %}aria-current="page"{% endif %}>Tickets</a></li>
     <li><a class="nav__link" href="/orders/lookup" {% if request.path.startswith('/orders') %}aria-current="page"{% endif %}>My tickets</a></li>
+    <li>{% if g.customer %}<a class="nav__link" href="/account" {% if request.path.startswith('/account') %}aria-current="page"{% endif %}>My account</a>{% else %}<a class="nav__link" href="/account/login" {% if request.path.startswith('/account') %}aria-current="page"{% endif %}>Sign in</a>{% endif %}</li>
     <li class="nav__cta"><a class="btn btn--primary btn--sm" href="/#contact">Contact Us</a></li>
   </ul></nav></div>
 </div></header>

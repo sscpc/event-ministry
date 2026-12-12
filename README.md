@@ -198,3 +198,11 @@ Read this section first when reviewing; the full report was delivered with this 
 **Housekeeping you may want to do:** `files/`, `server/server/`, `archive/` and `server/__pycache__/` are superseded or generated and are not used by the app; they were left untouched.
 
 Run: `python3 -m pytest -q` (196 tests), `python3 tools/seo_audit.py http://127.0.0.1:5000`.
+
+
+## Earth in front of highlighted text
+`assets/js/scene.js` (`Occlude`) finds every gradient-filled, outlined or see-through-fill word by computed style and masks the part inside the Earth's silhouette each frame. Ordinary solid-colour text is never touched. Opt out one element with `data-earth-ignore`, force one in with `data-earth-behind`. Run `python3 tools/build_assets.py` after editing.
+
+
+## Flat style and diagrams
+`assets/css/refine.css` applies the clean-design checklist to the single-page site (scoped to `html.js-tabs`): no gradients, shadows, borders, dividers, pills, eyebrow labels, all-caps, numbered steps or headline full stops. It also holds the diagram styles, and each part of the page gets its own simple visual instead of one repeated chart: big editorial type (home steps), a notched ticket strip (how it works), a rising staircase (our process), two lanes (`.lanes`, who does what), a countdown ring (`.hold`), a progress bar (`.life`) and a two-outcome split (`.gate`). They live in the `#flows` section. Highlighted words are solid brand colour and carry `data-earth-behind`, so the Earth effect still applies. To undo the flat style, remove `"refine"` from `CSS` in `tools/build_assets.py` and rebuild.

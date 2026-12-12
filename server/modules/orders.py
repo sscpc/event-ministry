@@ -47,11 +47,11 @@ def create_order(db, cfg, event, quote, buyer: dict, attendees: dict, idem_key: 
         public_id = "EMO-" + random_id(8)
         oid = db.execute(
             """INSERT INTO orders (public_id,event_id,buyer_name,buyer_email,buyer_phone,status,currency,subtotal_minor,fee_minor,
-               total_minor,access_token,idempotency_key,reserved_until,created_at,ip,consent_at,consent_version) VALUES (?,?,?,?,?,'pending_payment',?,?,?,?,?,?,?,?,?,?,?)""",
+               total_minor,access_token,idempotency_key,reserved_until,created_at,ip,consent_at,consent_version,customer_id) VALUES (?,?,?,?,?,'pending_payment',?,?,?,?,?,?,?,?,?,?,?,?)""",
             (public_id, event["id"], buyer["name"], buyer["email"], buyer["phone"], quote.currency, quote.subtotal_minor,
              quote.fee_minor, quote.total_minor, secrets.token_urlsafe(24), idem_key,
              _in_minutes(cfg.reservation_minutes), now, ip,
-             now if buyer.get("consent") else None, legal.LEGAL_VERSION if buyer.get("consent") else None)).lastrowid
+             now if buyer.get("consent") else None, legal.LEGAL_VERSION if buyer.get("consent") else None, buyer.get("customer_id"))).lastrowid
         for ln in quote.lines:
             iid = db.execute("INSERT INTO order_items (order_id,category_id,category_name,unit_price_minor,quantity,line_total_minor) VALUES (?,?,?,?,?,?)",
                              (oid, ln.category_id, ln.name, ln.unit_price_minor, ln.quantity, ln.line_total_minor)).lastrowid

@@ -578,7 +578,7 @@
   -webkit-background-clip: text !important; background-clip: text !important;
   color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 0; paint-order: normal;
   text-shadow: none !important;
-  filter: url(#em-outline) drop-shadow(0 0 9px rgba(79,224,214,.35));
+  filter: drop-shadow(0 0 9px rgba(79,224,214,.35));   /* solid gradient letters (the outline-only #em-outline filter is no longer applied) */
 }
 
 /* Ticket: cursor-reactive layers */
