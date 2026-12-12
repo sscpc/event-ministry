@@ -585,7 +585,14 @@ void main(){
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 
-    const api = { refresh, update, list: () => tracked.slice() };
+    /* is this screen point currently covered by the globe? (used by the cursor) */
+    const hit = (x, y) => {
+      if (!last) return false;
+      const v = canvas.getBoundingClientRect(), kx = v.width / (st.W || 1), ky = v.height / (st.H || 1);
+      return Math.hypot(x - v.left - last.x * kx, y - v.top - last.y * ky) <= last.r * Math.min(kx, ky);
+    };
+
+    const api = { refresh, update, hit, list: () => tracked.slice() };
     window.EMOcclude = api;
     return api;
   })();

@@ -165,3 +165,17 @@ html.js-tabs {
 .js-tabs .gate__qr { flex: 0 0 auto; width: 8.5rem; height: 8.5rem; fill: var(--text-1); }
 .js-tabs .gate__out { flex: 1 1 20rem; display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; max-width: 36rem; }
 @media (max-width: 520px) { .js-tabs .gate__out { grid-template-columns: 1fr; } }
+
+/* ---- events and services pages: no dark rectangles behind the content ---- */
+.js-tabs [data-view="events"] :is(.card, .notice), .js-tabs .svc { background: none !important; }
+.js-tabs [data-view="events"] .card { padding-inline: 0; }
+.js-tabs [data-view="events"] .notice { padding: 0; text-align: center; }
+.js-tabs [data-view="events"] .notice a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: .25em; }
+.js-tabs .svc .btn--secondary { color: var(--text-1) !important; }
+
+/* ---- notices are plain text everywhere, not dark strips ---- */
+.js-tabs .notice { background: none !important; padding-inline: 0; }
+/* ---- readable buttons inside cards and panels ---- */
+.js-tabs .btn--primary { color: #fff !important; }
+.js-tabs :is(.btn--secondary, .btn--outline, .btn--ghost, .btn--glass) { color: #fff !important; background: #21422f !important; }
+.js-tabs :is(.btn--secondary, .btn--outline, .btn--ghost, .btn--glass):hover { background: #2b573e !important; }

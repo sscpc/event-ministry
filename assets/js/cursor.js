@@ -20,6 +20,7 @@
 
   const state = (t) => {
     if (!t || !t.closest || t.closest(FIELD)) { de.classList.remove('em-link', 'em-text', 'em-labelled'); de.classList.toggle('em-in', false); return; }
+    de.classList.toggle('em-behind', !!t.closest('.hl, .t-gradient, [data-earth-behind]'));   /* lettering the globe can cover */
     const a = t.closest(LINK), tx = !a && t.closest(TEXT);
     de.classList.toggle('em-link', !!a);
     de.classList.toggle('em-text', !!tx);
@@ -36,6 +37,8 @@
   const loop = () => {
     const k = reduce.matches ? 1 : (touch ? .45 : .16);
     rx += (x - rx) * k; ry += (y - ry) * k;
+    /* checked every frame: the globe moves while the pointer stays still */
+    de.classList.toggle('em-planet', !!(window.EMOcclude && window.EMOcclude.hit && window.EMOcclude.hit(x, y)));
     dot.style.transform = 'translate(' + x + 'px,' + y + 'px)';
     ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)';
     raf = (Math.abs(x - rx) > .1 || Math.abs(y - ry) > .1 || de.classList.contains('em-in')) ? requestAnimationFrame(loop) : 0;
