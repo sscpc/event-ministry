@@ -1,0 +1,55 @@
+{% extends "public/base.html" %}{% from "public/_au.html" import ico, pw, txt %}
+{% block fulltitle %}{{ 'Create account' if mode == 'signup' else 'Sign in' }} — Event Ministry{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('/ticketing-static/account.css') }}"><script src="{{ asset('/ticketing-static/account.js') }}" defer></script>{% endblock %}
+{% block content %}
+{% set nq = ('?next=' ~ next|urlencode) if next else '' %}
+<section class="au-page" id="au-page"><canvas class="au-confetti" id="au-confetti" aria-hidden="true"></canvas>
+<div class="au-card" id="au-card" data-mode="{{ mode }}"><span class="au-shard au-shard--tl" aria-hidden="true"></span><span class="au-shard au-shard--br" aria-hidden="true"></span><div class="au-card__in">
+
+  <div class="au-face" data-face="login" {% if mode != 'login' %}hidden{% endif %}>
+    <h1 class="au-title">Welcome <em>back</em></h1>
+    <p class="au-sub">Sign in to see your tickets and check out faster.</p>
+    {% if error and mode == 'login' %}<div class="tk-error" role="alert"><p>{{ error }}</p></div>{% endif %}
+    <form class="au-face" style="animation:none" method="post" action="/account/login" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ next }}">
+      {{ txt('email', 'Email address', 'mail', 'email', 'username', form.get('email','') if mode == 'login' else '', 'name@domain.com') }}
+      {{ pw('password', 'Password', 'current-password') }}
+      <div class="au-between"><label class="au-check"><input type="checkbox" name="remember" value="1"> Keep me signed in</label><a href="/account/forgot">Forgot password?</a></div>
+      <button class="btn btn--primary btn--lg au-submit" type="submit"><span class="au-submit__label">Sign in</span></button>
+    </form>
+    <p class="au-switch">Don’t have an account? <a href="/account/signup{{ nq }}" data-flip="signup">Sign up</a></p>
+  </div>
+
+  <div class="au-face" data-face="signup" {% if mode != 'signup' %}hidden{% endif %}>
+    <h1 class="au-title">Create <em>account</em></h1>
+    <p class="au-sub">Keep every ticket in one place and skip retyping your details.</p>
+    {% if error and mode == 'signup' %}<div class="tk-error" role="alert"><p>{{ error }}</p></div>{% endif %}
+    <form class="au-face" style="animation:none" method="post" action="/account/signup" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ next }}">
+      {{ txt('name', 'Full name', 'user', 'text', 'name', form.get('name','') if mode == 'signup' else '', 'Your full name') }}
+      {{ txt('email', 'Email address', 'mail', 'email', 'email', form.get('email','') if mode == 'signup' else '', 'name@domain.com') }}
+      <div class="au-row">{{ pw('password', 'Password', 'new-password') }}{{ pw('confirm', 'Confirm password', 'new-password') }}</div>
+      <div class="au-meter" data-meter aria-live="polite">
+        <div class="au-meter__bar" role="progressbar" aria-label="Password strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <p class="au-meter__label" data-meter-label>{{ PW_HINT }}</p>
+        <ul class="au-rules">
+          <li data-rule="len">At least 8 characters</li><li data-rule="lower">A lower case letter</li>
+          <li data-rule="upper">An upper case letter</li><li data-rule="num">A number</li><li data-rule="match">Both passwords match</li>
+        </ul>
+      </div>
+      <label class="au-check au-check--top"><input type="checkbox" name="agree" value="1" required><span>I agree to the <a href="/terms" target="_blank" rel="noopener">terms</a> and have read the <a href="/privacy" target="_blank" rel="noopener">privacy notice</a>.</span></label>
+      <button class="btn btn--primary btn--lg au-submit" type="submit"><span class="au-submit__label">Create account</span></button>
+    </form>
+    <p class="au-switch">Already have an account? <a href="/account/login{{ nq }}" data-flip="login">Sign in</a></p>
+  </div>
+
+  <div class="au-face au-done" data-face="done" hidden aria-live="polite">
+    <span class="au-avatar" aria-hidden="true"><b data-done-initial></b><i class="au-avatar__tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-6.5"/></svg></i></span>
+    <h2 class="au-title">Hi <em data-done-name></em></h2>
+    <p class="au-sub" data-done-text style="margin:0">You’re in.</p>
+    <div class="au-done__actions"><a class="btn btn--primary btn--sm" data-done-continue href="/account">Continue</a><a class="btn btn--secondary btn--sm" href="/tickets">Browse tickets</a></div>
+  </div>
+
+  {% if next and next.startswith('/tickets') %}<p class="au-guest" style="margin-top:var(--space-4)">No account needed to buy: <a href="{{ next }}">continue as a guest</a>.</p>{% endif %}
+</div></div></section>
+{% endblock %}

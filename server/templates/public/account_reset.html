@@ -1,0 +1,9 @@
+{% extends "public/base.html" %}{% from "public/_au.html" import pw %}{% block title %}Choose a new password{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('/ticketing-static/account.css') }}"><script src="{{ asset('/ticketing-static/account.js') }}" defer></script>{% endblock %}
+{% block content %}<section class="au-page"><div class="au-card"><span class="au-shard au-shard--tl" aria-hidden="true"></span><span class="au-shard au-shard--br" aria-hidden="true"></span><div class="au-card__in"><div class="au-face">
+<h1 class="au-title">New <em>password</em></h1><p class="au-sub">{{ PW_HINT }}</p>
+{% if error %}<div class="tk-error" role="alert"><p>{{ error }}</p></div>{% endif %}
+<form class="au-face" style="animation:none" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{{ pw('password', 'New password', 'new-password') }}{{ pw('confirm', 'Confirm password', 'new-password') }}
+<button class="btn btn--primary btn--lg" type="submit">Change password</button></form>
+</div></div></div></section>{% endblock %}

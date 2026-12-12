@@ -1,0 +1,167 @@
+/* ==========================================================================
+   EVENT MINISTRY - CLEAN, FLAT STYLE  (assets/css/refine.css)
+   Applies the "does not look AI-generated" checklist to the single-page site (everything is scoped to html.js-tabs, so the
+   ticketing / account pages are untouched). To go back to the previous look, remove "refine" from CSS in tools/build_assets.py.
+     no gradients · no shadows or glows · no bordered boxes · no dividers · no pills or tags · no eyebrow labels
+     no all-caps · no negative letter-spacing · no numbered sections · no full stops in headings · simple diagrams only
+   ========================================================================== */
+html.js-tabs {
+  --tracking-display: 0; --tracking-title: 0;
+  --flat-1: #0d1511; --flat-2: #121c17; --flat-3: #17241d;
+}
+/* ---- type: normal case, normal spacing ---- */
+.js-tabs :is(h1, h2, h3, h4, h5, .t-display, .t-label, .btn, .nav__link, .footer__title, .filter, .step__label, .stub__lab) { letter-spacing: 0; }
+.js-tabs :not(svg, svg *) { text-transform: none !important; }
+/* ---- no eyebrow labels; the hero strap line is plain text ---- */
+.js-tabs .eyebrow { display: none; }
+.js-tabs .hero__foot .t-label { padding: 0; background: none; border-radius: 0; font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); }
+/* ---- no pills / tags: keyword chips become plain words ---- */
+.js-tabs .chips { gap: .25rem 1.6rem; }
+.js-tabs .chip, .js-tabs .hero__foot .chip { padding: 0; background: none; border: 0; border-radius: 0; color: var(--text-2); font-weight: 500; }
+.js-tabs .badge-live { padding: 0; background: none; border: 0; border-radius: 0; color: var(--accent); font-weight: 600; }
+.js-tabs .btn { border-radius: 12px; }
+.js-tabs .filters { gap: .25rem 1.4rem; }
+.js-tabs .filter { padding: .35rem 0; border: 0; border-radius: 0; background: none; color: var(--text-3); font-weight: 600; }
+.js-tabs .filter:hover { color: var(--text-1); border: 0; }
+.js-tabs .filter.is-active { background: none; border: 0; color: var(--accent); }
+/* ---- highlighted words: one solid brand colour, no gradient, no glow ---- */
+.js-tabs .hl, .js-tabs .t-gradient, .js-tabs .glass .hl, .js-tabs .cta-card .hl {
+  background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important;
+  color: var(--accent) !important; -webkit-text-fill-color: currentColor !important; filter: none !important; text-shadow: none !important;
+}
+/* ---- no shadows, glows or sheens (keyboard focus rings are kept) ---- */
+.js-tabs *:not(:focus-visible) { box-shadow: none !important; }
+.js-tabs * { text-shadow: none !important; }
+.js-tabs .ribbons, .js-tabs .ambient, .js-tabs .cursor-glow { display: none !important; }
+.js-tabs .stub__sheen, .js-tabs .stub__spot, .js-tabs .t3d__shadow { display: none; }
+/* ---- flat surfaces instead of bordered glass boxes ---- */
+.js-tabs :is(.glass, .glass--soft, .card, .panel, .notice, .cta-card, .dashboard, .event-card, .project, .format, .num, .metric, .feature-row, .svc, .cat, .statement, .contact, .media, details, .filters, .step, .stat, .footer, .form, .fnode, .site-header, .nav__panel) {
+  border: 0 !important; background-image: none !important; backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.js-tabs :is(.glass, .glass--soft, .card, .panel, .notice, .cta-card, .dashboard, .event-card, .project, .format, .num, .metric, .svc, .cat, .statement, .step, .stat, .footer, .form) { background-color: var(--flat-2) !important; }
+.js-tabs .has-grad-border::before, .js-tabs .has-grad-border::after { display: none; }
+.js-tabs .btn--primary { background: var(--brand) !important; background-image: none !important; border-color: transparent; }
+.js-tabs .btn--primary:hover { background: var(--accent-deep) !important; }
+.js-tabs .btn--outline, .js-tabs .btn--secondary { background: var(--flat-3) !important; background-image: none !important; border: 0 !important; }
+.js-tabs .icon-badge, .js-tabs .num__ico, .js-tabs .cat__ico { border: 0 !important; background: var(--flat-3) !important; background-image: none !important; }
+/* no hover spotlight gradients, no divider line between sections, steps and cards may show their arrows */
+.js-tabs :is(.card, .event-card, .project, .format, .stat)::before, .js-tabs .section + .section::before { display: none !important; }
+.js-tabs :is(.step, .card, .event-card, .project, .format, .stat) { overflow: visible; }
+.js-tabs .event-card .media, .js-tabs .project .media { overflow: hidden; }
+.js-tabs .step:hover, .js-tabs .card:hover { transform: none; }
+/* the ticket illustration is flat too */
+.js-tabs .ticketfeat__art, .js-tabs .ticketfeat__art * { filter: none !important; }
+.js-tabs .ticketfeat__art :is(.stub, .t3d) { background-image: none !important; }
+.js-tabs .ticketfeat__art .stub { background-color: var(--brand) !important; }
+/* charts: one colour, no border */
+.js-tabs :is(.bar, .fill, .bars i, .track i) { background: var(--accent) !important; background-image: none !important; }
+.js-tabs :is(.bars, .track) { border: 0 !important; background-image: none !important; background-color: var(--flat-3) !important; }
+/* ---- no divider lines ---- */
+.js-tabs hr { display: none; }
+.js-tabs :is(.footer, .footer__bottom, .event-card__tickets li, .event-card .media, .project .media, .faq details, details, .feature-row, .svc__list li, .nav__links li, .nav__link, .site-header) { border-top: 0 !important; border-bottom: 0 !important; }
+.js-tabs .site-header { background: rgba(8,10,9,.86); }
+/* ---- no numbered sections ---- */
+.js-tabs .step__num, .js-tabs .step__label { display: none; }
+
+/* ==========================================================================
+   DIAGRAMS - every part of the page gets the visual that suits it, all of them plain and flat
+     home steps -> big editorial type      how it works -> one ticket strip      our process -> a rising staircase
+     who does what -> two lanes            holding tickets -> a countdown ring   ticket states -> a progress bar     gate -> two outcomes
+   ========================================================================== */
+.js-tabs .fblock { margin-top: var(--space-10); }
+.js-tabs .fblock h3 { margin: 0 0 .25rem; font-size: var(--fs-h3); }
+.js-tabs .fblock > p { margin: 0 0 1.4rem; color: var(--text-3); }
+.js-tabs .steps .step, .js-tabs #process .card { transform: none; }
+
+/* 1 - home steps: big editorial type, no boxes */
+.js-tabs #home-steps .steps { display: grid; grid-template-columns: 1fr; gap: clamp(1.2rem, 3vw, 2.2rem); }
+.js-tabs #home-steps .step { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: baseline; gap: 1rem 2.5rem; padding: 0; background: none !important; }
+.js-tabs #home-steps .step__title { margin: 0; font-size: clamp(1.7rem, 4.4vw, 3.3rem); line-height: 1.05; font-weight: 700; color: var(--text-1); transition: color .3s; }
+.js-tabs #home-steps .step__text { margin: 0; font-size: var(--fs-md, 1.05rem); color: var(--text-2); max-width: 28rem; }
+.js-tabs #home-steps .step:hover .step__title { color: var(--accent); }
+.js-tabs #home-steps .step::before, .js-tabs #home-steps .step::after { display: none !important; }
+@media (max-width: 720px) { .js-tabs #home-steps .step { grid-template-columns: 1fr; gap: .4rem; } }
+
+/* 2 - how it works: one ticket with notches between the four parts */
+.js-tabs #how-it-works .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: var(--flat-2); border-radius: 18px;
+  -webkit-mask: radial-gradient(circle 13px at 25% 0, #0000 98%, #000) , radial-gradient(circle 13px at 50% 0, #0000 98%, #000), radial-gradient(circle 13px at 75% 0, #0000 98%, #000),
+    radial-gradient(circle 13px at 25% 100%, #0000 98%, #000), radial-gradient(circle 13px at 50% 100%, #0000 98%, #000), radial-gradient(circle 13px at 75% 100%, #0000 98%, #000);
+          mask: radial-gradient(circle 13px at 25% 0, #0000 98%, #000), radial-gradient(circle 13px at 50% 0, #0000 98%, #000), radial-gradient(circle 13px at 75% 0, #0000 98%, #000),
+    radial-gradient(circle 13px at 25% 100%, #0000 98%, #000), radial-gradient(circle 13px at 50% 100%, #0000 98%, #000), radial-gradient(circle 13px at 75% 100%, #0000 98%, #000); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.js-tabs #how-it-works .step { padding: 2.6rem 1.6rem 2.8rem; background: none !important; border-radius: 0; justify-content: flex-start; }
+.js-tabs #how-it-works .step::before, .js-tabs #how-it-works .step::after { display: none !important; }
+.js-tabs #how-it-works .step__title { margin: 0 0 .5rem; font-size: 1.25rem; }
+@media (max-width: 899px) { .js-tabs #how-it-works .steps { grid-template-columns: 1fr 1fr; -webkit-mask: none; mask: none; } .js-tabs #how-it-works .step { padding: 1.4rem 1.2rem; } }
+@media (max-width: 520px) { .js-tabs #how-it-works .steps { grid-template-columns: 1fr; } }
+
+/* 3 - our process: six steps rising like a staircase */
+.js-tabs #process .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: .7rem; align-items: end; }
+.js-tabs #process .card { display: block; padding: 1.1rem 1rem; border-radius: 14px; min-height: calc(9rem + var(--i, 0) * 2.6rem); }
+.js-tabs #process .card:nth-child(1) { --i: 0; } .js-tabs #process .card:nth-child(2) { --i: 1; } .js-tabs #process .card:nth-child(3) { --i: 2; }
+.js-tabs #process .card:nth-child(4) { --i: 3; } .js-tabs #process .card:nth-child(5) { --i: 4; } .js-tabs #process .card:nth-child(6) { --i: 5; background: var(--brand) !important; }
+.js-tabs #process .card:nth-child(6) .card__text { color: rgba(255,255,255,.88); }
+.js-tabs #process .card__title { margin: 0 0 .45rem; }
+.js-tabs #process .card::before, .js-tabs #process .card::after { display: none !important; }
+@media (max-width: 1099px) { .js-tabs #process .grid { grid-template-columns: 1fr 1fr; align-items: stretch; } .js-tabs #process .card { min-height: 0; } }
+@media (max-width: 560px) { .js-tabs #process .grid { grid-template-columns: 1fr; } }
+
+/* 4 - who does what: two lanes against a shared timeline */
+.js-tabs .lanes { display: grid; grid-template-columns: 7.5rem repeat(6, minmax(0, 1fr)); gap: .6rem; align-items: stretch; }
+.js-tabs .lphase { grid-column: calc(var(--c) + 1) / span var(--w, 1); font-size: .85rem; font-weight: 700; color: var(--accent); }
+.js-tabs .lwho { font-size: .95rem; font-weight: 700; color: var(--text-1); align-self: center; }
+.js-tabs .lwho--you { grid-column: 1; grid-row: 2; } .js-tabs .lwho--us { grid-column: 1; grid-row: 3; }
+.js-tabs .lcell { grid-column: calc(var(--c) + 1); grid-row: 2; padding: 1rem; border-radius: 14px; background: var(--flat-3); display: flex; flex-direction: column; gap: .3rem; }
+.js-tabs .lcell--us { grid-row: 3; background: var(--brand); }
+.js-tabs .lcell b { font-size: .98rem; line-height: 1.25; }
+.js-tabs .lcell span { font-size: .84rem; line-height: 1.45; color: var(--text-3); }
+.js-tabs .lcell--us span { color: rgba(255,255,255,.86); }
+@media (max-width: 899px) {
+  .js-tabs .lanes { grid-template-columns: 1fr; gap: .6rem; }
+  .js-tabs .lphase { display: none; }
+  .js-tabs .lwho, .js-tabs .lwho--you, .js-tabs .lwho--us, .js-tabs .lcell, .js-tabs .lcell--us { grid-column: 1; grid-row: auto; }
+  .js-tabs .lwho { margin-top: 1rem; }
+  .js-tabs .lwho--you { order: 0; } .js-tabs .lcell:not(.lcell--us) { order: 1; } .js-tabs .lwho--us { order: 2; } .js-tabs .lcell--us { order: 3; }
+}
+
+/* 5 - holding tickets: a countdown ring and the two outcomes */
+.js-tabs .hold { display: flex; align-items: center; gap: clamp(1.5rem, 5vw, 3.5rem); flex-wrap: wrap; }
+.js-tabs .hold__ring { flex: 0 0 auto; width: 10.5rem; height: 10.5rem; }
+.js-tabs .hold__track, .js-tabs .hold__arc { fill: none; stroke-width: 14; }
+.js-tabs .hold__track { stroke: var(--flat-3); }
+.js-tabs .hold__arc { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 402; stroke-dashoffset: 100; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.js-tabs .hold__n { fill: var(--text-1); font-size: 44px; font-weight: 700; font-family: inherit; }
+.js-tabs .hold__u { fill: var(--text-3); font-size: 13px; font-family: inherit; }
+.js-tabs .hold__copy { flex: 1 1 18rem; min-width: 0; }
+.js-tabs .hold__copy > p { margin: 0 0 1rem; font-size: 1.08rem; color: var(--text-2); max-width: 32rem; }
+.js-tabs .hold__out { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; max-width: 34rem; }
+.js-tabs .hold__out > div, .js-tabs .gate__out > div { padding: 1rem 1.1rem; border-radius: 14px; display: flex; flex-direction: column; gap: .25rem; }
+.js-tabs .hold__ok, .js-tabs .gate__ok { background: var(--brand); }
+.js-tabs .hold__no, .js-tabs .gate__no { background: var(--flat-3); }
+.js-tabs .hold__out span, .js-tabs .gate__out span { font-size: .86rem; line-height: 1.45; color: var(--text-3); }
+.js-tabs .hold__ok span, .js-tabs .gate__ok span { color: rgba(255,255,255,.86); }
+@media (prefers-reduced-motion: no-preference) {
+  .js .fblock .hold__arc { stroke-dashoffset: 402; transition: stroke-dashoffset 1.4s var(--ease-out, ease-out) .2s; }
+  .js .fblock.in .hold__arc { stroke-dashoffset: 100; }
+}
+@media (max-width: 520px) { .js-tabs .hold__out { grid-template-columns: 1fr; } }
+
+/* 6 - ticket states: one progress bar that fills up */
+.js-tabs .life { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+.js-tabs .life__s { padding: 3.2rem 1.1rem 1.1rem; border-radius: 6px; display: flex; flex-direction: column; gap: .25rem; }
+.js-tabs .life__s:first-child { border-radius: 14px 6px 6px 14px; } .js-tabs .life__s:last-child { border-radius: 6px 14px 14px 6px; }
+.js-tabs .life__s--1 { background: var(--flat-3); } .js-tabs .life__s--2 { background: var(--green-600); }
+.js-tabs .life__s--3 { background: var(--green-500); } .js-tabs .life__s--4 { background: var(--green-300); }
+.js-tabs .life__s b { font-size: 1.05rem; color: #fff; } .js-tabs .life__s span { font-size: .84rem; line-height: 1.45; color: rgba(255,255,255,.82); }
+.js-tabs .life__s--4 b, .js-tabs .life__s--4 span { color: #03140c; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .fblock .life__s { opacity: 0; transform: translateX(-12px); transition: opacity .5s ease, transform .5s ease; }
+  .js .fblock.in .life__s { opacity: 1; transform: none; }
+  .js .fblock.in .life__s--2 { transition-delay: .2s; } .js .fblock.in .life__s--3 { transition-delay: .4s; } .js .fblock.in .life__s--4 { transition-delay: .6s; }
+}
+@media (max-width: 720px) { .js-tabs .life { grid-template-columns: 1fr 1fr; } .js-tabs .life__s { padding-top: 1.6rem; border-radius: 12px !important; } }
+
+/* 7 - the gate: one code, two outcomes */
+.js-tabs .gate { display: flex; align-items: center; gap: clamp(1.5rem, 5vw, 3.5rem); flex-wrap: wrap; }
+.js-tabs .gate__qr { flex: 0 0 auto; width: 8.5rem; height: 8.5rem; fill: var(--text-1); }
+.js-tabs .gate__out { flex: 1 1 20rem; display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; max-width: 36rem; }
+@media (max-width: 520px) { .js-tabs .gate__out { grid-template-columns: 1fr; } }

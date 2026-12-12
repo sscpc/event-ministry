@@ -1,0 +1,12 @@
+{% extends "public/base.html" %}{% from "public/_au.html" import txt %}{% block title %}Reset password{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('/ticketing-static/account.css') }}"><script src="{{ asset('/ticketing-static/account.js') }}" defer></script>{% endblock %}
+{% block content %}<section class="au-page"><div class="au-card"><span class="au-shard au-shard--tl" aria-hidden="true"></span><span class="au-shard au-shard--br" aria-hidden="true"></span><div class="au-card__in"><div class="au-face">
+<h1 class="au-title">Reset your <em>password</em></h1>
+{% if sent %}<p class="au-sub" style="margin:0">If an account exists for that email, we have sent a link to choose a new password. It works once and expires in an hour.</p>
+<p class="au-switch"><a href="/account/login">Back to sign in</a></p>
+{% else %}<p class="au-sub">Enter the email you signed up with and we’ll send you a reset link.</p>
+<form class="au-face" style="animation:none" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{{ txt('email', 'Email address', 'mail', 'email', 'email', '', 'name@domain.com') }}
+<button class="btn btn--primary btn--lg" type="submit">Send reset link</button></form>
+<p class="au-switch"><a href="/account/login">Back to sign in</a></p>{% endif %}
+</div></div></div></section>{% endblock %}

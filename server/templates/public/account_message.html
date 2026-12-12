@@ -1,0 +1,5 @@
+{% extends "public/base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('/ticketing-static/account.css') }}">{% endblock %}
+{% block content %}<section class="au-page"><div class="au-card"><span class="au-shard au-shard--tl" aria-hidden="true"></span><span class="au-shard au-shard--br" aria-hidden="true"></span><div class="au-card__in"><div class="au-face">
+<h1 class="au-title">{{ title }}</h1><p class="au-sub" style="margin:0">{{ message }}</p><p class="au-switch"><a href="/account/login">Go to sign in</a></p>
+</div></div></div></section>{% endblock %}

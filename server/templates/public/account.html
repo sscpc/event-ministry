@@ -1,0 +1,23 @@
+{% extends "public/base.html" %}{% from "public/_au.html" import txt, pw %}{% block title %}My account{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('/ticketing-static/account.css') }}"><script src="{{ asset('/ticketing-static/account.js') }}" defer></script>{% endblock %}
+{% block content %}<section class="tk-wrap"><span class="eyebrow">My account</span><h1 class="tk-h1">Hi, {{ c.name.split(' ')[0] }}</h1>
+<div class="ac-grid">
+ <div class="ac-side">
+  <div class="glass ac-card"><div class="ac-who"><span class="ac-avatar" aria-hidden="true">{{ c.name[:1]|upper }}</span><div><b>{{ c.name }}</b><span>{{ c.email }}</span></div></div>
+   {% if not c.email_verified_at %}<div class="ac-verify"><span>Confirm your email to see tickets you bought earlier as a guest. We sent you a link when you signed up.</span>
+    <form method="post" action="/account/verify/resend"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn--secondary btn--sm" type="submit">Send the link again</button></form></div>{% endif %}
+   <form method="post" action="/account/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn--secondary" type="submit">Sign out</button></form></div>
+  <form class="glass ac-card" method="post" action="/account/profile"><h2>Your details</h2><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+   {{ txt('name', 'Full name', 'user', 'text', 'name', c.name) }}{{ txt('phone', 'Phone', 'phone', 'tel', 'tel', c.phone, '+94 77 123 4567', False, '(used to pre-fill checkout)') }}
+   <button class="btn btn--primary btn--sm" type="submit">Save details</button></form>
+  <form class="glass ac-card" method="post" action="/account/password"><h2>Change password</h2><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+   {{ pw('current', 'Current password', 'current-password') }}{{ pw('password', 'New password', 'new-password') }}{{ pw('confirm', 'Repeat new password', 'new-password') }}
+   <p class="au-hint">{{ PW_HINT }}</p><button class="btn btn--primary btn--sm" type="submit">Change password</button></form>
+ </div>
+ <div class="glass ac-card"><h2>My tickets &amp; orders</h2>
+  {% if orders %}<ul class="ac-orders">{% for o in orders %}<li class="ac-order"><div><b>{{ o.event_name }}</b><span>{{ nice_date(o.event_date) }}, {{ o.event_time }} · {{ o.venue }}</span><span class="tk-mono">{{ o.public_id }} · {{ money(o.total_minor, o.currency) }}</span></div>
+   <div>{% if o.status == 'paid' %}<span class="tk-badge tk-badge--on_sale">{{ o.ticket_count }} ticket{{ 's' if o.ticket_count != 1 }}</span>{% elif o.status == 'pending_payment' %}<span class="tk-badge tk-badge--low">Awaiting payment</span>{% else %}<span class="tk-badge">{{ o.status|replace('_',' ')|capitalize }}</span>{% endif %}
+   <a class="btn btn--primary btn--sm" href="/orders/{{ o.public_id }}">{{ 'View tickets' if o.status == 'paid' else 'View order' }}</a></div></li>{% endfor %}</ul>
+  {% else %}<p class="ac-empty">No orders yet. When you buy tickets while signed in, they appear here.</p><p><a class="btn btn--primary" href="/tickets">Browse tickets</a></p>{% endif %}
+  <p class="tk-small tk-muted">Bought tickets as a guest with this email? Confirm your email and they’ll show up here too.</p></div>
+</div></section>{% endblock %}

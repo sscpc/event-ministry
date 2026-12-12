@@ -1,0 +1,43 @@
+/* ==========================================================================
+   Premium cursor (assets/js/cursor.js): glow dot + glass ring that becomes a text caret over copy and a label over
+   links. Mouse and touch. Purely decorative: pointer-events none, hidden for reduced-motion users' animations,
+   never shown over form fields (the native caret is kept there).
+   ========================================================================== */
+.em-cur { display: none; }
+.em-fx .em-cur { display: block; position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; will-change: transform; opacity: 0; transition: opacity .3s; }
+.em-fx.em-in .em-cur { opacity: 1; }
+.em-mouse, .em-mouse a, .em-mouse button, .em-mouse [role="button"], .em-mouse label { cursor: none; }
+.em-mouse input, .em-mouse textarea, .em-mouse select { cursor: auto; }
+.em-touch { -webkit-tap-highlight-color: transparent; }
+.em-touch .em-cur { transition: opacity .45s .3s; }
+.em-touch.em-in .em-cur { transition: opacity .12s; }
+
+.em-dot { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #fff; }
+.em-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+.em-ring i {
+  position: absolute; left: 0; top: 0; width: 38px; height: 38px; border-radius: 50%;
+  border: 1.5px solid rgba(143,245,198,.7); background: rgba(79,224,214,.06);
+  transition: width .35s cubic-bezier(.2,.8,.2,1), height .35s cubic-bezier(.2,.8,.2,1), left .35s cubic-bezier(.2,.8,.2,1), top .35s cubic-bezier(.2,.8,.2,1),
+              border-radius .35s, background .3s, border-color .3s, transform .2s;
+}
+/* over copy: the ring becomes a glowing text caret sized to the text under it */
+.em-text .em-ring i {
+  width: 3px; height: var(--em-ch, 30px); left: 17.5px; top: calc((38px - var(--em-ch, 30px)) / 2); border-radius: 3px; border-color: transparent;
+  background: var(--accent, #12a66a); animation: em-blink 1.1s steps(1) infinite;
+}
+.em-text .em-dot { opacity: 0; }
+@keyframes em-blink { 50% { opacity: .25; } }
+/* over links and buttons: a larger disc; with data-cursor="Label" it carries that label */
+.em-link .em-ring i { width: 64px; height: 64px; left: -13px; top: -13px; background: rgba(18,166,106,.88); border-color: transparent; }
+.em-link .em-dot { opacity: 0; }
+.em-lab { position: absolute; left: 19px; top: 19px; transform: translate(-50%, -50%); font: 700 .7rem/1 var(--font-body, Inter, system-ui, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: #fff; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+.em-link.em-labelled .em-ring i { width: 84px; height: 84px; left: -23px; top: -23px; }
+.em-link.em-labelled .em-lab { opacity: 1; }
+/* on touch the label floats above the fingertip so the finger never covers it */
+.em-touch.em-link.em-labelled .em-lab { top: -34px; padding: .55em .9em; border-radius: 999px; background: rgba(18,166,106,.95); }
+.em-down .em-ring i { transform: scale(.82); }
+/* tap ripple, exactly where the finger landed */
+.em-rip { position: fixed; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none; z-index: 9998;
+  border: 2px solid #4fe0d6; background: rgba(79,224,214,.25); animation: em-rip .7s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes em-rip { to { transform: scale(7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .em-text .em-ring i { animation: none; } .em-rip { display: none; } }
