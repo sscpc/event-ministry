@@ -478,6 +478,7 @@ void main(){
     const PAD = 32;                                          /* room for the glow / drop-shadow around the letters (px) */
     const EDGE = 1.5;                                        /* px: text is fully hidden at the silhouette and back to full strength 1.5px outside it */
     const MASK_PROPS = ['image', 'size', 'position', 'repeat', 'clip'];
+    const EFFECT_ON = false;                                 /* false: highlighted words are never cut by the globe (set true to bring the effect back on wide screens) */
     const narrowMQ = window.matchMedia ? window.matchMedia('(max-width: 900px)') : null;   /* phones/tablets: the globe sits behind the copy, so headings must stay whole */
     const canMask = !!(window.CSS && CSS.supports && (CSS.supports('mask-image', 'linear-gradient(#000,#000)') || CSS.supports('-webkit-mask-image', 'linear-gradient(#000,#000)')));
     const scope = () => document.querySelector('main') || document.body;
@@ -536,7 +537,7 @@ void main(){
     const update = (disc) => {
       last = disc || null;
       if (!tracked.length) return;
-      if (!canMask || (narrowMQ && narrowMQ.matches)) { for (const el of tracked) clear(el); return; }
+      if (!EFFECT_ON || !canMask || (narrowMQ && narrowMQ.matches)) { for (const el of tracked) clear(el); return; }
       const view = canvas.getBoundingClientRect();           /* canvas can differ from innerHeight while a phone URL bar moves */
       const kx = view.width / (st.W || 1), ky = view.height / (st.H || 1);
       const cx = disc ? view.left + disc.x * kx : 0, cy = disc ? view.top + disc.y * ky : 0, cr = disc ? disc.r * Math.min(kx, ky) : 0;
