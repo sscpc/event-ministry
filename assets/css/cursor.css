@@ -50,3 +50,9 @@
 /* lettering hidden behind the globe gets no text caret: the cursor stays a planet ring */
 .em-planet.em-behind.em-text:not(.em-link) .em-ring i { width: 38px; height: 38px; left: 0; top: 0; border-radius: 50%; border-color: rgba(178,218,255,.9); background: rgba(90,160,255,.14); animation: none; }
 .em-planet.em-behind.em-text:not(.em-link) .em-dot { opacity: 1; }
+
+/* reveal lens: the ring opens to the size of the circle that shows the hidden lettering */
+.em-lens .em-ring i { width: 144px !important; height: 144px !important; left: -53px !important; top: -53px !important; border-radius: 50% !important;
+  background: transparent !important; border-color: rgba(214,236,255,.95) !important; animation: none !important; }
+.em-lens .em-ring i::after, .em-lens .em-dot { opacity: 0 !important; }
+.em-lens .em-lab { opacity: 0 !important; }

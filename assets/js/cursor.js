@@ -16,7 +16,8 @@
   const LINK = 'a[href], button, [role="button"], summary, [data-cursor]';
   const TEXT = 'h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption, label, dt, dd, .eyebrow, .t-label, .hl, .t-gradient';
   const FIELD = 'input, textarea, select, [contenteditable="true"]';
-  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, touch = false, hideT = 0, raf = 0;
+  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, touch = false, hideT = 0, raf = 0, lr = 0, over = false;
+  const LENS = 72;                                             /* radius of the reveal circle, px */
 
   const state = (t) => {
     if (!t || !t.closest || t.closest(FIELD)) { de.classList.remove('em-link', 'em-text', 'em-labelled'); de.classList.toggle('em-in', false); return; }
@@ -39,9 +40,16 @@
     rx += (x - rx) * k; ry += (y - ry) * k;
     /* checked every frame: the globe moves while the pointer stays still */
     de.classList.toggle('em-planet', !!(window.EMOcclude && window.EMOcclude.hit && window.EMOcclude.hit(x, y)));
+    /* reveal lens: grows over lettering hidden by the globe, shrinks away elsewhere */
+    const O = window.EMOcclude;
+    const goal = over && de.classList.contains('em-in') ? LENS : 0;
+    lr = reduce.matches ? goal : lr + (goal - lr) * .18;
+    if (lr < .5 && !goal) lr = 0;
+    over = !!(O && O.lens && O.lens(rx, ry, lr));
+    de.classList.toggle('em-lens', over);
     dot.style.transform = 'translate(' + x + 'px,' + y + 'px)';
     ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)';
-    raf = (Math.abs(x - rx) > .1 || Math.abs(y - ry) > .1 || de.classList.contains('em-in')) ? requestAnimationFrame(loop) : 0;
+    raf = (Math.abs(x - rx) > .1 || Math.abs(y - ry) > .1 || de.classList.contains('em-in') || lr > 0) ? requestAnimationFrame(loop) : 0;
   };
   const run = () => { if (!raf) raf = requestAnimationFrame(loop); };
 

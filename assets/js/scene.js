@@ -531,6 +531,7 @@ void main(){
 
     /* ---- per frame: cut the globe's silhouette out of every highlighted word ---- */
     let last = null;                                         /* last disc, so a rescan can repaint at once */
+    let glass = null;                                        /* cursor lens {x, y, r}: covered lettering shows inside it */
     const update = (disc) => {
       last = disc || null;
       if (!canMask || !tracked.length) return;
@@ -557,14 +558,18 @@ void main(){
         const rx = cr / sx, ry = cr / sy, e0 = EDGE / sx;
         const pct = (rx / (rx + e0) * 100).toFixed(3);   /* fully hidden up to the silhouette, full strength EDGE px outside it */
         const img = [], size = [], pos = [];
+        const add = (image, w, h, p) => { img.push(image); size.push(w); pos.push(p); };
         let shift = 0;                                       /* wrapped words: the browser lays the line fragments end to end */
         frags.forEach((r, i) => {
           const padL = i === 0 ? PAD : 0, padR = i === frags.length - 1 ? PAD : 0;
           const w = r.width / sx, h = r.height / sy;
           const gx = (cx - r.left) / sx + padL, gy = (cy - r.top) / sy + PAD;
-          img.push(`radial-gradient(ellipse ${(rx + e0).toFixed(2)}px ${(ry + EDGE / sy).toFixed(2)}px at ${gx.toFixed(2)}px ${gy.toFixed(2)}px, transparent ${pct}%, #000 100%)`);
-          size.push(`${(w + padL + padR).toFixed(2)}px ${(h + PAD * 2).toFixed(2)}px`);
-          pos.push(`${(shift - padL).toFixed(2)}px -${PAD}px`);
+          const box = `${(w + padL + padR).toFixed(2)}px ${(h + PAD * 2).toFixed(2)}px`, at = `${(shift - padL).toFixed(2)}px -${PAD}px`;
+          add(`radial-gradient(ellipse ${(rx + e0).toFixed(2)}px ${(ry + EDGE / sy).toFixed(2)}px at ${gx.toFixed(2)}px ${gy.toFixed(2)}px, transparent ${pct}%, #000 100%)`, box, at);
+          if (glass) {                                       /* mask layers add up, so this circle brings the letters back */
+            const lx = (glass.x - r.left) / sx + padL, ly = (glass.y - r.top) / sy + PAD;
+            add(`radial-gradient(ellipse ${(glass.r / sx).toFixed(2)}px ${(glass.r / sy).toFixed(2)}px at ${lx.toFixed(2)}px ${ly.toFixed(2)}px, #000 80%, transparent 100%)`, box, at);
+          }
           shift += w;
         });
         apply(el, [img.join(','), size.join(','), pos.join(','), 'no-repeat', 'no-clip']);
@@ -592,7 +597,18 @@ void main(){
       return Math.hypot(x - v.left - last.x * kx, y - v.top - last.y * ky) <= last.r * Math.min(kx, ky);
     };
 
-    const api = { refresh, update, hit, list: () => tracked.slice() };
+    /* is there covered lettering within m px of this point? */
+    const near = (x, y, m) => tracked.some((el) => el._emMask && [...el.getClientRects()].some((b) => x > b.left - m && x < b.right + m && y > b.top - m && y < b.bottom + m));
+
+    /* called by the cursor every frame; returns true when covered lettering is under the pointer */
+    const lens = (x, y, r) => {
+      const had = glass;
+      glass = r > 0.5 ? { x, y, r } : null;
+      if (had || glass) update(last);
+      return near(x, y, 24);
+    };
+
+    const api = { refresh, update, hit, near, lens, list: () => tracked.slice() };
     window.EMOcclude = api;
     return api;
   })();
@@ -711,6 +727,7 @@ void main(){
   addEventListener('resize', () => { resize(false); st.scroll = scrollY; request(); });
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
+    if (window.EMOcclude && window.EMOcclude.near(e.clientX, e.clientY, 90)) { st.ptrX = st.ptrNX; st.ptrY = st.ptrNY; request(); return; }   /* hold the globe still while the pointer is reading covered text */
     st.ptrX = (e.clientX / innerWidth - .5) * 2; st.ptrY = (e.clientY / innerHeight - .5) * 2; request();
   }, { passive: true });
   document.addEventListener('visibilitychange', () => { st.last = 0; request(); });
