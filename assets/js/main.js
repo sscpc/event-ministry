@@ -320,6 +320,8 @@
   filters.forEach((btn) => btn.addEventListener('click', () => {
     const f = btn.dataset.filter;
     filters.forEach((b) => { const on = b === btn; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); });
+    const row = btn.parentElement;
+    if (row && row.scrollWidth > row.clientWidth + 2) row.scrollTo({ left: btn.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     cards.forEach((c) => { c.hidden = !(f === 'All' || c.dataset.cat === f); });
     const grid = document.getElementById('events-grid');
     if (grid && cards.length) grid.dataset.empty = [...grid.querySelectorAll('.event-card')].every((c) => c.hidden) ? 'No events in this category yet.' : '';

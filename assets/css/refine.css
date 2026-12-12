@@ -20,10 +20,18 @@ html.js-tabs {
 .js-tabs .chip, .js-tabs .hero__foot .chip { padding: 0; background: none; border: 0; border-radius: 0; color: var(--text-2); font-weight: 500; }
 .js-tabs .badge-live { padding: 0; background: none; border: 0; border-radius: 0; color: var(--accent); font-weight: 600; }
 .js-tabs .btn { border-radius: 12px; }
-.js-tabs .filters { gap: .25rem 1.4rem; }
-.js-tabs .filter { padding: .35rem 0; border: 0; border-radius: 0; background: none; color: var(--text-3); font-weight: 600; }
-.js-tabs .filter:hover { color: var(--text-1); border: 0; }
-.js-tabs .filter.is-active { background: none; border: 0; color: var(--accent); }
+/* ---- event filters: clear chips. Wrapped and centred on wide screens, one swipeable row on phones ---- */
+.js-tabs .filters { position: relative; gap: .6rem; padding: 0; background: none !important; }
+.js-tabs .filter { min-height: 2.75rem; padding: 0 1.15rem; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: rgba(13,21,17,.88); color: var(--text-2); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
+.js-tabs .filter:hover { border-color: var(--accent-a55); color: var(--text-1); }
+.js-tabs .filter.is-active { border-color: var(--em-vibrant); background: var(--brand); color: var(--text-on-brand); }
+@media (max-width: 700px) {
+  .js-tabs .filters { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter); margin-bottom: var(--space-6);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - 2.75rem), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - 2.75rem), transparent 100%); }
+  .js-tabs .filters::-webkit-scrollbar { display: none; }
+  .js-tabs .filter { flex: 0 0 auto; scroll-snap-align: center; }
+}
 /* ---- highlighted words: one solid brand colour, no gradient, no glow ---- */
 .js-tabs .hl, .js-tabs .t-gradient, .js-tabs .glass .hl, .js-tabs .cta-card .hl {
   background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important;
