@@ -28,6 +28,7 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ next }}">
       {{ txt('name', 'Full name', 'user', 'text', 'name', form.get('name','') if mode == 'signup' else '', 'Your full name') }}
       {{ txt('email', 'Email address', 'mail', 'email', 'email', form.get('email','') if mode == 'signup' else '', 'name@domain.com') }}
+      {{ txt('phone', 'Phone number', 'phone', 'tel', 'tel', form.get('phone','') if mode == 'signup' else '', '+94 77 123 4567') }}
       <div class="au-row">{{ pw('password', 'Password', 'new-password') }}{{ pw('confirm', 'Confirm password', 'new-password') }}</div>
       <div class="au-meter" data-meter aria-live="polite">
         <div class="au-meter__bar" role="progressbar" aria-label="Password strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
@@ -41,6 +42,19 @@
       <button class="btn btn--primary btn--lg au-submit" type="submit"><span class="au-submit__label">Create account</span></button>
     </form>
     <p class="au-switch">Already have an account? <a href="/account/login{{ nq }}" data-flip="login">Sign in</a></p>
+  </div>
+
+  <div class="au-face au-verify" data-face="verify" hidden aria-live="polite">
+    <h2 class="au-title" data-v-title>Let’s check it’s you</h2>
+    <p class="au-sub" data-v-sub>We emailed a 4-digit code to <b data-otp-email></b>.<br>It checks itself as soon as it’s in.</p>
+    <div class="au-otp" data-state="idle">
+      <div class="au-otp__cells" role="group" aria-label="4-digit confirmation code">
+        {% for i in range(4) %}<input class="au-otp__cell" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="{{ 'one-time-code' if i == 0 else 'off' }}" aria-label="Digit {{ i + 1 }} of 4">{% endfor %}
+      </div>
+      <span class="au-otp__badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    </div>
+    <p class="au-otp__msg" role="status" data-v-msg></p>
+    <p class="au-otp__again">Nothing yet? <button type="button" data-v-resend>Send again</button></p>
   </div>
 
   <div class="au-face au-done" data-face="done" hidden aria-live="polite">

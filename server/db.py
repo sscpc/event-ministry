@@ -319,7 +319,16 @@ ALTER TABLE orders ADD COLUMN customer_id INTEGER REFERENCES customers(id) ON DE
 CREATE INDEX idx_orders_customer ON orders(customer_id);
 """
 
-MIGRATIONS = [(1, SCHEMA_V1), (2, SCHEMA_V2), (3, _v3), (4, _v4), (5, _v5), (6, SCHEMA_V6), (7, _v7), (8, _v8), (9, SCHEMA_V9)]
+SCHEMA_V10 = """
+-- 6-digit email codes (OTP) for confirming a visitor's email. Only an HMAC of the code is stored; wrong guesses are counted per code.
+CREATE TABLE customer_otps (
+  id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, expires_at TEXT NOT NULL, used_at TEXT, created_at TEXT NOT NULL
+);
+CREATE INDEX idx_customer_otps_customer ON customer_otps(customer_id)
+"""
+
+MIGRATIONS = [(1, SCHEMA_V1), (2, SCHEMA_V2), (3, _v3), (4, _v4), (5, _v5), (6, SCHEMA_V6), (7, _v7), (8, _v8), (9, SCHEMA_V9), (10, SCHEMA_V10)]
 
 
 def utcnow() -> str:

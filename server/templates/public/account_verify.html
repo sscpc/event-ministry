@@ -1,0 +1,12 @@
+{% extends "public/base.html" %}{% block title %}Confirm your email{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('/ticketing-static/account.css') }}">{% endblock %}
+{% block content %}<section class="au-page"><div class="au-card"><span class="au-shard au-shard--tl" aria-hidden="true"></span><span class="au-shard au-shard--br" aria-hidden="true"></span><div class="au-card__in"><div class="au-face">
+<h1 class="au-title">Confirm your email</h1>
+<p class="au-sub">We sent a 4-digit code to <b>{{ email }}</b>. It expires in 10 minutes.</p>
+{% if error %}<div class="tk-error" role="alert"><p>{{ error }}</p></div>{% endif %}
+<form method="post" action="/account/verify-email" autocomplete="off"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ next }}">
+<label class="au-input"><span>Confirmation code</span><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{4,5}" maxlength="5" required autofocus placeholder="1234" style="letter-spacing:.4em;font-size:1.4rem;text-align:center"></label>
+<button class="btn btn--primary" type="submit" style="width:100%;margin-top:1rem">Confirm</button></form>
+<form method="post" action="/account/verify/resend" style="margin-top:1rem"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn--secondary btn--sm" type="submit">Send a new code</button></form>
+<p class="au-switch"><a href="/account">Skip for now</a></p>
+</div></div></div></section>{% endblock %}

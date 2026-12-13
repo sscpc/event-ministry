@@ -19,7 +19,7 @@ class TestCustomers(Base):
     def signup(self, email="cust1@x.lk", pw=PW, confirm=None, agree="1", nxt=""):
         c = self.app.test_client()
         t = token(c.get("/account/signup").get_data(as_text=True))
-        d = {"csrf_token": t, "name": "Cust One", "email": email, "password": pw, "confirm": pw if confirm is None else confirm, "next": nxt}
+        d = {"csrf_token": t, "name": "Cust One", "email": email, "phone": "+94 77 123 4567", "password": pw, "confirm": pw if confirm is None else confirm, "next": nxt}
         if agree: d["agree"] = agree
         return c, c.post("/account/signup", data=d)
 
@@ -62,15 +62,15 @@ class TestCustomers(Base):
     def test_animated_page_gets_json(self):
         H = {"X-Requested-With": "fetch"}
         c = self.app.test_client(); t = token(c.get("/account/signup").get_data(as_text=True))
-        d = {"csrf_token": t, "name": "Maya Perera", "email": "cust3@x.lk", "password": PW, "confirm": PW, "agree": "1", "next": "https://evil.example"}
+        d = {"csrf_token": t, "name": "Maya Perera", "email": "cust3@x.lk", "phone": "0771234567", "password": PW, "confirm": PW, "agree": "1", "next": "https://evil.example"}
         r = c.post("/account/signup", data=d, headers=H)
-        self.assertEqual((r.status_code, r.get_json()), (200, {"ok": True, "name": "Maya Perera", "next": "/account"}))   # off-site next ignored
+        self.assertEqual((r.status_code, r.get_json()), (200, {"ok": True, "step": "verify", "name": "Maya Perera", "email": "cust3@x.lk", "next": "/account"}))   # off-site next ignored; new accounts land on the code page
         r = c.post("/account/signup", data=d, headers=H)                                                        # duplicate
         self.assertEqual((r.status_code, r.get_json()["ok"]), (422, False))
         c2 = self.app.test_client(); t = token(c2.get("/account/login").get_data(as_text=True))
         bad = c2.post("/account/login", data={"csrf_token": t, "email": "cust3@x.lk", "password": "Nope-Nope-1"}, headers=H)
         self.assertEqual((bad.status_code, bad.get_json()["error"]), (401, "Incorrect email or password."))
-        ok = c2.post("/account/login", data={"csrf_token": t, "email": "cust3@x.lk", "password": PW, "next": "/tickets"}, headers=H)
+        ok = c2.post("/account/login", data={"csrf_token": t, "email": "cust3@x.lk", "phone": "0771234567", "password": PW, "next": "/tickets"}, headers=H)
         self.assertEqual(ok.get_json(), {"ok": True, "name": "Maya Perera", "next": "/tickets"})
 
     def test_lockout_after_five_failures(self):
@@ -93,6 +93,41 @@ class TestCustomers(Base):
         c, _ = self.signup()
         self.assertIn(c.get("/admin/").status_code, (302, 401, 403))
         self.assertNotIn("Dashboard", c.get("/admin/", follow_redirects=True).get_data(as_text=True)[:3000])
+
+    def _otp(self, email="cust1@x.lk"):
+        row = self.db.one("SELECT body_text FROM email_outbox WHERE to_email=? ORDER BY id DESC", (email,))
+        return re.search(r"\n\s+(\d{4})\n", row["body_text"]).group(1)
+
+    def test_email_code_verifies_the_account(self):
+        c, _ = self.signup()
+        self.assertIn("4-digit", c.get("/account/verify-email").get_data(as_text=True))
+        code = self._otp()
+        t = token(c.get("/account/verify-email").get_data(as_text=True))
+        r = c.post("/account/verify-email", data={"csrf_token": t, "code": code})
+        self.assertEqual(r.status_code, 302)
+        self.assertIsNotNone(self.db.one("SELECT email_verified_at FROM customers WHERE email='cust1@x.lk'")["email_verified_at"])
+        self.assertEqual(self.db.one("SELECT COUNT(*) n FROM customer_otps WHERE used_at IS NULL")["n"], 0)
+
+    def test_wrong_codes_are_limited_and_a_new_code_replaces_the_old(self):
+        c, _ = self.signup()
+        old = self._otp()
+        t = token(c.get("/account/verify-email").get_data(as_text=True))
+        bad = "0000" if old != "0000" else "1111"
+        for _ in range(5):
+            self.assertEqual(c.post("/account/verify-email", data={"csrf_token": t, "code": bad}).status_code, 422)
+        r = c.post("/account/verify-email", data={"csrf_token": t, "code": old})      # right code, but the code is burned
+        self.assertEqual(r.status_code, 422); self.assertIn("Too many", r.get_data(as_text=True))
+        c.post("/account/verify/resend", data={"csrf_token": t})
+        new = self._otp()
+        self.assertEqual(c.post("/account/verify-email", data={"csrf_token": t, "code": new}).status_code, 302)
+
+    def test_expired_code_is_refused(self):
+        c, _ = self.signup()
+        code = self._otp()
+        self.db.execute("UPDATE customer_otps SET expires_at='2000-01-01T00:00:00Z'")
+        t = token(c.get("/account/verify-email").get_data(as_text=True))
+        r = c.post("/account/verify-email", data={"csrf_token": t, "code": code})
+        self.assertEqual(r.status_code, 422); self.assertIn("expired", r.get_data(as_text=True))
 
     def test_verify_links_guest_orders_only_after_verification(self):
         ev = self.db.one("SELECT id FROM events LIMIT 1")
@@ -138,3 +173,18 @@ class TestCustomers(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_phone_is_required_and_saved_and_json_flow_returns_the_verify_step(self):
+        c = self.app.test_client(); t = token(c.get("/account/signup").get_data(as_text=True)); H = {"X-Requested-With": "fetch"}
+        d = {"csrf_token": t, "name": "Ravindu Silva", "email": "cust5@x.lk", "password": PW, "confirm": PW, "agree": "1"}
+        r = c.post("/account/signup", data=d, headers=H)
+        self.assertEqual(r.status_code, 422); self.assertIn("Phone", r.get_json()["error"])
+        r = c.post("/account/signup", data={**d, "phone": "abc"}, headers=H); self.assertEqual(r.status_code, 422)
+        r = c.post("/account/signup", data={**d, "phone": "+94 77 123 4567"}, headers=H)
+        self.assertEqual(r.get_json(), {"ok": True, "step": "verify", "name": "Ravindu Silva", "email": "cust5@x.lk", "next": "/account"})
+        self.assertEqual(self.db.one("SELECT phone FROM customers WHERE email='cust5@x.lk'")["phone"], "+94 77 123 4567")
+        code = self._otp("cust5@x.lk")
+        bad = c.post("/account/verify-email", data={"csrf_token": t, "code": "0000" if code != "0000" else "1111"}, headers=H)
+        self.assertEqual((bad.status_code, bad.get_json()["ok"]), (422, False))
+        ok = c.post("/account/verify-email", data={"csrf_token": t, "code": code, "next": "/tickets"}, headers=H)
+        self.assertEqual((ok.get_json()["ok"], ok.get_json()["name"], ok.get_json()["next"]), (True, "Ravindu Silva", "/tickets"))

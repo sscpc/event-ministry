@@ -124,3 +124,37 @@
 
 @media (prefers-reduced-motion: reduce) { .au-card, .au-face { transition: none; animation: none; } .au-card.is-flipping { transform: none; } }
 @media (forced-colors: active) { .au-card, .au-card__in { clip-path: none; } .au-card { border: 1px solid CanvasText; } }
+
+/* ---- email code: four boxes, spinner, tick (the focus/spinner colour follows the supplied template; change --otp-hot to retheme) ---- */
+.au-verify { --otp-hot: #1fc27d; --otp-ok: #14a86a; justify-items: center; text-align: center; gap: var(--space-3); }
+.au-verify .au-sub { margin: 0; }
+.au-verify.is-swapping .au-title, .au-verify.is-swapping .au-sub { opacity: 0; transition: opacity .18s; }
+.au-verify .au-title, .au-verify .au-sub { transition: opacity .25s; }
+.au-otp { position: relative; width: 100%; height: 4.6rem; display: grid; place-items: center; margin-block: var(--space-3) 0; }
+.au-otp::before { content: ""; position: absolute; inset: -1.6rem -1rem; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .5s;
+  background: radial-gradient(closest-side, rgba(20,168,106,.38), rgba(20,168,106,0)); }
+.au-otp__cells { display: flex; gap: clamp(.45rem, 2.6vw, .75rem); justify-content: center; transition: opacity .25s, transform .35s var(--ease-out, ease); }
+.au-otp__cell { width: clamp(2.9rem, 14vw, 3.5rem); height: clamp(3.4rem, 16vw, 4rem); padding: 0; border-radius: .95rem; border: 1.5px solid var(--border-1); background: rgba(255,255,255,.03);
+  color: var(--text-1); font: 700 1.7rem/1 var(--font-display); text-align: center; caret-color: var(--otp-hot); outline: 0; transition: border-color .18s, box-shadow .18s, background .18s; }
+.au-otp__cell:focus { border-color: var(--otp-hot); box-shadow: 0 0 0 3px rgba(31,194,125,.22); }
+.au-otp__cell.is-filled { background: rgba(255,255,255,.07); border-color: var(--border-2); }
+.au-otp__badge { position: absolute; width: 3.9rem; height: 3.9rem; border-radius: 1rem; display: grid; place-items: center; border: 2px solid rgba(255,255,255,.12);
+  color: #fff; opacity: 0; transform: scale(.6); transition: opacity .25s, transform .35s var(--ease-out, ease), border-color .3s, background .3s, box-shadow .4s; pointer-events: none; }
+.au-otp__badge svg { width: 1.7rem; height: 1.7rem; opacity: 0; }
+.au-otp[data-state="loading"] .au-otp__cells, .au-otp[data-state="ok"] .au-otp__cells { opacity: 0; transform: scale(.82); pointer-events: none; }
+.au-otp[data-state="loading"] .au-otp__badge { opacity: 1; transform: scale(1); border-top-color: var(--otp-hot); border-right-color: var(--otp-hot); animation: au-spin .9s linear infinite; }
+.au-otp[data-state="ok"]::before { opacity: 1; }
+.au-otp[data-state="ok"] .au-otp__badge { opacity: 1; transform: scale(1); border-color: var(--otp-ok); background: rgba(20,168,106,.14); box-shadow: 0 0 36px rgba(20,168,106,.5); animation: au-pop .35s var(--ease-out, ease) both; }
+.au-otp[data-state="ok"] .au-otp__badge svg { opacity: 1; animation: au-tick .4s .15s ease-out both; }
+.au-otp[data-state="error"] .au-otp__cells { animation: au-shake .45s; }
+.au-otp[data-state="error"] .au-otp__cell { border-color: #ff6b5b; }
+@keyframes au-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.au-otp__msg { min-height: 1.3rem; margin: 0; font-size: var(--fs-sm); color: var(--text-2); }
+.au-otp__msg[data-kind="error"] { color: #ff8a7a; }
+.au-otp__msg[data-kind="info"] { color: #7be0b0; }
+.au-otp__again { margin: 0; color: var(--text-3); font-size: var(--fs-sm); }
+.au-otp__again button { background: none; border: 0; padding: .25rem .1rem; color: var(--text-1); font: inherit; font-weight: 700; cursor: pointer; }
+.au-otp__again button:hover:not(:disabled) { text-decoration: underline; }
+.au-otp__again button:disabled { color: var(--text-3); cursor: default; font-weight: 500; }
+.au-otp__again button:focus-visible, .au-otp__cell:focus-visible { outline: 2px solid var(--otp-hot); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .au-otp__badge, .au-otp__cells, .au-otp__badge svg { animation: none !important; transition: none; } .au-otp[data-state="loading"] .au-otp__badge { border-color: var(--otp-hot); } }

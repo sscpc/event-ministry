@@ -36,8 +36,8 @@
 
   const card = document.getElementById('au-card');
   if (!card) return;
-  const faces = { login: card.querySelector('[data-face="login"]'), signup: card.querySelector('[data-face="signup"]') };
-  const titles = { login: 'Sign in', signup: 'Create account' };
+  const faces = { login: card.querySelector('[data-face="login"]'), signup: card.querySelector('[data-face="signup"]'), verify: card.querySelector('[data-face="verify"]') };
+  const titles = { login: 'Sign in', signup: 'Create account', verify: 'Confirm your email' };
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let busy = false;
 
@@ -101,10 +101,10 @@
 
   const celebrate = async (form, data) => {
     busy = true;
-    const signup = form.getAttribute('action').endsWith('/signup'), done = card.querySelector('[data-face="done"]');
+    const signup = !form || form.getAttribute('action').endsWith('/signup'), done = card.querySelector('[data-face="done"]');
     done.querySelector('[data-done-initial]').textContent = (data.name || '?').trim().charAt(0).toUpperCase();
     done.querySelector('[data-done-name]').textContent = (data.name || '').trim().split(/\s+/)[0];
-    done.querySelector('[data-done-text]').textContent = signup ? 'Your account is ready. Check your email to confirm your address.' : 'You’re in. Taking you there now…';
+    done.querySelector('[data-done-text]').textContent = signup ? 'Your email is confirmed and your account is ready.' : 'You’re in. Taking you there now…';
     const go = done.querySelector('[data-done-continue]'); go.href = data.next; go.textContent = data.next === '/account' ? 'My account' : 'Continue';
     const swap = () => { for (const k in faces) faces[k].hidden = true; done.hidden = false; page.classList.add('is-done'); document.title = 'Welcome — Event Ministry'; };
     if (reduce) swap();
@@ -117,6 +117,113 @@
     }
     await wait(signup ? 4200 : 3000);
     location.assign(data.next);
+  };
+
+  // ---- email code: four boxes, checks itself when the 4th digit lands, spinner, tick, then the "Hi <name>" face ----
+  const vface = faces.verify, otp = vface.querySelector('.au-otp'), cells = [...vface.querySelectorAll('.au-otp__cell')];
+  const vTitle = vface.querySelector('[data-v-title]'), vSub = vface.querySelector('[data-v-sub]'), vMsg = vface.querySelector('[data-v-msg]');
+  const resendBtn = vface.querySelector('[data-v-resend]');
+  const csrf = () => (card.querySelector('input[name=csrf_token]') || {}).value || '';
+  let vctx = { next: '/account', name: '' }, vbusy = false;
+  const setState = (s) => { otp.dataset.state = s; };
+  const say = (msg, kind) => { vMsg.textContent = msg || ''; vMsg.dataset.kind = kind || ''; };
+  const readCode = () => cells.map((c) => c.value).join('');
+  const paint = () => cells.forEach((c) => c.classList.toggle('is-filled', !!c.value));
+  const fillFrom = (start, digits) => {
+    for (let k = 0; k < digits.length && start + k < cells.length; k++) cells[start + k].value = digits[k];
+    paint();
+    cells[Math.min(start + digits.length, cells.length - 1)].focus();
+    if (cells.every((c) => c.value)) submitCode();
+  };
+  cells.forEach((c, i) => {
+    c.addEventListener('input', () => {
+      const d = c.value.replace(/\D/g, '');
+      c.value = '';
+      if (d) fillFrom(i, d); else paint();
+    });
+    c.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !c.value && i > 0) { e.preventDefault(); cells[i - 1].value = ''; cells[i - 1].focus(); paint(); }
+      else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); cells[i - 1].focus(); }
+      else if (e.key === 'ArrowRight' && i < cells.length - 1) { e.preventDefault(); cells[i + 1].focus(); }
+    });
+    c.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const d = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '').slice(0, cells.length);
+      if (d) fillFrom(0, d);
+    });
+    c.addEventListener('focus', () => c.select());
+  });
+
+  const swapText = async (title, sub) => {
+    vface.classList.add('is-swapping'); await wait(reduce ? 0 : 180);
+    vTitle.textContent = title; vSub.textContent = sub;
+    vface.classList.remove('is-swapping');
+  };
+
+  async function submitCode() {
+    if (vbusy) return;
+    vbusy = true; say('');
+    const fd = new FormData(); fd.append('csrf_token', csrf()); fd.append('code', readCode()); fd.append('next', vctx.next);
+    setState('loading');
+    const t0 = performance.now();
+    let data;
+    try {
+      const res = await fetch('/account/verify-email', { method: 'POST', body: fd, credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'fetch', Accept: 'application/json' } });
+      data = await res.json();
+    } catch (_) { data = { ok: false, error: 'Something went wrong. Please try again.' }; }
+    await wait(Math.max(0, 900 - (performance.now() - t0)));
+    if (!data.ok) {
+      setState('error'); say(data.error || 'That code is not correct.', 'error');
+      await wait(reduce ? 200 : 650);
+      cells.forEach((c) => { c.value = ''; }); paint(); setState('idle'); cells[0].focus(); vbusy = false;
+      return;
+    }
+    vctx.name = data.name || vctx.name; vctx.next = data.next || vctx.next;
+    setState('ok');
+    await swapText('You’re verified', 'Your email is confirmed.');
+    await wait(reduce ? 400 : 1300);
+    await celebrate(null, { name: vctx.name, next: vctx.next });
+  }
+
+  let cool = null;
+  const startCooldown = (secs) => {
+    clearInterval(cool); let n = secs; resendBtn.disabled = true;
+    const tick = () => { resendBtn.textContent = n > 0 ? 'Send again (' + n + 's)' : 'Send again'; if (n-- <= 0) { clearInterval(cool); resendBtn.disabled = false; } };
+    tick(); cool = setInterval(tick, 1000);
+  };
+  resendBtn.addEventListener('click', async () => {
+    if (resendBtn.disabled || vbusy) return;
+    startCooldown(30); say('');
+    const fd = new FormData(); fd.append('csrf_token', csrf());
+    try {
+      const res = await fetch('/account/verify/resend', { method: 'POST', body: fd, credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'fetch', Accept: 'application/json' } });
+      const d = await res.json();
+      say(d.ok ? 'A new code is on its way. The old one no longer works.' : (d.error || 'Could not send a new code.'), d.ok ? 'info' : 'error');
+    } catch (_) { say('Something went wrong. Please try again.', 'error'); }
+    cells.forEach((c) => { c.value = ''; }); paint(); cells[0].focus();
+  });
+
+  const toVerify = async (data) => {
+    busy = true;
+    vctx = { next: data.next || '/account', name: data.name || '' };
+    vface.querySelector('[data-otp-email]').textContent = data.email || '';
+    const swap = () => {
+      for (const k in faces) faces[k].hidden = k !== 'verify';
+      card.dataset.mode = 'verify'; document.title = titles.verify + ' — Event Ministry';
+      cells.forEach((c) => { c.value = ''; }); paint(); setState('idle'); say(''); startCooldown(30);
+      cells[0].focus({ preventScroll: true });
+    };
+    if (reduce) swap();
+    else {
+      card.animate([
+        { transform: 'perspective(1100px) rotateY(0)' },
+        { transform: 'perspective(1100px) rotateY(-14deg) scale(.97)', offset: .45 },
+        { transform: 'perspective(1100px) rotateY(0)' }], { duration: 800, easing: 'cubic-bezier(.4,0,.2,1)' });
+      await wait(360); swap();
+    }
+    busy = false;
   };
 
   card.addEventListener('submit', async (e) => {
@@ -138,6 +245,7 @@
     if (!data.ok) { delete btn.dataset.state; showError(form, data.error || 'Something went wrong. Please try again.'); return; }
     btn.dataset.state = 'done';
     await wait(reduce ? 300 : 700);
+    if (data.step === 'verify') { toVerify(data); return; }           // new account: confirm the email code first
     celebrate(form, data);
   });
 })();

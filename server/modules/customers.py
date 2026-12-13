@@ -10,6 +10,7 @@ Rules worth knowing:
 * Sign-in failures give one generic message; 5 failures lock the account for 15 minutes.
 """
 import hashlib
+import hmac
 import secrets
 import time
 from datetime import datetime, timedelta, timezone
@@ -25,6 +26,7 @@ IDLE_SECONDS = 2 * 3600                 # signed in, not remembered
 REMEMBER_DAYS = 30
 LOCK_AFTER, LOCK_SECONDS = 5, 900
 VERIFY_HOURS, RESET_MINUTES = 48, 60
+OTP_DIGITS, OTP_MINUTES, OTP_MAX_TRIES = 4, 10, 5
 
 
 # ------------------------------------------------------------------ lookup / session
@@ -80,11 +82,11 @@ def end_session():
 
 
 # ------------------------------------------------------------------ sign up / sign in
-def create(db, name, email, password, consent=True):
+def create(db, name, email, password, consent=True, phone=""):
     now = utcnow()
     with db.tx():
-        cid = db.execute("INSERT INTO customers (email,name,password_hash,consent_at,consent_version,created_at) VALUES (?,?,?,?,?,?)",
-                         (email, name, hash_password(password), now if consent else None, legal.LEGAL_VERSION if consent else None, now)).lastrowid
+        cid = db.execute("INSERT INTO customers (email,name,phone,password_hash,consent_at,consent_version,created_at) VALUES (?,?,?,?,?,?,?)",
+                         (email, name, phone, hash_password(password), now if consent else None, legal.LEGAL_VERSION if consent else None, now)).lastrowid
         audit("customer.signed_up", "customer", cid, {"email": email}, actor=email, db=db)
     return db.one("SELECT * FROM customers WHERE id=?", (cid,))
 
@@ -134,12 +136,47 @@ def use_token(db, tok):
     db.execute("UPDATE customer_tokens SET used_at=? WHERE id=?", (utcnow(), tok["id"]))
 
 
+def _otp_hash(cfg, cid, code):
+    return hmac.new(cfg.secret_key.encode() if isinstance(cfg.secret_key, str) else cfg.secret_key, f"otp:{cid}:{code}".encode(), hashlib.sha256).hexdigest()
+
+
+def issue_otp(db, cfg, cid):
+    """New 6-digit code for this customer; older unused codes stop working. Returns the code (to be emailed, never stored)."""
+    code = f"{secrets.randbelow(10 ** OTP_DIGITS):0{OTP_DIGITS}d}"
+    exp = (datetime.now(timezone.utc) + timedelta(minutes=OTP_MINUTES)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with db.tx():
+        db.execute("UPDATE customer_otps SET used_at=? WHERE customer_id=? AND used_at IS NULL", (utcnow(), cid))
+        db.execute("INSERT INTO customer_otps (customer_id,code_hash,expires_at,created_at) VALUES (?,?,?,?)", (cid, _otp_hash(cfg, cid, code), exp, utcnow()))
+    return code
+
+
+def check_otp(db, cfg, c, code):
+    """Returns (ok, message). A code allows OTP_MAX_TRIES wrong guesses, then a new one must be requested."""
+    code = "".join(ch for ch in (code or "") if ch.isdigit())
+    row = db.one("SELECT * FROM customer_otps WHERE customer_id=? AND used_at IS NULL AND expires_at>? ORDER BY id DESC LIMIT 1", (c["id"], utcnow()))
+    if not row:
+        return False, "That code has expired. Request a new one."
+    if row["attempts"] >= OTP_MAX_TRIES:
+        return False, "Too many wrong tries for this code. Request a new one."
+    if len(code) != OTP_DIGITS or not hmac.compare_digest(row["code_hash"], _otp_hash(cfg, c["id"], code)):
+        db.execute("UPDATE customer_otps SET attempts=attempts+1 WHERE id=?", (row["id"],))
+        return False, "That code is not correct."
+    with db.tx():
+        db.execute("UPDATE customer_otps SET used_at=? WHERE id=?", (utcnow(), row["id"]))
+        db.execute("UPDATE customers SET email_verified_at=COALESCE(email_verified_at,?) WHERE id=?", (utcnow(), c["id"]))
+        db.execute("UPDATE customer_tokens SET used_at=? WHERE customer_id=? AND purpose='verify' AND used_at IS NULL", (utcnow(), c["id"]))
+    return True, None
+
+
 def send_verification(db, cfg, c):
     raw = issue_token(db, c["id"], "verify", VERIFY_HOURS * 60)
+    code = issue_otp(db, cfg, c["id"])
     link = f"{cfg.base_url}/account/verify/{raw}"
-    emailer.queue_plain(db, c["email"], "Confirm your email - Event Ministry",
-                        f"Hi {c['name']},\n\nConfirm your email address to finish setting up your Event Ministry account:\n{link}\n\n"
-                        f"The link works once and expires in {VERIFY_HOURS} hours. If you did not create an account, ignore this message.\n\n- Event Ministry\n",
+    emailer.queue_plain(db, c["email"], f"{code} is your Event Ministry confirmation code",
+                        f"Hi {c['name']},\n\nYour confirmation code is:\n\n    {code}\n\n"
+                        f"Enter it on the confirmation page. It expires in {OTP_MINUTES} minutes. Never share it with anyone.\n\n"
+                        f"Or confirm with one tap:\n{link}\n(The link works once and expires in {VERIFY_HOURS} hours.)\n\n"
+                        "If you did not create an account, ignore this message.\n\n- Event Ministry\n",
                         kind="customer_verify")
 
 

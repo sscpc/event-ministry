@@ -1,4 +1,6 @@
 """Visitor accounts: sign up, sign in, verify email, reset password, "my tickets". Thin: rules live in modules/customers.py."""
+from urllib.parse import quote
+
 from flask import Blueprint, flash, g, jsonify, redirect, render_template, request, url_for
 from werkzeug.security import check_password_hash
 
@@ -85,18 +87,21 @@ def signup_post():
     if not limiter.hit(f"csignup:{client_ip()}", 8, 900):
         return _too_many()
     f = request.form
-    form = {"name": f.get("name", "")[:100], "email": f.get("email", "")[:254]}
+    form = {"name": f.get("name", "")[:100], "email": f.get("email", "")[:254], "phone": f.get("phone", "")[:30]}
     error = None
     try:
         name = clean_text(f.get("name"), 100, True, "Your name")
         email = clean_text(f.get("email"), 254, True, "Email").lower()
+        phone = clean_text(f.get("phone"), 30, True, "Phone number")
     except ValueError as e:
-        name = email = ""
+        name = email = phone = ""
         error = str(e)
     pw = f.get("password", "")
     if not error:
         if not valid_email(email):
             error = "Enter a valid email address."
+        elif not PHONE_RE.match(phone):
+            error = "Enter a valid phone number, for example +94 77 123 4567."
         elif pw != f.get("confirm", ""):
             error = "The two passwords do not match."
         elif password_problem(pw, email, CUSTOMER_MIN_PW):
@@ -107,11 +112,14 @@ def signup_post():
             error = "An account with that email already exists. Try signing in."
     if error:
         return _fail("signup", 422, error, form)
-    c = customers.create(g.db, name, email, pw)
+    c = customers.create(g.db, name, email, pw, phone=phone)
     customers.send_verification(g.db, g.cfg, c)
     customers.start_session(g.db, c)
-    flash("Welcome! Your account is ready. We sent a link to confirm your email address.")
-    return _done(c, f.get("next"))
+    nxt = safe_next(f.get("next"), "/account")
+    if _wants_json():                                       # the animated page shows the code boxes inside the same card
+        return jsonify(ok=True, step="verify", name=c["name"], email=c["email"], next=nxt)
+    flash("Welcome! We emailed you a 4-digit code to confirm your email address.")
+    return redirect("/account/verify-email" + (f"?next={quote(nxt)}" if nxt != "/account" else ""))
 
 
 @bp.post("/logout")
@@ -138,16 +146,53 @@ def verify(token):
     return redirect("/account" if g.customer else "/account/login")
 
 
+@bp.route("/verify-email", methods=["GET", "POST"])
+def verify_email():
+    """Enter the 4-digit code from the email. The animated page posts here and gets JSON; without JavaScript this is a normal page."""
+    if not g.customer:
+        if _wants_json():
+            return jsonify(ok=False, error="Your session has ended. Please sign in again."), 401
+        return redirect(url_for("customer.login", next="/account/verify-email"))
+    nxt = safe_next(request.values.get("next"), "/account")
+    if g.customer["email_verified_at"]:
+        return jsonify(ok=True, name=g.customer["name"], next=nxt) if _wants_json() else redirect(nxt)
+    error = None
+    if request.method == "POST":
+        if not limiter.hit(f"cotp:{g.customer['id']}", 12, 900) or not limiter.hit(f"cotp-ip:{client_ip()}", 30, 900):
+            return _too_many()
+        ok, error = customers.check_otp(g.db, g.cfg, g.customer, request.form.get("code", ""))
+        if ok:
+            c = customers.by_id(g.db, g.customer["id"])
+            with g.db.tx():
+                n = customers.link_orders(g.db, c)
+                audit("customer.email_verified", "customer", c["id"], actor=c["email"], db=g.db)
+            if _wants_json():
+                return jsonify(ok=True, name=c["name"], next=nxt, linked=n)
+            flash("Email confirmed." + (f" {n} earlier order{'s' if n != 1 else ''} added to your account." if n else ""))
+            return redirect(nxt)
+        if _wants_json():
+            return jsonify(ok=False, error=error), 422
+    return render_template("public/account_verify.html", error=error, email=g.customer["email"], next=nxt), (422 if error else 200)
+
+
 @bp.post("/verify/resend")
 def resend_verification():
     if not g.customer:
+        if _wants_json():
+            return jsonify(ok=False, error="Your session has ended. Please sign in again."), 401
         return redirect(url_for("customer.login", next="/account"))
-    if not limiter.hit(f"cverify:{g.customer['id']}", 3, 3600):
-        flash("We already sent a few links. Please check your inbox, or try again in an hour.")
-    elif not g.customer["email_verified_at"]:
+    sent, msg = False, None
+    if g.customer["email_verified_at"]:
+        msg = "Your email is already confirmed."
+    elif not limiter.hit(f"cverify:{g.customer['id']}", 3, 3600):
+        msg = "We already sent a few codes. Please check your inbox, or try again in an hour."
+    else:
         customers.send_verification(g.db, g.cfg, g.customer)
-        flash("A new confirmation link has been sent.")
-    return redirect("/account")
+        sent, msg = True, "A new code is on its way."
+    if _wants_json():
+        return jsonify(ok=sent, message=msg, error=None if sent else msg), (200 if sent else 429)
+    flash(msg)
+    return redirect("/account/verify-email")
 
 
 # ------------------------------------------------------------------ forgot / reset password

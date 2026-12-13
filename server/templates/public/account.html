@@ -4,8 +4,9 @@
 <div class="ac-grid">
  <div class="ac-side">
   <div class="glass ac-card"><div class="ac-who"><span class="ac-avatar" aria-hidden="true">{{ c.name[:1]|upper }}</span><div><b>{{ c.name }}</b><span>{{ c.email }}</span></div></div>
-   {% if not c.email_verified_at %}<div class="ac-verify"><span>Confirm your email to see tickets you bought earlier as a guest. We sent you a link when you signed up.</span>
-    <form method="post" action="/account/verify/resend"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn--secondary btn--sm" type="submit">Send the link again</button></form></div>{% endif %}
+   {% if not c.email_verified_at %}<div class="ac-verify"><span>Confirm your email to see tickets you bought earlier as a guest. We emailed you a 4-digit code when you signed up.</span>
+    <a class="btn btn--primary btn--sm" href="/account/verify-email">Enter the code</a>
+    <form method="post" action="/account/verify/resend"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn--secondary btn--sm" type="submit">Send a new code</button></form></div>{% endif %}
    <form method="post" action="/account/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn--secondary" type="submit">Sign out</button></form></div>
   <form class="glass ac-card" method="post" action="/account/profile"><h2>Your details</h2><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
    {{ txt('name', 'Full name', 'user', 'text', 'name', c.name) }}{{ txt('phone', 'Phone', 'phone', 'tel', 'tel', c.phone, '+94 77 123 4567', False, '(used to pre-fill checkout)') }}
