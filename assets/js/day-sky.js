@@ -5,10 +5,11 @@ var l=d.createElement('link');l.rel='stylesheet';l.href='/assets/css/day-sky.css
 var b=d.createElement('button');b.type='button';b.className='sky-toggle';var nav=d.querySelector('.site-header .nav'),burger=nav&&nav.querySelector('.nav__toggle');
 function place(){if(!nav){b.classList.add('sky-toggle--float');d.body.appendChild(b);}else if(burger&&getComputedStyle(burger).display!=='none')nav.insertBefore(b,burger);else nav.appendChild(b);}
 l.onload=place;addEventListener('resize',place);place();
-function label(){var x=T.get()==='light';b.textContent=x?'☀️':'🌙';b.setAttribute('aria-label',x?'Switch to dark mode':'Switch to light mode');}
-b.onclick=function(){T.toggle()};label();
+function label(){var x=T.get()==='light';b.setAttribute('role','switch');b.setAttribute('aria-checked',x);b.setAttribute('aria-label','Light mode');}
+b.onclick=function(){if(d.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.startViewTransition(function(){T.toggle()});else T.toggle();};
+var sc;label();
 var c=d.createElement('canvas');c.id='day-sky';c.setAttribute('aria-hidden','true');d.body.prepend(c);
-var sc=d.createElement('canvas');sc.id='day-sun';sc.setAttribute('aria-hidden','true');c.after(sc);
+sc=d.createElement('canvas');sc.id='day-sun';sc.setAttribute('aria-hidden','true');c.after(sc);
 function loadSun(){if(asked)return;asked=1;import('/assets/js/sun-bundle.js').then(function(m){return m.mount(sc,'/assets/models/sun.glb')}).then(function(f){sun=f;r.classList.add('has-sun3d');sync();}).catch(function(e){console.warn('3D sun unavailable',e)});}
 var still=matchMedia('(prefers-reduced-motion: reduce)'),gl,uR,uT,uD,sun,asked,raf=0,last=0;
 var FS='precision mediump float;uniform vec2 r;uniform float t;uniform float d3;'+
@@ -39,7 +40,7 @@ function draw(ms){
  if(c.width!==w||c.height!==h){c.width=w;c.height=h;gl.viewport(0,0,w,h);}
  gl.uniform2f(uR,w,h);gl.uniform1f(uT,ms/1000);gl.uniform1f(uD,sun?1:0);gl.drawArrays(4,0,3);if(sun)sun(still.matches?0:ms);
 }
-function loop(ms){raf=requestAnimationFrame(loop);if(ms-last>66){last=ms;draw(ms);}}
+function loop(ms){raf=requestAnimationFrame(loop);if(ms-last>32){last=ms;draw(ms);}}
 var ok=null;
 function sync(){
  label();cancelAnimationFrame(raf);
