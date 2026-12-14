@@ -1,0 +1,11 @@
+#day-sky{position:fixed;inset:0;width:100%;height:100%;z-index:var(--z-scene);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
+:root[data-theme="light"].has-day-sky #day-sky{opacity:.85;visibility:visible}
+:root[data-theme="light"].has-day-sky body::before,:root[data-theme="light"].has-day-sky body::after{display:none}
+#day-sun{position:fixed;left:86%;top:18%;width:max(64px,12vh);aspect-ratio:1;transform:translate(-50%,-50%);z-index:var(--z-scene);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s;filter:drop-shadow(0 0 22px rgba(255,200,90,.85))}
+:root[data-theme="light"].has-sun3d #day-sun{opacity:1;visibility:visible}
+.sky-toggle{flex:none;margin-left:12px;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(127,127,127,.4);background:transparent;font-size:19px;cursor:pointer}
+.site-header .nav__toggle~.sky-toggle{margin-left:12px}
+.site-header .sky-toggle:has(+.nav__toggle){margin-left:auto;margin-right:10px;width:44px;height:44px}
+.sky-toggle--float{position:fixed;right:16px;top:16px;z-index:1000}
+@media (prefers-reduced-motion:reduce){#day-sky{transition:none}}
+@media (max-width:720px){#day-sun{left:90%;top:14%;width:64px}}

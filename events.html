@@ -131,4 +131,5 @@ function route(){const m=location.hash.match(/^#\/event\/(.+)$/);if(!ready)retur
 function load(){app.innerHTML=`<section class="hero"><h1>Every event, one place.</h1></section><div class="grid" aria-busy="true" role="status"><span class="sr" hidden>Loading events</span>${'<div class="sk"></div>'.repeat(4)}</div>`;
 api.list().then(d=>{DATA=d;ready=true;route()}).catch(()=>{app.innerHTML=`<div class="state" role="alert" style="margin-top:60px"><h3>Events couldn’t load</h3><p>Check your connection and try again.</p><button class="btn" id="retry">Try again</button></div>`;$("#retry").onclick=()=>{history.replaceState(null,"",location.pathname);load()}})}
 addEventListener("hashchange",route);load();
-</script></body></html>
+</script><script src="/assets/js/day-sky.js" defer></script>
+</body></html>
