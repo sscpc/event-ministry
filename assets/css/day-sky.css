@@ -33,3 +33,4 @@
 header:not(.site-header) .sky-toggle{margin-left:20px}
 header:not(.site-header) .sky-toggle{margin-left:28px!important}
 :root[data-theme="light"] #app h2~p,:root[data-theme="light"] #app :has(>h2+p){background-color:rgba(255,255,255,.72)}
+:root .section-head.no-cage,:root[data-theme="light"] .section-head.no-cage{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
