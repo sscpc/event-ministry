@@ -30,7 +30,8 @@
     const cam = document.getElementById('sc-cam'), video = document.getElementById('sc-video'); cam.hidden = false;
     cam.addEventListener('click', async () => {
       const det = new BarcodeDetector({ formats: ['qr_code'] });
-      video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); video.hidden = false; await video.play();
+      try { video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); video.hidden = false; await video.play(); }
+      catch (err) { const out = document.getElementById('sc-result'); out.hidden = false; out.className = 'ad-scanres bad'; out.textContent = 'The camera is blocked or unavailable. Allow camera access in your browser settings, or type the ticket number instead.'; return; }
       let last = '';
       const tick = async () => { try { const c = await det.detect(video); if (c[0] && c[0].rawValue !== last) { last = c[0].rawValue; await verify(last); setTimeout(() => { last = ''; }, 3000); } } catch (e) {} requestAnimationFrame(tick); };
       tick();

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Event Ministry · Our Events (Stage 06 preview)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
-<style>
+<script src="/assets/js/theme-init.min.js"></script><style>
 :root{--bg:#080A09;--panel:#0e1411;--line:rgba(255,255,255,.09);--t1:#fff;--t2:#cdd8d1;--t3:#8a9b92;--em:#047A4A;--vb:#12A66A;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#080A09}}
 *,*::before,*::after{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
@@ -61,6 +61,19 @@ dl.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:20px 0;
 .lb .x{top:max(16px,env(safe-area-inset-top));right:16px}.lb .p{left:16px}.lb .n{right:16px}.lb .cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:14px;color:var(--t3)}
 footer{margin-top:80px;border-top:1px solid var(--line);padding:28px 0;color:var(--t3);font-size:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root[data-theme="light"]{--bg:#fff;--panel:#fff;--line:#C9D6DF;--t1:#111827;--t2:#475569;--t3:#5B6B80;--vb:#047A4A;color-scheme:light}
+:root[data-theme="light"] header{background:rgba(255,255,255,.92)}
+:root[data-theme="light"] :is(.filters,.tickets){background:#F5FAFD}
+:root[data-theme="light"] :is(.filters input,.filters select){background:#fff}
+:root[data-theme="light"] .view-switch button[aria-pressed=true]{color:#fff}
+:root[data-theme="light"] .badge{background:rgba(255,255,255,.94);color:#111827}
+:root[data-theme="light"] body{background:radial-gradient(900px 500px at 80% -10%,rgba(56,189,248,.16),transparent 70%),#fff}
+:root[data-theme="light"] .sk{background:linear-gradient(100deg,#EDF5FA 30%,#F8FBFD 50%,#EDF5FA 70%);background-size:300% 100%}
+:root[data-theme="light"] .card{box-shadow:0 12px 28px -14px rgba(30,64,104,.18)}
+:root[data-theme="light"] .poster{background:#EAF6FF}
+:root[data-theme="light"] .lb{background:rgba(245,250,253,.97)}
+:root[data-theme="light"] .lb button{background:#fff;color:#111827;border:1px solid #C9D6DF}
+:root[data-theme="light"] footer{background:#F5FAFD}
 </style></head><body>
 <header><div class="wrap nav"><a class="logo" href="index.html">Event<i>.</i>Ministry</a>
 <nav class="tabs" aria-label="Primary"><a href="index.html">Home</a><a href="index.html#about">About Us</a><a href="#/" aria-current="page">Our Events</a><a href="index.html#services">What We Do</a><a class="cta" href="index.html#contact">Contact Us</a></nav></div></header>

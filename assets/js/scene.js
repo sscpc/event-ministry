@@ -688,7 +688,7 @@ void main(){
   const request = () => { if (!st.running) { st.running = true; requestAnimationFrame(tick); } };
   const tick = (now) => {
     st.running = false;
-    if (!st.ready || document.hidden) return;
+    if (!st.ready || document.hidden || root.getAttribute('data-theme') === 'light') return;   /* Light Mode has no night-sky scene */
     const dt = Math.min(.05, (now - (st.last || now)) / 1000);
     const still = reduce.matches;
     const moving = now - st.lastScrollT < 900 || Math.abs(st.scroll - st.sCine) > .5;
@@ -734,6 +734,7 @@ void main(){
     st.ptrX = (e.clientX / innerWidth - .5) * 2; st.ptrY = (e.clientY / innerHeight - .5) * 2; request();
   }, { passive: true });
   document.addEventListener('visibilitychange', () => { st.last = 0; request(); });
+  document.addEventListener('em:themechange', () => { st.last = 0; request(); });
   addEventListener('em:earth', () => { st.last = 0; request(); });
   reduce.addEventListener?.('change', () => { st.last = 0; request(); });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); st.ready = false; occlude(null); fail(); });

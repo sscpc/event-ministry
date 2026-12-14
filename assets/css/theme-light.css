@@ -1,0 +1,369 @@
+/* ==========================================================================
+   EVENT MINISTRY — LIGHT MODE  (assets/css/theme-light.css)
+   Theme concept: EARTH DURING THE DAY.
+   The official look of the site is the dark theme defined in tokens.css and it is NOT changed here. This file only
+   switches on when <html data-theme="light"> (set by assets/js/theme-init.js). It re-maps the SAME semantic tokens
+   (--bg, --surface-*, --text-*, --brand, --accent, --border-*, --shadow-*, --glass-*, --grad-*) to daytime values,
+   so every component that already uses a token follows automatically — no page layouts are duplicated.
+
+   Brand stays black / emerald / white. Sky blue is a SUPPORTING colour for atmosphere only (never a button, link or
+   active state).  Emerald #047A4A is the one accent: buttons, links, active navigation, highlights, selected states.
+
+   Contents
+     1. Light tokens          colour roles, text, borders, shadows, glass, gradients, buttons
+     2. Atmosphere            sky background (white + soft sky gradient + sun glow)
+     3. Foundation styling    scene, selection, focus, logo, header/nav, links, buttons
+     4. Browser fallbacks     reduced transparency, no backdrop-filter
+   Stage 04 will adapt the individual sections/components that still use fixed dark colours (see the stage report).
+   ========================================================================== */
+
+/* ---------- 1. LIGHT TOKENS ------------------------------------------- */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Supporting sky palette (atmosphere only) */
+  --sky:          #38BDF8;                    /* supporting sky blue — decoration, never text            */
+  --sky-subtle:   #EAF6FF;                    /* subtle sky background                                   */
+  --sky-text:     #0369A1;                    /* sky blue that is safe for text (5.9:1 on white)         */
+  --sky-a12:      rgba(56, 189, 248, .12);
+  --sky-a24:      rgba(56, 189, 248, .24);
+
+  /* Backgrounds and surfaces */
+  --bg:           #FFFFFF;                    /* primary background                                      */
+  --bg-2:         #F5FAFD;                    /* secondary background                                    */
+  --surface-1:    #FFFFFF;                    /* primary surface                                         */
+  --surface-2:    #EDF5FA;                    /* secondary surface                                       */
+  --surface-3:    #E1EDF5;                    /* tertiary surface (controls sitting on a secondary one)  */
+  --flat-1:       #F5FAFD;                    /* flat-style surfaces used by refine.css                  */
+  --flat-2:       #EDF5FA;
+  --flat-3:       #E1EDF5;
+
+  /* Text — near-black / charcoal carries the hierarchy */
+  --text-1:       #111827;                    /* primary text                    17.7:1 on white         */
+  --text-2:       #475569;                    /* secondary text                   7.6:1                  */
+  --text-3:       #5B6B80;                    /* muted text (reference #64748B, deepened: 4.3:1 on the
+                                                 secondary surface was below AA; this is 4.9:1)          */
+  --text-4:       #5E6E83;                    /* tertiary / footer / placeholder (4.7:1 on the secondary surface) */
+  --text-on-brand:#FFFFFF;                    /* primary brand contrast           5.4:1 on emerald       */
+
+  /* Brand accent — the exact existing Event Ministry emerald */
+  --brand:         var(--em-emerald);         /* #047A4A  fills: buttons, bars, badges                   */
+  --accent:        var(--em-emerald);         /* #047A4A  text, links, active nav (5.4:1 on white;
+                                                 the brighter #12A66A is only 3.1:1 so it is not used for text) */
+  --accent-bright: var(--em-vibrant);         /* #12A66A  decorative dots, icons, hairlines              */
+  --accent-deep:   var(--green-600);          /* #036640  hover / pressed                                */
+  --accent-a08: rgba(4, 122, 74, .08);
+  --accent-a16: rgba(4, 122, 74, .14);
+  --accent-a32: rgba(4, 122, 74, .28);
+  --accent-a55: rgba(4, 122, 74, .50);
+  --brand-a32:  rgba(4, 122, 74, .28);
+  --brand-a55:  rgba(4, 122, 74, .45);
+  --link:       var(--em-emerald);
+  --link-hover: var(--green-600);
+
+  /* Borders and dividers */
+  --border-1:      #DFE7ED;                   /* hairline, resting               */
+  --border-2:      #C9D6DF;                   /* raised / hover                  */
+  --border-3:      rgba(255, 255, 255, .85);  /* specular glass edge             */
+  --border-strong: #7F93A4;                   /* form controls (3:1 non-text)    */
+  --border-accent: rgba(4, 122, 74, .45);
+  --divider:       #E8EEF2;
+
+  /* Elevation — gentle, natural, slate-tinted shadows */
+  --highlight:    inset 0 1px 0 rgba(255, 255, 255, .9);
+  --shadow-sm:    0 1px 2px rgba(15, 23, 42, .06), 0 2px 8px rgba(15, 23, 42, .05);
+  --shadow-md:    0 8px 24px -8px rgba(15, 23, 42, .12);
+  --shadow-lg:    0 20px 48px -18px rgba(15, 23, 42, .18);
+  --shadow-xl:    0 32px 80px -30px rgba(15, 23, 42, .26);
+  --glow-sm:      0 0 20px rgba(4, 122, 74, .10);
+  --glow-md:      0 0 36px rgba(4, 122, 74, .14);
+  --glow-lg:      0 0 72px rgba(4, 122, 74, .16);
+  --shadow-glass:  var(--highlight), var(--shadow-md);
+  --shadow-raised: var(--highlight), var(--shadow-lg);
+  --focus-ring:   0 0 0 2px var(--bg), 0 0 0 4px var(--em-emerald);
+
+  /* Glass — light, frosted, never grey */
+  --glass-1:      rgba(255, 255, 255, .55);
+  --glass-2:      rgba(255, 255, 255, .72);
+  --glass-3:      rgba(255, 255, 255, .88);
+  --glass-solid:  #FFFFFF;
+
+  /* Gradients — soft; the brand gradient is unchanged so white text stays AA */
+  --grad-card:        linear-gradient(145deg, #FFFFFF 0%, #F5FAFD 100%);
+  --card-ink:         var(--text-1);
+  --card-ink-2:       var(--text-2);
+  --card-link:        var(--em-emerald);
+  --grad-text:        linear-gradient(180deg, #0B9059 0%, #047A4A 60%, #036640 100%);
+  --grad-surface:     linear-gradient(145deg, rgba(56,189,248,.10), rgba(255,255,255,0) 62%);
+  --grad-glow:        radial-gradient(60% 70% at 50% 0%, rgba(56,189,248,.20), transparent 70%);
+  --grad-glow-corner: radial-gradient(120% 120% at 0% 0%, rgba(56,189,248,.14), transparent 48%);
+  --grad-border:      linear-gradient(140deg, rgba(4,122,74,.5), rgba(255,255,255,.7) 38%, rgba(56,189,248,.16) 68%, rgba(4,122,74,.3));
+  --grad-fade-down:   linear-gradient(180deg, rgba(255,255,255,.35), transparent 45%, #FFFFFF 100%);
+  --grad-vignette:    radial-gradient(ellipse at 50% 45%, transparent 5%, rgba(255,255,255,.2) 45%, #FFFFFF 100%);
+  --grad-key:         linear-gradient(100deg, #036640 0%, #047A4A 38%, #0C6FA8 72%, #036640 100%);
+  --gold:  #B45309;                           /* darker twins of the accent colours, readable on white */
+  --aqua:  #0E7490;
+  --coral: #C2410C;
+
+  /* Header, mobile menu, logo */
+  --header-bg:    rgba(255, 255, 255, .92);
+  --panel-bg:     rgba(255, 255, 255, .97);
+  --logo-filter:  invert(1);                  /* the logo artwork is white; Light Mode shows it in black */
+
+  /* Buttons — one set of state tokens, reusable by every button style */
+  --btn-primary-bg:        var(--em-emerald);     /* default  */
+  --btn-primary-bg-hover:  var(--green-600);      /* hover    */
+  --btn-primary-bg-active: var(--green-700);      /* pressed  */
+  --btn-primary-fg:        #FFFFFF;
+  --btn-secondary-bg:        #FFFFFF;
+  --btn-secondary-bg-hover:  rgba(4, 122, 74, .08);
+  --btn-secondary-bg-active: rgba(4, 122, 74, .14);
+  --btn-secondary-fg:        var(--em-emerald);
+  --btn-secondary-border:    var(--em-emerald);
+  --btn-disabled-bg:       #E2E8F0;
+  --btn-disabled-fg:       #94A3B8;               /* disabled controls are exempt from contrast rules */
+
+  /* Atmosphere layers (section 2) */
+  --atmos-img:     url("../img/light/sky-day-1600.webp");
+  --atmos-opacity: .26;
+  --atmos-sun:     radial-gradient(46rem 34rem at 92% -8%, rgba(255,255,255,.95), rgba(255,255,255,0) 62%),
+                   radial-gradient(70vmax 48vmax at 96% -12%, rgba(56,189,248,.16), transparent 62%);
+  --atmos-horizon: radial-gradient(140% 50% at 50% 122%, rgba(56,189,248,.16), transparent 64%);
+}
+
+@media (max-width: 720px) {
+  :root[data-theme="light"] { --atmos-img: url("../img/light/sky-day-800.webp"); }
+}
+
+/* ---------- 2. ATMOSPHERE — a clear daytime sky behind everything -------
+   White page + a soft sky gradient fading out by mid-screen + a gentle sun glow. Two fixed layers, no layout impact. */
+:root[data-theme="light"] body::before,
+:root[data-theme="light"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: var(--z-scene); pointer-events: none;
+}
+:root[data-theme="light"] body::before {
+  background: var(--atmos-img) top left / cover no-repeat;
+  opacity: var(--atmos-opacity);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 38%, transparent 78%);
+          mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 38%, transparent 78%);
+}
+:root[data-theme="light"] body::after { background: var(--atmos-sun), var(--atmos-horizon); }
+
+/* ---------- 3. FOUNDATION STYLING ------------------------------------- */
+
+/* The night-sky scene (stars, planets, 3D Earth) belongs to Dark Mode. Hidden here; scene.js also stops drawing. */
+:root[data-theme="light"] :is(#space, #scene, #earth, .scene-fallback, .ambient, .ribbons) { display: none !important; }
+
+:root[data-theme="light"] ::selection { background: rgba(4, 122, 74, .22); color: var(--text-1); }
+:root[data-theme="light"] :focus-visible { outline-color: var(--em-emerald); }
+:root[data-theme="light"] .btn:focus-visible { outline: 2px solid var(--em-emerald); outline-offset: 3px; }
+:root[data-theme="light"] .skip-link { background: var(--em-black); color: var(--em-white); }
+
+/* Logo: white artwork -> black */
+:root[data-theme="light"] .brand img { filter: var(--logo-filter); }
+:root[data-theme="light"] .brand:hover { filter: none; }
+
+/* Hero copy: no dark halo behind dark text */
+:root[data-theme="light"] :is(.hero__title, .hero__lead, .hero__foot .t-label) { text-shadow: none; }
+:root[data-theme="light"] .hero__foot .chip { background: var(--glass-2); }
+
+/* Global text over the sky: the dark "halo" that keeps white text readable over the night scene is not needed on a light page */
+:root[data-theme="light"] :is(.hero__inner, .section-head, .split__copy, .contact__copy, #partners .panel__head, .filters) { text-shadow: none; }
+:root[data-theme="light"] :is(.hero__inner, .section-head, .split__copy, .contact__copy, #partners .panel__head)::before { display: none; }
+:root[data-theme="light"] .hero__title .t-gradient { filter: none; }
+/* Intro / lead copy follows the text tokens instead of a fixed near-white */
+:root[data-theme="light"] :is(.section-head p, .t-lead, .hero__lead, .split__copy .t-lead) { color: var(--text-2); }
+:root[data-theme="light"] .hero__foot :is(.t-label, .chip) { background: var(--glass-2); color: var(--text-2); }
+
+/* Header + navigation */
+:root[data-theme="light"] .site-header.is-scrolled,
+:root[data-theme="light"] .site-header.menu-open { background: var(--header-bg); }
+:root[data-theme="light"].js-tabs .site-header { background: transparent; }                       /* sky shows through at the top of the page */
+:root[data-theme="light"].js-tabs .site-header:is(.is-scrolled, .menu-open) { background: var(--header-bg); }
+:root[data-theme="light"] .site-header::after { background: linear-gradient(90deg, transparent, var(--border-2) 50%, transparent); }
+:root[data-theme="light"] .nav__link::after { background: var(--accent); box-shadow: none; }
+:root[data-theme="light"] .nav__link[aria-current="true"] { color: var(--accent); }
+:root[data-theme="light"] .nav__toggle { background: var(--surface-1); border-color: var(--border-2); }
+@media (max-width: 720px) {
+  :root[data-theme="light"] .js .nav__panel { background: var(--panel-bg); border-color: var(--border-1); }
+}
+
+/* Links in running text: emerald */
+:root[data-theme="light"] a:not([class]) { color: var(--link); text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+:root[data-theme="light"] a:not([class]):hover { color: var(--link-hover); }
+
+/* Buttons: primary = emerald fill; secondary = emerald outline on white; both with hover / pressed / disabled states */
+:root[data-theme="light"] .btn--primary {
+  color: var(--btn-primary-fg); background: var(--btn-primary-bg); border-color: transparent;
+  box-shadow: var(--shadow-sm);
+}
+:root[data-theme="light"] .btn--primary:hover  { background: var(--btn-primary-bg-hover); border-color: transparent; box-shadow: var(--shadow-md); }
+:root[data-theme="light"] .btn--primary:active { background: var(--btn-primary-bg-active); }
+:root[data-theme="light"] .btn--primary::before { background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.22) 50%, transparent 70%); }
+
+:root[data-theme="light"] :is(.btn--secondary, .btn--outline, .btn--ghost, .btn--glass) {
+  color: var(--btn-secondary-fg); background: var(--btn-secondary-bg); border: 1.5px solid var(--btn-secondary-border);
+  box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:root[data-theme="light"] :is(.btn--secondary, .btn--outline, .btn--ghost, .btn--glass):hover  { background: var(--btn-secondary-bg-hover); border-color: var(--btn-secondary-border); box-shadow: none; }
+:root[data-theme="light"] :is(.btn--secondary, .btn--outline, .btn--ghost, .btn--glass):active { background: var(--btn-secondary-bg-active); color: var(--accent-deep); border-color: var(--accent-deep); }
+/* refine.css (single-page site) fixes these colours with !important; match it so the tokens win in Light Mode */
+:root[data-theme="light"].js-tabs :is(.btn--secondary, .btn--outline, .btn--ghost, .btn--glass) {
+  color: var(--btn-secondary-fg) !important; background: var(--btn-secondary-bg) !important; border: 1.5px solid var(--btn-secondary-border) !important;
+}
+:root[data-theme="light"].js-tabs :is(.btn--secondary, .btn--outline, .btn--ghost, .btn--glass):hover  { background: var(--btn-secondary-bg-hover) !important; }
+:root[data-theme="light"].js-tabs :is(.btn--secondary, .btn--outline, .btn--ghost, .btn--glass):active { background: var(--btn-secondary-bg-active) !important; color: var(--accent-deep) !important; border-color: var(--accent-deep) !important; }
+
+:root[data-theme="light"] .btn:disabled,
+:root[data-theme="light"] .btn[aria-disabled="true"],
+:root[data-theme="light"].js-tabs .btn:disabled,
+:root[data-theme="light"].js-tabs .btn[aria-disabled="true"] {
+  color: var(--btn-disabled-fg) !important; background: var(--btn-disabled-bg) !important; border-color: var(--btn-disabled-bg) !important;
+  box-shadow: none !important; transform: none; cursor: not-allowed;
+}
+
+/* ---------- 4. BROWSER FALLBACKS (mirror tokens.css, in light values) -- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-theme="light"] { --glass-1: rgba(255,255,255,.92); --glass-2: rgba(255,255,255,.94); --glass-3: rgba(255,255,255,.97); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-theme="light"] { --glass-1: var(--glass-solid); --glass-2: var(--glass-solid); --glass-3: var(--glass-solid); --header-bg: #FFFFFF; }
+}
+
+/* ---------- 5. STAGE 04: TYPOGRAPHY AND TEXT COLOUR --------------------- */
+:root[data-theme="light"] {
+  --text-heading: var(--text-1); --text-subheading: #1F2937;
+  --text-success: #036640; --text-warning: #92400E; --text-error: #B42318; --text-info: #0369A1;
+  --text-disabled: #94A3B8; --text-placeholder: #5E6E83;
+}
+:root[data-theme="light"] :is(h1,h2) { color: var(--text-heading); text-shadow: none; }
+:root[data-theme="light"] :is(h3,h4,h5,h6,legend) { color: var(--text-subheading); text-shadow: none; }
+:root[data-theme="light"] .hl, :root[data-theme="light"] .glass .hl, :root[data-theme="light"] .cta-card .hl { background: none; color: var(--accent); -webkit-text-fill-color: currentColor; }
+:root[data-theme="light"] :is(.glass,.card,.event-card,.project,.format,.statement,.dashboard,.form,.step,.cta-card,.panel,.stat,.ticket,.ticket-info,.tk-card,.tk-event,.tk-summary,.num,.cat) {
+  background: var(--surface-1); border-color: var(--border-1); box-shadow: var(--shadow-md); color: var(--text-2);
+}
+:root[data-theme="light"] :is(.card,.event-card,.project,.format,.tk-card,.cat):hover { border-color: var(--border-accent); box-shadow: var(--shadow-lg); }
+:root[data-theme="light"] :is(.t-lead,.section-head p,.hero__lead,.split__copy .t-lead,.step__label,.step__text,.num__label,.cat p,.card__text,.card p,.panel p,.dashboard .metric span,.dashboard__note),
+:root[data-theme="light"] #partners .panel__head .t-lead { color: var(--text-2); text-shadow: none; }
+:root[data-theme="light"] :is(.pillars b,.feature-list .card__title,.feature-row .card__title,.cat h3,.num__val,.dashboard .metric,.dashboard__top), :root[data-theme="light"] #partners .panel__head h2 { color: var(--text-heading); text-shadow: none; }
+:root[data-theme="light"] :is(.pillars span,.feature-list .card__text,.feature-row .card__text) { color: var(--text-2); text-shadow: none; }
+:root[data-theme="light"] .num__val small { color: var(--text-2); filter: none; }
+:root[data-theme="light"] :is(.cat__go,.glass a:not(.btn),.glass .eyebrow,.glass .link-arrow,.event-card__more) { color: var(--link); }
+:root[data-theme="light"] .glass a:not(.btn):hover, :root[data-theme="light"] .cat__go:hover { color: var(--link-hover); }
+:root[data-theme="light"] .cat__ico { background: var(--accent-a08); }
+:root[data-theme="light"] .cat__ico .icon { color: var(--accent); }
+:root[data-theme="light"] :is(.tag,.tag--quiet,.tk-badge,.dashboard .badge-live), :root[data-theme="light"] .glass :is(.tag,.tag--quiet,.tk-badge) { background: var(--surface-2); color: var(--text-subheading); border-color: var(--border-2); }
+:root[data-theme="light"] .badge-live--warn { color: var(--text-warning); background: #FFFBEB; border-color: #FCD34D; }
+/* forms */
+:root[data-theme="light"] .field > span, :root[data-theme="light"] .glass .field > span { color: var(--text-subheading); }
+:root[data-theme="light"] .field:focus-within > span { color: var(--accent); }
+:root[data-theme="light"] .field i { color: var(--text-3); }
+:root[data-theme="light"] :is(.field input,.field textarea,.glass select,.tk-card input:not([type=checkbox]):not([type=radio]),.tk-card select,.tk-card textarea),
+:root[data-theme="light"] .glass :is(.field input,.field textarea) { background: #FFFFFF; color: var(--text-1); border-color: var(--border-strong); }
+:root[data-theme="light"] :is(input,textarea)::placeholder, :root[data-theme="light"] .glass .field :is(input,textarea)::placeholder { color: var(--text-placeholder); }
+:root[data-theme="light"] .field .err, :root[data-theme="light"] .glass .field .err { color: var(--text-error); }
+:root[data-theme="light"] .field.is-invalid :is(input,textarea), :root[data-theme="light"] .glass .field.is-invalid :is(input,textarea) { border-color: var(--text-error); }
+:root[data-theme="light"] .form__status { color: var(--text-3); }
+:root[data-theme="light"] .form__status.is-warn { color: var(--text-warning); }
+:root[data-theme="light"] .topic span { color: var(--text-subheading); background: #FFFFFF; border-color: var(--border-strong); }
+:root[data-theme="light"] .topic input:checked + span { color: var(--text-on-brand); background: var(--brand); }
+:root[data-theme="light"] :is(.tk-tickets li,.tk-qty) { background: var(--surface-1); border-color: var(--border-2); color: var(--text-1); }
+:root[data-theme="light"] .announce__close { color: var(--text-3); }
+:root[data-theme="light"] .announce__close:hover { color: var(--text-1); background: var(--surface-2); }
+:root[data-theme="light"] .hero__foot :is(.t-label,.chip) { color: var(--text-subheading); }
+/* buttons inside cards (refine.css uses !important) */
+:root[data-theme="light"] :is(.glass,.mega__feat-card) .btn--primary, :root[data-theme="light"].js-tabs .btn--primary { background: var(--btn-primary-bg); color: var(--btn-primary-fg) !important; border-color: transparent; }
+:root[data-theme="light"] .glass :is(.btn--outline,.btn--secondary,.btn--ghost,.btn--glass) { background: var(--btn-secondary-bg); color: var(--btn-secondary-fg); border-color: var(--btn-secondary-border); }
+:root[data-theme="light"].js-tabs .svc .btn--secondary { color: var(--btn-secondary-fg) !important; }
+/* mega menu */
+:root[data-theme="light"] .mega { background: var(--panel-bg); border-color: var(--border-1); box-shadow: var(--shadow-xl); }
+:root[data-theme="light"] .mega h4 { color: var(--accent); }
+:root[data-theme="light"] .mega__list a:is(:hover,:focus-visible,.is-top) { color: var(--link-hover); background: var(--accent-a08); }
+:root[data-theme="light"] .mega__ev:is(:hover,:focus-visible) { background: var(--surface-2); }
+:root[data-theme="light"] .mega__feat-card { background: var(--surface-2); color: var(--text-1); box-shadow: var(--shadow-sm); }
+:root[data-theme="light"] .mega__feat-card :is(b,small) { color: var(--text-1); }
+/* single-page story blocks: text on emerald stays white, the rest follows the tokens */
+:root[data-theme="light"].js-tabs #process .card:nth-child(6) :is(.card__title,.card__text), :root[data-theme="light"] .lcell--us :is(b,span), :root[data-theme="light"] :is(.hold__ok,.gate__ok) :is(b,span) { color: var(--text-on-brand) !important; }
+:root[data-theme="light"] .life__s--1 b { color: var(--text-heading); }
+:root[data-theme="light"] .life__s--1 span { color: var(--text-2); }
+:root[data-theme="light"] .life__s--4 :is(b,span) { color: #FFFFFF; }
+:root[data-theme="light"] .life__s--4 { background: var(--green-600); }
+:root[data-theme="light"] .filter { color: var(--text-subheading); background: #FFFFFF; border-color: var(--border-strong); }
+:root[data-theme="light"] .filter:is([aria-pressed="true"],[aria-selected="true"],.is-active,.on) { color: var(--text-on-brand); background: var(--brand); border-color: var(--brand); }
+:root[data-theme="light"].js-tabs .life__s--3 { background: var(--green-600); }
+:root[data-theme="light"] .glass .btn:not(.btn--outline):not(.btn--secondary):not(.btn--ghost):not(.btn--glass) { background: var(--btn-primary-bg); color: var(--btn-primary-fg); border-color: transparent; }
+:root[data-theme="light"] .glass .btn--primary:hover { background: var(--btn-primary-bg-hover); color: var(--btn-primary-fg); }
+
+/* ---------- 6. STAGE 05: BACKGROUNDS, CARDS AND CONTAINERS -------------- */
+:root[data-theme="light"] {
+  --surface-card: var(--surface-1); --surface-section: var(--bg-2);
+  --border-card: #DCE6EE; --shadow-card: 0 1px 2px rgba(30,64,104,.06), 0 12px 28px -14px rgba(30,64,104,.18);
+  --overlay: rgba(30,48,72,.38);
+}
+:root[data-theme="light"] :is(.glass,.card,.event-card,.project,.format,.statement,.dashboard,.form,.cta-card,.panel,.stat,.ticket,.ticket-info,.tk-card,.tk-event,.tk-summary,.num,.cat) { border-color: var(--border-card); box-shadow: var(--shadow-card); }
+/* single-page layout removes card fills with !important; forms and summaries need a visible container in daylight */
+:root[data-theme="light"].js-tabs :is(.form,.cta-card,.dashboard) { background: var(--surface-card) !important; border: 1px solid var(--border-card) !important; box-shadow: var(--shadow-card) !important; }
+:root[data-theme="light"] .footer, :root[data-theme="light"].js-tabs .footer { max-width: none; padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))); background: linear-gradient(180deg, var(--surface-section), var(--sky-subtle)) !important; border-top: 1px solid var(--border-card); }
+:root[data-theme="light"] .footer__bottom { border-top-color: var(--border-card); }
+:root[data-theme="light"] .media.is-empty { background: linear-gradient(145deg, var(--sky-subtle), var(--surface-3)); }
+:root[data-theme="light"] .media.is-empty::after { color: var(--text-2); background: rgba(255,255,255,.85); border-color: var(--border-card); }
+:root[data-theme="light"] .announce__close:hover { background: var(--surface-2); }
+:root[data-theme="light"] :is(.hero__inner,.section-head,.split__copy,.contact__copy,.panel__head)::before { display: none; }
+
+/* ---------- 7. STAGE 06: BUTTONS, ICONS, FORMS AND INTERACTIVE STATES --- */
+:root[data-theme="light"] {
+  --state-hover-bg: rgba(4,122,74,.08); --state-active-bg: rgba(4,122,74,.16); --state-selected-bg: #E3F3EC;
+  --state-disabled-bg: #E2E8F0; --state-disabled-fg: #64748B; --focus-color: var(--em-emerald);
+  accent-color: var(--em-emerald);   /* checkboxes, radios, range, progress */
+}
+:root[data-theme="light"] :is(a,button,summary,input,select,textarea,[tabindex],[role="button"]):focus-visible { outline: 2px solid var(--focus-color); outline-offset: 3px; }
+:root[data-theme="light"] :is(input:not([type=checkbox]):not([type=radio]),select,textarea):not(:disabled):hover { border-color: var(--text-4); }
+:root[data-theme="light"] :is(input,select,textarea):disabled { background: var(--state-disabled-bg) !important; color: var(--state-disabled-fg); cursor: not-allowed; }
+:root[data-theme="light"] select option { background: #FFFFFF; color: var(--text-1); }
+:root[data-theme="light"] input::file-selector-button { background: #FFFFFF; color: var(--text-1); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: .4rem .8rem; margin-right: .75rem; cursor: pointer; }
+:root[data-theme="light"] input::file-selector-button:hover { background: var(--state-hover-bg); }
+:root[data-theme="light"] :is(.filter,.topic span):hover { border-color: var(--accent); }
+:root[data-theme="light"] summary:hover { color: var(--accent); }
+:root[data-theme="light"] .nav__link:hover { color: var(--accent); }
+:root[data-theme="light"] .nav__toggle:hover, :root[data-theme="light"] .nav__toggle[aria-expanded="true"] { background: var(--state-hover-bg); border-color: var(--accent); }
+@media (max-width: 720px) { :root[data-theme="light"] .nav__panel .nav__link[aria-current] { background: var(--state-selected-bg); color: var(--accent-deep); } }
+/* fixes: .js / .js-tabs sit on <html> itself, so they are joined to :root */
+@media (max-width: 720px) {
+  :root[data-theme="light"].js .nav__panel { background: var(--panel-bg); border: 1px solid var(--border-card); box-shadow: var(--shadow-xl); }
+  :root[data-theme="light"] .site-header.menu-open::before { background: var(--overlay, rgba(30,48,72,.38)); }
+  :root[data-theme="light"] .site-header .nav__toggle { background: #FFFFFF; }
+}
+:root[data-theme="light"] .btn:disabled, :root[data-theme="light"] .btn[aria-disabled="true"], :root[data-theme="light"].js-tabs .btn:disabled { color: var(--state-disabled-fg) !important; background: var(--state-disabled-bg) !important; opacity: 1; }
+:root[data-theme="light"] .mega a:not([class]) { text-decoration: none; }
+:root[data-theme="light"] .mega__ev-ico .icon { color: var(--accent); }
+/* custom cursor: dark enough to see on white, never covers the text underneath */
+:root[data-theme="light"] .em-dot { background: var(--em-emerald); }
+:root[data-theme="light"] .em-ring i { border-color: rgba(4,122,74,.7); }
+:root[data-theme="light"] .em-link .em-ring i { background: rgba(4,122,74,.14); border-color: var(--em-emerald); }
+@media (max-width: 720px) { :root[data-theme="light"].js .nav__panel { background: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ---------- STAGE 07: public-site integration (Light only; Dark Mode untouched) ---------- */
+/* Hero: a daytime "Earth horizon" replaces the night-sky planet scene. Decorative, behind the copy, no layout impact. */
+:root[data-theme="light"] .hero { overflow: clip; }
+:root[data-theme="light"] .hero::before {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  left: 50%; bottom: calc(-1 * min(150vw, 1900px) + clamp(7rem, 24vh, 15rem));
+  width: min(150vw, 1900px); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%;
+  background:
+    radial-gradient(60% 34% at 50% 6%, rgba(18,166,106,.13), transparent 70%),
+    linear-gradient(180deg, rgba(234,246,255,.95) 0, rgba(255,255,255,.9) 14%, rgba(255,255,255,0) 46%);
+  border-top: 1px solid rgba(255,255,255,.95);
+  box-shadow: 0 -3px 26px 2px rgba(255,255,255,.95), 0 -26px 90px rgba(56,189,248,.32), inset 0 26px 60px rgba(56,189,248,.14);
+}
+/* Invalid form fields: the server marks them with a role=alert message, so the control itself gets the error border */
+:root[data-theme="light"] .field:has(> small[role="alert"]) :is(input,textarea,select) { border-color: var(--text-error); box-shadow: 0 0 0 3px rgba(180,35,24,.10); }
+/* No layout shift between themes: Dark outline buttons (homepage) and the ticket footer have no border box, so Light draws its ring/rule inside the box */
+:root[data-theme="light"].js-tabs :is(.btn--secondary, .btn--outline, .btn--ghost, .btn--glass) { border-width: 0 !important; box-shadow: inset 0 0 0 1.5px var(--btn-secondary-border) !important; }
+:root[data-theme="light"].js-tabs :is(.btn--secondary, .btn--outline, .btn--ghost, .btn--glass):active { box-shadow: inset 0 0 0 1.5px var(--accent-deep) !important; }
+:root[data-theme="light"] .glass :is(.btn--outline,.btn--secondary,.btn--ghost,.btn--glass) { border-width: 1px; }
+:root[data-theme="light"] .footer, :root[data-theme="light"].js-tabs .footer { border-top: 0; box-shadow: inset 0 1px 0 var(--border-card); }
+:root[data-theme="light"].js-tabs .cta-card { border-width: 0 !important; box-shadow: var(--shadow-card), inset 0 0 0 1px var(--border-card) !important; }
+/* Arrow icons on primary buttons inside glass cards inherited the link colour (emerald on emerald). Follow the button text colour. */
+:root[data-theme="light"] .glass .btn:not(.btn--outline):not(.btn--secondary):not(.btn--ghost):not(.btn--glass) :is(svg, .icon) { color: var(--btn-primary-fg); }
+/* Stage 08: announcement label was brand emerald on a pale bar (2.9:1); use the AA success text colour */
+:root[data-theme="light"] .announce__tag { color: var(--text-success); }

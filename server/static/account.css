@@ -158,3 +158,21 @@
 .au-otp__again button:disabled { color: var(--text-3); cursor: default; font-weight: 500; }
 .au-otp__again button:focus-visible, .au-otp__cell:focus-visible { outline: 2px solid var(--otp-hot); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .au-otp__badge, .au-otp__cells, .au-otp__badge svg { animation: none !important; transition: none; } .au-otp[data-state="loading"] .au-otp__badge { border-color: var(--otp-hot); } }
+
+/* Stage 04: Light Mode text */
+:root[data-theme="light"] .au-card__in { background: var(--glass-3); }
+:root[data-theme="light"] .au-input { background: var(--surface-1); }
+:root[data-theme="light"] .au-input input::placeholder { color: var(--text-placeholder); }
+:root[data-theme="light"] .au-otp__cell, :root[data-theme="light"] .au-otp__cell.is-filled { background: var(--surface-1); }
+:root[data-theme="light"] .au-otp__msg[data-kind="error"] { color: var(--text-error); }
+:root[data-theme="light"] .au-otp__msg[data-kind="info"] { color: var(--text-info); }
+:root[data-theme="light"] .au-meter__bar { background: var(--surface-3); }
+/* Stage 05: Light Mode surfaces */
+:root[data-theme="light"] .au-card { background: var(--border-card); box-shadow: var(--shadow-card); }
+:root[data-theme="light"] .au-card__in { background: var(--surface-card); }
+:root[data-theme="light"] .ac-order { background: var(--surface-card); border-color: var(--border-card); }
+/* Stage 06: Light Mode interactive states */
+:root[data-theme="light"] .au-check input { accent-color: var(--em-emerald); }
+:root[data-theme="light"] .au-eye:hover { background: var(--state-hover-bg); }
+:root[data-theme="light"] .au-input:focus-within { border-color: var(--focus-color); box-shadow: 0 0 0 3px var(--accent-a16); }
+:root[data-theme="light"] .au-submit[data-state="done"] { background: var(--em-emerald); }

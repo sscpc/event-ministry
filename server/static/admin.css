@@ -161,3 +161,60 @@ a.ad-stat:hover{border-color:var(--accent-a55);transform:translateY(-2px)} .ad-s
 .fchk input{width:1rem;height:1rem;margin:0}
 .ad-filter label.fchk,form label.fchk{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:.5rem;width:auto;flex:0 0 auto}
 .ad-filter label.fchk input{width:1rem!important;min-width:0!important;flex:none!important;padding:0!important}
+
+/* Stage 04: Light Mode (admin). Surfaces are re-mapped, so existing rules follow. */
+:root[data-theme="light"] body.ad { --em-black:#F5FAFD; --gray-950:#F5FAFD; --gray-900:#FFFFFF; }
+:root[data-theme="light"] body.ad::before, :root[data-theme="light"] body.ad::after { display: none; }
+:root[data-theme="light"] .ad-side { background: #FFFFFF; }
+:root[data-theme="light"] .ad-head { background: var(--header-bg); }
+:root[data-theme="light"] :is(.ad-stat,.ad-card) { background: #FFFFFF; box-shadow: var(--shadow-sm); }
+:root[data-theme="light"] :is(.ad h1,.ad h2,.ad h3) { color: var(--text-heading); }
+:root[data-theme="light"] :is(.ad-side nav a.on,.ad-tabs a.on,.ad-avatar) { color: var(--accent-deep); }
+:root[data-theme="light"] .ad-side nav a.on .ad-ico, :root[data-theme="light"] .ad-side nav a:hover .ad-ico, :root[data-theme="light"] .ad-stat--em b { color: var(--accent); }
+:root[data-theme="light"] .ad-table tr:hover td { background: var(--surface-2); }
+:root[data-theme="light"] .ad-btn:not(.ad-btn--ghost), :root[data-theme="light"] .ad a.ad-btn:not(.ad-btn--ghost) { color: #FFFFFF; }
+:root[data-theme="light"] .ad-btn--danger { background: var(--text-error); }
+:root[data-theme="light"] .ad :is(button,input):disabled { color: var(--text-disabled); }
+:root[data-theme="light"] :is(.ad-pill--paid,.ad-pill--valid,.ad-pill--on_sale,.ad-pill--admitted,.ad-pill--active,.ad-pill--featured,.ad-pill--full,.ad-pill--success,.ad-pill--superadmin,.ad-pill--admin,.fs--green,.fsrc--gateway,.ad-table td.pos) { color: var(--text-success); }
+:root[data-theme="light"] :is(.ad-pill--pending_payment,.ad-pill--pending,.ad-pill--initiated,.ad-pill--upcoming,.ad-pill--partial,.ad-pill--warn,.fs--orange,.fsrc--manual,.ad-stat--warn b) { color: var(--text-warning); }
+:root[data-theme="light"] :is(.ad-pill--failed,.ad-pill--cancelled,.ad-pill--void,.ad-pill--sold_out,.fs--red,.ad-table td.neg,.ad-stat--neg b,.ad-danger h2,.ad-error) { color: var(--text-error); }
+:root[data-theme="light"] .fs--blue { color: var(--text-info); }
+:root[data-theme="light"] .fs--grey { color: #475569; }
+:root[data-theme="light"] .fs--purple { color: #6B21A8; }
+:root[data-theme="light"] .ad-scanres.ok { color: var(--text-success); }
+:root[data-theme="light"] .ad-scanres.bad { color: var(--text-error); }
+:root[data-theme="light"] .ch-big { fill: var(--text-1); }
+:root[data-theme="light"] .bar-exp { fill: #B45309; background: #B45309; }
+:root[data-theme="light"] :is(.ad-pill--published,.ad-pill--selling) { color: var(--text-success); }
+:root[data-theme="light"] :is(.ad-pill--disabled,.ad-pill--draft) { color: #475569; }
+/* Stage 05: Light Mode surfaces */
+:root[data-theme="light"] body.ad { background: var(--surface-section); --border-1: #DCE6EE; }
+:root[data-theme="light"] :is(.ad-card,.ad-stat,.ad-tablewrap,.ad-media-card) { background: var(--surface-card); border-color: var(--border-card); box-shadow: var(--shadow-card); }
+:root[data-theme="light"] .ad-table th { background: var(--surface-2); }
+:root[data-theme="light"] .ad input:not([type=checkbox]):not([type=color]):not([type=file]), :root[data-theme="light"] .ad :is(select,textarea) { background: var(--surface-card); border-color: var(--border-strong); }
+:root[data-theme="light"] .ad-dialog { border-color: var(--border-card); box-shadow: var(--shadow-xl); }
+:root[data-theme="light"] :is(.ad-dialog::backdrop) { background: var(--overlay); }
+:root[data-theme="light"] .ad-scrim { background: var(--overlay); }
+/* Stage 06: Light Mode interactive states (tokens from theme-light.css) */
+:root[data-theme="light"] .ad-btn:not(.ad-btn--ghost):not(.ad-btn--danger):hover { background: var(--btn-primary-bg-hover); }
+:root[data-theme="light"] .ad-btn--ghost { background: #FFFFFF; border: 1px solid var(--border-strong); }
+:root[data-theme="light"] .ad-btn--ghost:hover { background: var(--state-hover-bg); border-color: var(--accent); }
+:root[data-theme="light"] .ad-btn--ghost:active { background: var(--state-active-bg); }
+:root[data-theme="light"] .ad-btn--danger:hover { background: #8F1C13; }
+:root[data-theme="light"] .ad .ad-btn:disabled { background: var(--state-disabled-bg); color: var(--state-disabled-fg); border-color: transparent; cursor: not-allowed; }
+:root[data-theme="light"] .ad-btn--ghost.is-loading::after { border-color: var(--accent); border-top-color: transparent; }
+:root[data-theme="light"] :is(.ad-side nav a,.ad-pop a,.ad-pop button,.ad-iconbtn,.ad-tabs a):hover { background: var(--state-hover-bg); }
+:root[data-theme="light"] :is(.ad-side nav a.on,.ad-tabs a.on) { background: var(--state-selected-bg); color: var(--accent-deep); font-weight: 600; }
+:root[data-theme="light"] .ad-bell b { background: var(--em-emerald); color: #FFFFFF; }
+:root[data-theme="light"] .ad-tip { background: #111827; }
+:root[data-theme="light"] .ad-scanres.ok { background: #E3F3EC; border-color: var(--em-emerald); }
+:root[data-theme="light"] .ad-scanres.bad { background: #FEF3F2; border-color: var(--text-error); }
+:root[data-theme="light"] .ad-alert--error { background: #FEF3F2; border-color: #FDA29B; }
+:root[data-theme="light"] .ad-alert--warn { background: #FFFBEB; border-color: #FCD34D; }
+:root[data-theme="light"] .ad-brand img { filter: invert(1); }
+
+/* ---- Stage 08: Light Mode status pills that had only a Dark Mode (pale) colour. Scoped to Light; Dark is untouched. ---- */
+:root[data-theme="light"] :is(.ad-pill--sent) { color: var(--text-success); }
+:root[data-theme="light"] :is(.ad-pill--sales_off,.ad-pill--paused,.ad-pill--redeemed) { color: var(--text-warning); }
+:root[data-theme="light"] :is(.ad-pill--invalid,.ad-pill--already_used,.ad-pill--refunded,.ad-pill--expired,.ad-pill--ended,.ad-pill--amount_mismatch,.ad-pill--paid_unfulfilled) { color: var(--text-error); background: rgba(180,35,24,.07); border-color: rgba(180,35,24,.35); }
+:root[data-theme="light"] :is(.ad-pill--sales_off,.ad-pill--paused,.ad-pill--redeemed) { background: rgba(138,90,0,.08); border-color: rgba(138,90,0,.35); }

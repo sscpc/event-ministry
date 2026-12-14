@@ -12,8 +12,8 @@ import hashlib, re, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CSS = ["tokens", "base", "components", "layout", "sections", "responsive", "refine", "cursor"]
-JS = ["main", "scene", "earth3d", "cursor"]
+CSS = ["tokens", "base", "components", "layout", "sections", "responsive", "refine", "cursor", "theme-light"]
+JS = ["main", "scene", "earth3d", "cursor", "theme-init"]
 
 
 def esbuild(args, stdin=None):

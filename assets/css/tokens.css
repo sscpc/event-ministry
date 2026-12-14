@@ -74,6 +74,18 @@
   --brand-a32:  rgba(4, 122, 74, .32);
   --brand-a55:  rgba(4, 122, 74, .55);
 
+/* ---------- THEME HOOKS (Stage 03) ----------------------------------
+   Names shared with Light Mode (assets/css/theme-light.css). The values below are the current dark look, so adding
+   them changes nothing here; they exist so a component can use ONE token and follow whichever theme is active.     */
+  --bg-2:        var(--gray-950);                 /* secondary page background          */
+  --divider:     rgba(255, 255, 255, .08);        /* section / list dividers            */
+  --border-strong: rgba(120, 230, 190, .45);      /* form controls                      */
+  --header-bg:   rgba(8, 10, 9, .78);             /* scrolled header                    */
+  --panel-bg:    rgba(8, 10, 9, .97);             /* mobile menu sheet                  */
+  --logo-filter: none;                            /* logo artwork is white              */
+  --link:        var(--em-vibrant);
+  --link-hover:  var(--green-200);
+
 /* ---------- 8. BORDERS ---------------------------------------------- */
   --border-1: rgba(120, 230, 190, .16);   /* hairline, resting         */
   --border-2: rgba(120, 230, 190, .28);   /* raised / hover            */

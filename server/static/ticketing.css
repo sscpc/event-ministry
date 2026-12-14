@@ -135,3 +135,25 @@
    footer legal links were 16px tall, below the 24px minimum tap target. Appearance on desktop is unchanged. */
 @media (max-width: 860px) { .tk-main select, .tk-main input:not([type=checkbox]):not([type=radio]), .tk-main textarea { font-size: max(16px, 1em); } }
 @media (pointer: coarse) { .tk-foot a { display: inline-block; padding: .7rem .45rem; } }
+
+/* Stage 04: Light Mode text */
+:root[data-theme="light"] :is(.tk-badge--on_sale,.tk-badge--valid) { color: var(--text-success); }
+:root[data-theme="light"] .tk-badge--low { color: var(--text-warning); background: #FFFBEB; }
+:root[data-theme="light"] :is(.tk-badge--sold_out,.tk-badge--paused,.tk-badge--closed) { color: var(--text-error); background: #FEF3F2; }
+:root[data-theme="light"] :is(.tk-badge--upcoming,.tk-badge--ended) { color: var(--text-3); }
+:root[data-theme="light"] .tk-error { color: var(--text-error); background: #FEF3F2; }
+:root[data-theme="light"] .tk-preview { color: var(--text-success); background: var(--accent-a08); }
+:root[data-theme="light"] .tk-pass { background: var(--surface-1); color: var(--text-2); }
+:root[data-theme="light"] :is(.tk-pass__num) { color: var(--accent); }
+:root[data-theme="light"] .tk-pass__used { background: rgba(255,255,255,.93); color: var(--text-error); }
+:root[data-theme="light"] .tk-bar { background: var(--panel-bg); }
+:root[data-theme="light"] .tk-foot { color: var(--text-4); }
+:root[data-theme="light"] :is(.tk-poster,.tk-gallery figure) { background: var(--surface-2); }
+/* Stage 05: Light Mode surfaces */
+:root[data-theme="light"] :is(.tk-card,.tk-event,.tk-summary,.tk-pass,.tk-qty,.tk-tickets li) { background: var(--surface-card); border-color: var(--border-card); box-shadow: var(--shadow-card); }
+:root[data-theme="light"] .tk-poster__art { background: linear-gradient(135deg, #FFFFFF, var(--sky-subtle) 55%, color-mix(in srgb, var(--p, #047A4A) 22%, #FFFFFF)); color: rgba(17,24,39,.55); }
+:root[data-theme="light"] .tk-foot { box-shadow: inset 0 1px 0 var(--border-card); }
+/* Stage 06: Light Mode interactive states */
+:root[data-theme="light"] .tk-qty__btn:hover { background: var(--state-hover-bg); }
+:root[data-theme="light"] .tk-qty__btn:active { background: var(--state-active-bg); }
+:root[data-theme="light"] .tk-qty__btn:disabled { color: var(--state-disabled-fg); background: var(--state-disabled-bg); }
